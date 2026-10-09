@@ -1,9 +1,9 @@
 # train/v1 — status and provenance (train/CLAUDE.md "Version status")
-status: open
+status: frozen
 parent: null
 created: 2026-10-04
-frozen: null
-git_commit: null          # filled at freeze time
+frozen: 2026-10-08        # frozen when v2 was started (only one open version at a time)
+git_commit: 08c2087       # "feat: add v1 gait"; this VERSION.yaml edit is the only change after it
 snapshot:
   model_report_date: 2026-10-02          # cad/out/model_report.md used for the USD
   total_mass_g: {wheel: 382.3, ptfe: 374.4}
@@ -15,4 +15,21 @@ runtime:
   isaac_lab: 3.0.0 (release/3.0.0)
   isaac_sim: 6.1.0-rc.26
   physics_backend: isaacsim_physx
-results: {}               # acceptance numbers with measurement conditions, filled at freeze time
+results:                  # details and run folders in README.md "Results"
+  conditions: "Isaac Sim PhysX dt 1 ms, control 100 Hz, no harness, no viewer, servo model (latency 5-10 ms, backlash, 0.088 deg quantisation), zoned friction, rule-based (ankle hipknee, smoothstep), 4 s cycle"
+  wheel:
+    stand_60s: "pass, 1 env (run wheel_20261004-031450_smooth)"
+    slide_mm: 40.7            # target 40
+    lr_slide_asymmetry_pct: 2.1
+    support_slip_mm: 0.99
+    tracking_max_deg: 2.89
+    torque_p99_max_Nm: 0.117
+    torque_rms_max_Nm: 0.041
+    speed_p99_deg_s: 94
+    static_margin_min_mm: {fore_aft: -2.1, lateral: -2.4}   # FAIL (>= 10 required)
+    robustness_stand_rate: "64/64, 64 envs randomized, 60 s"
+    speed_up: "3 s cycle stands 60 s; 2 s falls at 7.9 s"
+  ptfe:
+    stand_60s: "pass, 1 env"
+    slide_mm: 10              # FAIL (target 40): slider carries 82 % of the weight
+
