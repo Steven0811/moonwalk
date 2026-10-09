@@ -1,9 +1,9 @@
 # train/v2 — status and provenance (train/CLAUDE.md "Version status")
-status: open
+status: frozen
 parent: v1                # copied from v1 (frozen at 08c2087) without runs/
 created: 2026-10-08
-frozen: null
-git_commit: null          # filled at freeze time
+frozen: 2026-10-09        # frozen when v3 was started (user request)
+git_commit: 1ec47d4       # "feat: add v2 smoother gait, freeze v1"; this VERSION.yaml edit is the only change after it
 scope: wheel foot only (user request 2026-10-08: smoother motion on top of v1)
 snapshot:                 # unchanged from v1
   model_report_date: 2026-10-02
@@ -17,7 +17,7 @@ runtime:
   isaac_sim: 6.1.0-rc.26
   physics_backend: isaacsim_physx
 controller: "rule-based; keyframes interpolated with world-frame PCHIP (stop at the switch angle), 1 s start-up ramp; ankle flatloop (IMU pelvis pitch + held integrator on the flat wheel foot), hipknee otherwise"
-results:                  # provisional (version open); details in README.md
+results:                  # at freeze; details in README.md
   conditions: "Isaac Sim PhysX dt 1 ms, control 100 Hz, no harness, no viewer, servo model, zoned friction, wheel foot, 4 s cycle, 60 s"
   acceptance_run: wheel_20261008-172227_accept    # 1 env, latency 5-10 ms random
   stand_60s: pass
