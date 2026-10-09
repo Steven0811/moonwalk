@@ -1,0 +1,33 @@
+# train/v4 — status and provenance (train/CLAUDE.md "Version status")
+status: open
+parent: v3                # copied from v3 (frozen at c5ec4da) without runs/
+created: 2026-10-09
+frozen: null
+git_commit: null          # filled at freeze time
+scope: wheel foot only (user request 2026-10-09: the pelvis keeps moving backward, never stopping)
+snapshot:                 # unchanged from v1-v3 (gait.yaml not edited: the constant-speed pelvis is a v4 controller option)
+  model_report_date: 2026-10-02
+  total_mass_g: {wheel: 382.3, ptfe: 374.4}
+  robot_yaml_commit: c6abd0d
+  usd:
+    wheel: snapshot/usd/20261004-020617_wheel_382.3g   # check_model: PASS (Isaac Sim PhysX, dt 1 ms)
+    ptfe: snapshot/usd/20261004-020618_ptfe_374.4g     # not used in v4
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v3 controller (timing O4) + constant-speed pelvis (start 16.0 mm, 10 mm/s backward)"
+phase1_static_check: "cad/analysis GaitModel, O4 keyframe times, pelvis on the constant-speed line from 16.0 mm: min margin 14.1 / 13.8 mm, worst static torque p99 hip/knee/ankle 0.050 / 0.065 / 0.061 N·m (run 2026-10-09, read-only use of cad/analysis)"
+results:                  # provisional (version open); details in README.md
+  conditions: "Isaac Sim PhysX dt 1 ms, control 100 Hz, no harness, no viewer, servo model, zoned friction, wheel foot, 4 s cycle, 60 s, timing O4, constant pelvis 16 mm"
+  acceptance_run: wheel_20261009-140905_accept    # 1 env, latency 5-10 ms random
+  stand_60s: pass
+  slide_mm: 49.2
+  tracking_max_deg: 4.70
+  torque_p99_max_Nm: 0.091
+  static_margin_min_steady_mm: {fore_aft: 4.9, lateral: 13.6}   # FAIL (min); p1 12.2 / 15.3, < 10 mm 0.13 % of the time
+  pelvis_forward_time_pct: 14.4      # v3: 28.7-29.1 (fixed latency runs)
+  pelvis_speed_cov: 1.08             # v3: 2.26-2.33
+  slide_pause_ratio: 0.94            # v3: 0.42-0.43
+  robustness_stand_rate: "64/64, 64 envs randomized, 60 s"
+  trajectory_lateral_per_m_mm: 5.5
