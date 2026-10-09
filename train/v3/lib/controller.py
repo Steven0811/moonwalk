@@ -1,0 +1,141 @@
+"""Rule-based moonwalk controller (v2): joint targets for every env from GaitFSM + measured state.
+
+Hip / knee: IK of the FSM reference (planned, the same for every env).
+Ankle (hard rule 12): target = phi_des - psi_w - (hip_meas - knee_meas) + I, per env and per leg, where
+  phi_des  desired foot world pitch from the FSM (rolling model),
+  psi_w    measured pelvis pitch, applied with the flat-loop weight w only (see below),
+  I        flat-foot pitch integrator, also weighted by w.
+
+Flat-foot pitch loop (ankle_mode 'flatloop', v2 default). A wheel foot that is flat touches the ground only on its
+axle line, so its pitch is held by nothing but the ankle servo: in v1 it drooped about 1.5 deg toe-down (foot weight
+in front of the axle + 0.7 deg ankle backlash + the pelvis pitch that 'hipknee' ignores), lowering its ankle by
+~0.4 mm. The sliding leg was then shorter than the support leg and the robot leaned toward it by 0.3-0.75 deg,
+lifting one wheel and one side of the toe pad (support polygon a triangle, margin < 0) and flipping the lean at every
+role swap. While the desired plantarflexion is below `flat_on_deg` the loop uses the measured pelvis pitch and
+integrates the measured foot-pitch error phi_des - (psi + hip - knee + ankle) into I. The foot pivots freely on its
+axle, so this does not close the ground-coupled positive feedback that made v1's 'full' mode fall (v1 README 7):
+toe and switch feet (pitch fixed by the ground) keep the 'hipknee' rule. w fades from 1 to 0 between `flat_on_deg`
+and `flat_off_deg`; I decays with `decay_s` while w = 0.
+
+Toe-stance pelvis-pitch loop (option, OFF by default: it made the robot fall at 5.0 s in a 60 s test, run
+wheel_20261008-165558_v2b; J ran to its -3 deg limit. The toe pad resists only one way: plantarflexing further does
+not pitch the pelvis back, it rolls the foot onto the pad tip, so the loop winds up). A toe-raised foot has its pitch fixed by the ground (pad face flat),
+so an ankle error rotates the pelvis instead of the foot: psi = phi - (hip - knee) - ankle. Under the holding torque
+(~0.05 N·m) the ankle sags tau/Kp + backlash/2 ~ 1 deg, and v1 / the first v2 run pitched the pelvis by ~-1.4 deg during
+every slide. While the desired plantarflexion is above `toe_on_deg` the toe ankle target gets + wt * J with
+J' = k_toe * wt * psi: with psi = J_needed - J this converges J to the sag (first order, time constant 1 / k_toe).
+Note the sign: v1's 'full' mode subtracted psi in the target (target = phi - psi - hk), which for a ground-held foot
+is positive feedback (v1 fell at 1.4 s); here the pelvis pitch drives a slow integral the other way.
+Both integrators hold their value while their foot is in another state (the sag / droop repeats every stance), so the
+next stance starts already compensated.
+
+These loops use the IMU pelvis pitch, slowly (time constants 0.2 s), to put the joints where the kinematic plan wants
+them (servo sag and backlash compensation); they are not a balance controller and do not move the CoM away from the
+static plan. Stated with every result.
+
+Feedback filter (option, OFF by default): a first-order low-pass (`filt_s`) on hip - knee and the pelvis pitch used
+in the ankle target. With 30 ms it cut the ankle target jerk by 37 % but the lag let hip / knee errors through and
+the lateral rocking came back (fewer than 4 contacts 7.4 % of the time vs 0.36 %; run wheel_20261008-170021_v2d).
+
+Other modes reproduce v1: 'hipknee' (no pelvis term, no integrator), 'planned' (no measurement), 'full' (pelvis term
+on every foot).
+"""
+from __future__ import annotations
+
+import math
+
+import torch
+
+from .env_cfg import ACTIVE_JOINTS
+from .gait_fsm import GaitFSM
+
+D2R = math.pi / 180.0
+
+
+def pelvis_pitch(quat_xyzw: torch.Tensor) -> torch.Tensor:
+    """Pitch about +X (rad, nose up > 0) from root quaternions (N, 4) in Isaac Lab 3.0 (x, y, z, w) order:
+    the angle the body +Y axis is lifted toward +Z, atan2(R[2,1], R[1,1])."""
+    x, y, z, w = quat_xyzw.unbind(-1)
+    r21 = 2 * (y * z + x * w)
+    r11 = 1 - 2 * (x * x + z * z)
+    return torch.atan2(r21, r11)
+
+
+class MoonwalkController:
+    def __init__(self, fsm: GaitFSM, num_envs: int, device, ankle_mode: str = "flatloop", ki: float = 5.0,
+                 flat_on_deg: float = 1.0, flat_off_deg: float = 4.0, decay_s: float | None = None,
+                 i_limit_deg: float = 3.0, dt: float = 0.01, toe_loop: bool = False, k_toe: float = 5.0,
+                 toe_on_deg: float = 14.0, toe_full_deg: float = 17.0, filt_s: float = 0.0,
+                 psi_filt_s: float = 0.0):
+        assert ankle_mode in ("flatloop", "hipknee", "planned", "full"), ankle_mode
+        self.fsm, self.mode, self.dt = fsm, ankle_mode, dt
+        self.ki, self.on, self.off = ki, flat_on_deg * D2R, flat_off_deg * D2R
+        self.decay, self.ilim = decay_s, i_limit_deg * D2R
+        self.idx = {j: i for i, j in enumerate(ACTIVE_JOINTS)}
+        self.I = {s: torch.zeros(num_envs, device=device) for s in ("L", "R")}
+        self.J = {s: torch.zeros(num_envs, device=device) for s in ("L", "R")}
+        self.toe_loop, self.k_toe = toe_loop and ankle_mode == "flatloop", k_toe
+        self.toe_on, self.toe_full = toe_on_deg * D2R, toe_full_deg * D2R
+        # first-order low-pass on the measured feedback (hip - knee per leg, pelvis pitch): the 0.088 deg quantisation
+        # and backlash ripple of the measured joints otherwise pass straight into the ankle target
+        self.alpha = 1.0 if not filt_s else dt / (filt_s + dt)
+        self.alpha_psi = self.alpha if not psi_filt_s else dt / (psi_filt_s + dt)
+        self.f_hk = {s: None for s in ("L", "R")}
+        self.f_psi = None
+        self.device = device
+
+    def reset(self):
+        for s in self.I:
+            self.I[s].zero_()
+            self.J[s].zero_()
+            self.f_hk[s] = None
+        self.f_psi = None
+
+    def flat_weight(self, theta: float) -> float:
+        if self.mode != "flatloop":
+            return 0.0
+        return float(min(1.0, max(0.0, (self.off - theta) / (self.off - self.on))))
+
+    def toe_weight(self, theta: float) -> float:
+        if not self.toe_loop:
+            return 0.0
+        return float(min(1.0, max(0.0, (theta - self.toe_on) / (self.toe_full - self.toe_on))))
+
+    def step(self, t: float, q: torch.Tensor, quat: torch.Tensor):
+        """Targets (N, 6) in ACTIVE_JOINTS order from time t, measured joints q (N, 6) and root quaternions (N, 4)."""
+        ref, info = self.fsm.reference(t)
+        plan = self.fsm.ik(ref)
+        n = q.shape[0]
+        psi_raw = pelvis_pitch(quat)
+        self.f_psi = psi_raw if self.f_psi is None else self.f_psi + self.alpha_psi * (psi_raw - self.f_psi)
+        psi = self.f_psi
+        tgt = torch.empty(n, 6, device=self.device)
+        info["w"], info["I"] = {}, {}
+        for s in ("L", "R"):
+            qh, qk = plan[s]
+            ih, ik_, ia = self.idx[f"{s}_hip_pitch"], self.idx[f"{s}_knee_pitch"], self.idx[f"{s}_ankle_pitch"]
+            tgt[:, ih], tgt[:, ik_] = qh, qk
+            phi = ref[s][2]
+            if self.mode == "planned":
+                tgt[:, ia] = phi - (qh - qk)
+                continue
+            hk_raw = q[:, ih] - q[:, ik_]
+            self.f_hk[s] = hk_raw if self.f_hk[s] is None else self.f_hk[s] + self.alpha * (hk_raw - self.f_hk[s])
+            hk = self.f_hk[s]
+            if self.mode == "full":
+                tgt[:, ia] = phi - psi - hk
+                continue
+            w = self.flat_weight(info[f"theta_{s}"])
+            if w > 0:
+                err = phi - (psi + hk + q[:, ia])                   # measured foot pitch error (filtered psi, hk)
+                self.I[s] = self.I[s] + self.dt * self.ki * w * err
+            elif self.decay:
+                self.I[s] = self.I[s] * max(0.0, 1.0 - self.dt / self.decay)
+            self.I[s] = self.I[s].clamp(-self.ilim, self.ilim)
+            wt = self.toe_weight(info[f"theta_{s}"])
+            if wt > 0:
+                self.J[s] = (self.J[s] + self.dt * self.k_toe * wt * psi).clamp(-self.ilim, self.ilim)
+            tgt[:, ia] = phi - w * psi - hk + w * self.I[s] + wt * self.J[s]
+            info["w"][s], info["I"][s] = w, self.I[s]
+            info.setdefault("wt", {})[s], info.setdefault("J", {})[s] = wt, self.J[s]
+        return tgt, info
