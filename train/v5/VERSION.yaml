@@ -1,9 +1,9 @@
 # train/v5 — status and provenance (train/CLAUDE.md "Version status")
-status: open
+status: frozen
 parent: v4                # copied from v4 (frozen at 479fcaa) without runs/
 created: 2026-10-09
-frozen: null
-git_commit: null
+frozen: 2026-10-16        # frozen when v6 was started (user request)
+git_commit: c055028       # "feat: add v5 RL residual policy on the rule-based controller"; this VERSION.yaml edit is the only change after it
 scope: "wheel foot only. 2026-10-09 rule-based (pelvis as smooth as ~/Desktop/bipedal); 2026-10-10 user request: redo v5 with RL (residual PPO policy on the v5 rule-based controller), pelvis must keep moving backward, stop time -> 0"
 snapshot:                 # unchanged from v1-v4 (gait.yaml not edited: all v5 changes are controller / tool options)
   model_report_date: 2026-10-02
@@ -25,7 +25,7 @@ rl:
   iterations: 1600
   training_time_min: 124.2
   randomization: "friction +-30 %, mass +-15 %, electronics +-50 %/+-1 cm, latency 0-15 ms, backlash 0-1 deg, rolling resistance +-50 %, observation noise"
-results_rl:               # current; details in README.md
+results_rl:               # at freeze; details in README.md
   conditions: "Isaac Sim PhysX dt 1 ms, control 100 Hz, no harness, no viewer, servo model, zoned friction, wheel foot, 4 s cycle, 60 s, nominal parameters, latency random 5-10 ms per reset (drew 10 ms)"
   acceptance_run: wheel_20261010-042311_final_accept
   stand_60s: pass
