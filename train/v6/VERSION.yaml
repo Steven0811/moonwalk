@@ -1,0 +1,43 @@
+# train/v6 — status and provenance (train/CLAUDE.md "Version status")
+status: open
+parent: v5                # copied from v5 (frozen at c055028) without runs/; v5 final policy copied to runs/init/
+created: 2026-10-16
+frozen: null
+git_commit: null
+scope: "wheel foot only. 2026-10-16 user request: v5 RL's smoothness and pelvis motion are good but the motion is too slow (4 s cycle); start from v5 RL and speed the motion up so the whole performance is more continuous"
+snapshot:                 # unchanged from v1-v5
+  model_report_date: 2026-10-02
+  total_mass_g: {wheel: 382.3, ptfe: 374.4}
+  robot_yaml_commit: c6abd0d
+  usd:
+    wheel: snapshot/usd/20261004-020617_wheel_382.3g   # check_model: PASS (Isaac Sim PhysX, dt 1 ms)
+    ptfe: snapshot/usd/20261004-020618_ptfe_374.4g     # not used in v6
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v5 rule-based controller (cycle 2.0 s, clock ease-in 6 s, reference preview 20 ms) + rsl_rl PPO residual policy (+-4 deg per joint, gate 5.2-6.2 s); final runs/rl/20261016-152442_s5_c2.0_pv20/model_3693.pt; curriculum from v5 model_1598: 3.0 s -> 2.5 s -> 2.0 s -> ease-in 6 s -> preview 20 ms"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+  envs: 4096
+  iterations: 2100        # 500 + 500 + 500 + 300 + 300 on top of v5's 1600
+  training_time_min: 135.0
+  randomization: "friction +-30 %, mass +-15 %, electronics +-50 %/+-1 cm, latency 0-15 ms, backlash 0-1 deg, rolling resistance +-50 %, observation noise"
+results:                  # provisional (version open); details in README.md
+  conditions: "Isaac Sim PhysX dt 1 ms, control 100 Hz, no harness, no viewer, servo model, zoned friction, wheel foot, 2.0 s cycle, step 40 mm, 60 s, nominal parameters, latency random 5-10 ms per reset"
+  acceptance_run: wheel_20261016-154822_final_accept
+  stand_60s: pass
+  slide_mm: 38.7
+  tracking_max_deg: 3.37
+  torque_p99_max_Nm: 0.110
+  joint_speed_p99_max_deg_s: 287
+  static_margin_min_after_startup_mm: {fore_aft: 11.5, lateral: 12.7}
+  pelvis_mean_speed_mm_s: 19.8           # v5 10.2
+  pelvis_stop_time_pct: 0.0              # rule-based 2 s 24.6
+  pelvis_forward_time_pct: 0.0           # rule-based 2 s 22.3
+  pelvis_speed_p1_mm_s: 17.9
+  pelvis_speed_cov: 0.059                # v5 0.101, rule-based 2 s 1.25
+  pelvis_pitch_rate_rms_deg_s: 1.45      # v5 1.61
+  pelvis_roll_rate_rms_deg_s: 0.45       # v5 1.29
+  trajectory_lateral_per_m_mm: -3.2      # v5 17.4
+  robustness_stand_rate: "64/64, 64 envs randomized, 60 s, seed 7; stop 0.44 % mean (rule-based 2 s 19.9 %)"
