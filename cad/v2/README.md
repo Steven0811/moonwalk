@@ -15,9 +15,36 @@
 
 | Phase | State |
 |---|---|
-| 1 — sizing / foot concept analysis | in progress |
-| 2 — build123d model | not started (still v1's code) |
+| 1 — step A: foot concept comparison | done 2026-10-25 (`out/concept_report.md`); **user to choose the direction** |
+| 1 — step B: full sizing report for the chosen concept | not started |
+| 2 — build123d model | not started (still v1's code; it builds the v1 feet) |
 
 ## What v2 changes (so far)
 
-Nothing yet: the code and config are still identical to cad/v1.
+| File | Change |
+|---|---|
+| `analysis/kinematics.py` | `FootGeom` slider generalised: wheels or a flat patch anywhere along the foot (`slider`, `sole_rear`, `patch_rear`, `slide_extent`); v1 `wheel` / `ptfe` unchanged; `foot_geom` reads `geometry.foot.concepts` for `fwheel` / `fpad` / `sole` |
+| `analysis/sizing_report.py` | side-view figure draws any slider (wheel or patch) |
+| `analysis/concepts.py` | new: concept comparison → `out/concept_report.md` (+ figures in `out/analysis/`) |
+| `config/robot.yaml` | `geometry.foot.concepts` (common foot + the three sliders); `mass_estimate.foot_fwheel/fpad/sole` (estimates from the v1 feet) |
+| `config/gait.yaml` | hip height and keyframes for `fwheel` / `fpad` (v1 wheel sequence) and `sole` (v1 PTFE sequence) |
+
+## Phase 1 step A — findings (quasi-static 4-s gait, `out/concept_report.md`, 2026-10-25)
+
+Leg, stance, foot width, step 40 mm, toe-pad face 18°, switch-over 10° as v1; grid over toe length, toe-pad length,
+slider position and heel (touching / 1.5 mm clear). Pass = v1's phase-1 criteria and a buildable switch-over (≤ 1°
+for a 0.3 mm print error, recess ≥ 2 × the 1° tilt edge lift, slider ≥ 2 mm clear when toe-raised).
+
+- **The further forward the sliding contact, the shorter the support polygon**: the toe-raised foot stands on its
+  toe tip and the flat foot on its ball, both at the front, so the CoM must sit far ahead of the ankles.
+  - `fwheel` (wheels under the ball): passes only with the axle at +4 mm (under the ankle) and the heel touching
+    (worst margin 12.0 mm; the heel can carry 0 % of the load). Axle +9 mm: 8.9 mm; +14 mm and beyond: the CoM
+    cannot be inside the polygon at step 40.
+  - `fpad` (PTFE pad under the ball): never passes (best 10.1 mm with the knee 36° at the back of the slide).
+  - `sole` (whole flat sole): passes easily (worst margin 17–23 mm), but the sliding foot's heel must carry
+    13–43 % of the body weight: it slides on the whole sole, not mainly on the forefoot.
+- **Wheels at the ball (+14 mm) become possible** with a shorter step (24 mm: margin 11.6 mm, all criteria met,
+  heel touching but unloadable) or with a larger ankle dorsiflexion limit (35° at step 40: margin 11.7 mm, but the
+  back-of-slide knee is 38.7°, outside v1's 15–30°). +19 mm stays below 10 mm in every case tried.
+- Torques are far from the limit in every case (worst-case p99 ≤ 0.14 N·m); the binding constraint is static
+  balance, not torque.

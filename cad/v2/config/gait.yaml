@@ -7,6 +7,9 @@ step_length: 40.0           # [phase1] ground distance each foot slides per cycl
 hip_height:                 # [phase1] nominal hip-axis height above the ground, held constant (per foot variant)
   wheel: 174.3
   ptfe: 175.3
+  fwheel: 174.3             # v2 concepts: starting values, analysis/concepts.py derives them
+  fpad: 174.3
+  sole: 175.3
 
 # Foot states (plantarflexion θ ≥ 0; foot pitch = -θ):
 #   flat   θ = 0            — wheels (or PTFE sole) on the ground
@@ -32,6 +35,21 @@ half_cycle:
     - {name: raise,       t: 0.85, A: switch, B: toe,    B_y: -0.5, pelvis_y: 3.3}
     - {name: swap_end,    t: 1.00, A: flat,   B: toe,    B_y: -0.5}
   ptfe:
+    - {name: slide_start, t: 0.00, A: toe,    B: flat,   B_y:  0.5, pelvis_y: 10.1}
+    - {name: slide_mid,   t: 0.25, A: toe,    B: flat,   B_y:  0.0, pelvis_y: 3.2}
+    - {name: slide_end,   t: 0.50, A: toe,    B: flat,   B_y: -0.5, pelvis_y: -7.7}
+    - {name: both_flat,   t: 0.75, A: flat,   B: flat,   B_y: -0.5, pelvis_y: -7.1}
+    - {name: swap_end,    t: 1.00, A: flat,   B: toe,    B_y: -0.5}
+  # v2 concepts (pelvis_y re-optimised by analysis/concepts.py; starting values = v1's)
+  fwheel: &fwave
+    - {name: slide_start, t: 0.00, A: toe,    B: flat,   B_y:  0.5, pelvis_y: 22.6}
+    - {name: slide_mid,   t: 0.25, A: toe,    B: flat,   B_y:  0.0, pelvis_y: 19.4}
+    - {name: slide_end,   t: 0.50, A: toe,    B: flat,   B_y: -0.5, pelvis_y: 1.1}
+    - {name: transfer,    t: 0.70, A: switch, B: switch, B_y: -0.5, pelvis_y: -1.6}
+    - {name: raise,       t: 0.85, A: switch, B: toe,    B_y: -0.5, pelvis_y: 3.3}
+    - {name: swap_end,    t: 1.00, A: flat,   B: toe,    B_y: -0.5}
+  fpad: *fwave
+  sole:
     - {name: slide_start, t: 0.00, A: toe,    B: flat,   B_y:  0.5, pelvis_y: 10.1}
     - {name: slide_mid,   t: 0.25, A: toe,    B: flat,   B_y:  0.0, pelvis_y: 3.2}
     - {name: slide_end,   t: 0.50, A: toe,    B: flat,   B_y: -0.5, pelvis_y: -7.7}

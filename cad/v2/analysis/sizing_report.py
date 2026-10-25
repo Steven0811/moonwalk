@@ -164,13 +164,17 @@ def figures(robot, gait, var, pel, H):
             a.plot([lg.hip[0], knee[0], lg.ankle[0]], [lg.hip[1], knee[1], lg.ankle[1]], "-o", color=col, ms=3)
             R = np.array([[np.cos(lg.pitch), -np.sin(lg.pitch)], [np.sin(lg.pitch), np.cos(lg.pitch)]])
             fg = gm.fg
-            pts = [(-fg.heel, -fg.h + (fg.heel_clear if fg.variant == "wheel" else 0)), tuple(fg.pad_rear),
+            heel_on = fg.slider == "patch" and fg.patch_rear <= -fg.heel + 1e-9
+            pts = [(-fg.heel, -fg.h + (0 if heel_on else fg.heel_clear)), tuple(fg.pad_rear),
                    tuple(fg.pad_tip), (fg.toe, 0.0), (0.0, 0.0), (-fg.heel, 0.0)]
             P = np.array([lg.ankle + R @ np.array(p) for p in pts + pts[:1]])
             a.plot(P[:, 0], P[:, 1], color=col, lw=1)
-            if fg.variant == "wheel":
+            if fg.slider == "wheel":
                 c = lg.ankle + R @ np.array([fg.wheel_y, -fg.h + fg.wheel_r])
                 a.add_patch(plt.Circle(c, fg.wheel_r, fill=False, color=col))
+            else:                                          # sliding patch drawn thick
+                S = np.array([lg.ankle + R @ np.array([y, -fg.h]) for y in (fg.patch_rear, fg.sole_front)])
+                a.plot(S[:, 0], S[:, 1], color=col, lw=3, alpha=0.6)
         a.axhline(0, color="k", lw=0.8)
         a.plot(s.com[1], s.com[2], "r+", ms=10)
         a.set_aspect("equal")

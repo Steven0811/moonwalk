@@ -21,7 +21,13 @@ def rot(a: float) -> np.ndarray:
 
 @dataclass
 class FootGeom:
-    """Foot contact geometry in the foot frame (origin on the ankle axis, mm). Ground = z -h when flat."""
+    """Foot contact geometry in the foot frame (origin on the ankle axis, mm). Ground = z -h when flat.
+
+    The sliding element (`slider`) is either a pair of wheels on one axle ("wheel": v1 `wheel`, v2 `fwheel`) or a
+    flat low-friction patch from `sole_rear` to `sole_front` ("patch": v1 `ptfe` and v2 `sole` = whole sole,
+    `sole_rear` None = from the heel; v2 `fpad` = a patch under the ball only). A heel that is not part of the
+    slider sits `heel_clear` above the ground with the foot flat. The gripping toe pad is always at the tip.
+    """
 
     variant: str
     h: float
@@ -35,14 +41,18 @@ class FootGeom:
     wheel_y: float = 0.0
     wheel_w: float = 0.0
     heel_clear: float = 0.0
-    sole_front: float = 0.0      # ptfe only
+    sole_front: float = 0.0      # patch slider: front edge (y)
     heel_split: float = 0.0
+    sole_rear: float | None = None   # patch slider: rear edge (y); None = the heel end (whole sole)
+    slider: str = ""             # "wheel" | "patch"; derived from the variant name if empty
     pad_rear_recess: float = field(init=False)
     pivot1: np.ndarray = field(init=False)
 
     def __post_init__(self):
+        if not self.slider:
+            self.slider = "wheel" if self.variant in ("wheel", "fwheel") else "patch"
         yp = self.toe - self.pad_len
-        if self.variant == "wheel":
+        if self.slider == "wheel":
             self.pivot1 = np.array([self.wheel_y, -self.h + self.wheel_r])     # foot rotates about the axle
         else:
             self.pivot1 = np.array([self.sole_front, -self.h])                 # about the sole front edge
@@ -70,21 +80,46 @@ class FootGeom:
         hw = self.width / 2
         f.append(("pad", (-hw, hw), tuple(self.pad_rear), 0.0))
         f.append(("pad", (-hw, hw), tuple(self.pad_tip), 0.0))
-        if self.variant == "wheel":
+        if self.slider == "wheel":
             t = self.track / 2
             f.append(("wheel", (-t, t), (self.wheel_y, -self.h + self.wheel_r), self.wheel_r))
             hb = hw - self.wheel_w - 1.0
             f.append(("heel", (-hb, hb), (-self.heel, -self.h + self.heel_clear), 0.0))
         else:
-            f.append(("sole", (-hw, hw), (-self.heel, -self.h), 0.0))
+            f.append(("sole", (-hw, hw), (self.patch_rear, -self.h), 0.0))
             f.append(("sole", (-hw, hw), (self.sole_front, -self.h), 0.0))
+            if self.patch_rear > -self.heel + 1e-9:
+                f.append(("heel", (-hw, hw), (-self.heel, -self.h + self.heel_clear), 0.0))
         return f
+
+    @property
+    def patch_rear(self) -> float:
+        return -self.heel if self.sole_rear is None else self.sole_rear
+
+    def slide_extent(self) -> tuple[float, float]:
+        """Fore-aft extent (y0, y1) of the sliding contact with the foot flat (foot frame)."""
+        if self.slider == "wheel":
+            return self.wheel_y, self.wheel_y
+        return self.patch_rear, self.sole_front
 
 
 def foot_geom(robot: dict, variant: str | None = None) -> FootGeom:
     g = robot["geometry"]
     ft = g["foot"]
     v = variant or robot["foot_variant"]
+    concepts = ft.get("concepts", {})
+    if v in concepts and v != "common":
+        # v2 foot concepts: shared foot dimensions in concepts.common, the slider per concept
+        cm, c = concepts["common"], concepts[v]
+        pad = cm["toe_pad"]
+        kw = dict(variant=v, h=g["ankle_height"], toe=cm["toe_length"], heel=cm["heel_length"], width=cm["width"],
+                  pad_len=pad["length"], face=pad["face_angle"] * D2R, switch=pad["switch_angle"] * D2R,
+                  heel_clear=cm["heel_clearance"], slider=c["slider"])
+        if c["slider"] == "wheel":
+            kw.update(wheel_r=c["diameter"] / 2, wheel_y=c["axle_y"], wheel_w=c["width"])
+        else:
+            kw.update(sole_front=c["front"], sole_rear=None if c.get("length") is None else c["front"] - c["length"])
+        return FootGeom(**kw)
     pad = ft["toe_pad"]
     kw = dict(variant=v, h=g["ankle_height"], toe=ft["toe_length"], heel=ft["heel_length"], width=ft["width"],
               pad_len=pad["length"], face=pad["face_angle"] * D2R, switch=pad["switch_angle"] * D2R)

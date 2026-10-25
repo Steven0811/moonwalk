@@ -14,6 +14,8 @@ hip_roll:
   reserved_module_pitch_mm: 0
 
 foot_variant: wheel          # wheel | ptfe   (both must build; this selects the one written as the default URDF)
+                             # v2: the phase-2 code is still v1's and builds the v1 feet (wheel / ptfe) until the
+                             # v2 foot concept is chosen; the concepts are under geometry.foot.concepts
 
 # ---------------------------------------------------------------------------------------------
 # Geometry (mm). Values marked [phase1] are set by cad/analysis/sizing_report.py; see cad/out/sizing_report.md
@@ -44,6 +46,32 @@ geometry:
     ptfe:
       pad_gap: 6.0          # [phase1] sole front edge -> pad rear edge, along the foot
       heel_split: 12.0      # heel collision box length (rear part of the PTFE sole)
+    # v2 foot concepts (cad/CLAUDE.md "Foot design"): the flat sliding foot slides mainly on its forefoot.
+    # Read by analysis/kinematics.foot_geom for variants fwheel / fpad / sole; the keys above stay v1's
+    # until the v2 phase-2 code is written. Starting values; analysis/concepts.py sweeps them.
+    concepts:
+      common:
+        toe_length: 50.0      # ankle axis -> toe tip (longer than v1's 42: the slider and the grip both sit in front)
+        heel_length: 26.0
+        width: 44.0
+        heel_clearance: 1.5   # heel above the ground with the foot flat, where the heel is not part of the slider
+        toe_pad:              # gripping wedge at the very tip, as v1
+          length: 12.0
+          face_angle: 18.0
+          thickness: 3.0
+          switch_angle: 10.0
+      fwheel:                 # concept F, one-way wheels under the ball
+        slider: wheel
+        diameter: 12.0
+        axle_y: 14.0
+        width: 4.0
+      fpad:                   # concept F, low-friction (PTFE) pad under the ball; the heel is clear
+        slider: patch
+        front: 24.0           # front edge y
+        length: 16.0          # pad from front - length to front
+      sole:                   # concept S, the whole flat sole slides (PTFE), from the heel to the front edge
+        slider: patch
+        front: 24.0
 
 # ---------------------------------------------------------------------------------------------
 # Structure (cad/ only): printed-part dimensions. Lateral positions are distances from the leg's
@@ -224,6 +252,11 @@ mass_estimate:
   shank:     {mass: 42.2, com: [-1.0, 0.5, -43.0], note: "printed 13 + ankle servo 21 + linkage + bearings + screws"}
   foot_wheel: {mass: 28.0, com: [-1.1, -0.2, -15.7], note: "foot + toe pad + wheel set (L_foot + L_wheel)"}
   foot_ptfe:  {mass: 24.0, com: [-1.5, 5.5, -17.9]}
+  # v2 concepts (2026-10-25, estimates from the v1 feet until the v2 solids exist): toe 8 mm longer (+1.1 g at
+  # y ≈ 46); fwheel moves the ~5.5 g wheel set from y = -18 to +14.
+  foot_fwheel: {mass: 29.1, com: [-1.1, 7.6, -15.7], note: "v1 foot_wheel + longer toe, wheel set moved under the ball"}
+  foot_fpad:   {mass: 25.1, com: [-1.5, 7.3, -17.9], note: "v1 foot_ptfe + longer toe; PTFE only under the ball"}
+  foot_sole:   {mass: 25.1, com: [-1.5, 7.3, -17.9], note: "v1 foot_ptfe + longer toe; PTFE sole up to the ball"}
   budget_total_limit: 700.0
 
 # ---------------------------------------------------------------------------------------------
