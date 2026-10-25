@@ -1,0 +1,47 @@
+# train/v7 — status and provenance (train/CLAUDE.md "Version status")
+status: open
+parent: v6                # copied from v6 (frozen at eebd803) without runs/; v6 final policy copied to runs/init/
+created: 2026-10-23
+frozen: null
+git_commit: null
+scope: "wheel foot only. 2026-10-23 user request: freeze v6; larger step and faster tempo so the swap is crisper and the slide takes a larger share; toe-raise angle unchanged; pelvis as steady as possible"
+snapshot:                 # unchanged from v1-v6
+  model_report_date: 2026-10-02
+  total_mass_g: {wheel: 382.3, ptfe: 374.4}
+  robot_yaml_commit: c6abd0d
+  usd:
+    wheel: snapshot/usd/20261004-020617_wheel_382.3g   # check_model: PASS (Isaac Sim PhysX, dt 1 ms)
+    ptfe: snapshot/usd/20261004-020618_ptfe_374.4g     # not used in v7
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v6 controller + rsl_rl PPO residual policy, step 50 mm. Final = track A (user choice 2026-10-25): O4n timing, 2.0 s cycle, clock ease-in 6 s, preview 20 ms, gate 4.2-5.0 s, runs/rl/20261023-202243_a4_gate/model_5089.pt. Track B (S80, 2.5 s, runs/rl/20261023-205624_b4_gate/model_5588.pt) kept as a comparison in README.md"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+  envs: 4096
+  iterations: 1400        # track A: a1 500 + a2 300 + a3 300 + a4 300 on top of v6's model_3693
+  training_time_min: 153.0
+  reward_changes: "joint-speed penalty w_jspeed 2 (free below 260 deg/s); margin weight 5 -> 20; gate overridden to 4.2-5.0 s"
+  randomization: "friction +-30 %, mass +-15 %, electronics +-50 %/+-1 cm, latency 0-15 ms, backlash 0-1 deg, rolling resistance +-50 %, observation noise"
+results:                  # at freeze, track A; details (and track B) in README.md
+  conditions: "Isaac Sim PhysX dt 1 ms, control 100 Hz, no harness, no viewer, servo model, zoned friction, wheel foot, 2.0 s cycle, step 50 mm, 60 s, nominal parameters, latency random 5-10 ms per reset"
+  acceptance_run: wheel_20261023-212936_a_final_accept
+  stand_60s: pass
+  slide_mm: 49.4
+  tracking_max_deg: 4.17
+  torque_rms_p99_max_Nm: [0.047, 0.105]
+  joint_speed_p99_max_deg_s: 267
+  tau_over_available_max_pct: 41
+  static_margin_min_after_startup_mm: {fore_aft: 11.9, lateral: 12.8}
+  zmp_margin_min_mm: 9.2                 # time < 10 mm 0.49 %
+  pelvis_mean_speed_mm_s: 25.1           # v6 19.8
+  pelvis_stop_time_pct: 0.0
+  pelvis_forward_time_pct: 0.0
+  pelvis_speed_p1_mm_s: 22.9
+  pelvis_speed_cov: 0.048                # v6 0.059
+  pelvis_pitch_rate_rms_deg_s: 1.23      # v6 1.45
+  pelvis_roll_rate_rms_deg_s: 0.56       # v6 0.45
+  toe_raise_foot_pitch_deg: -18.5        # unchanged (v6 -18.6)
+  trajectory_lateral_per_m_mm: 13.3      # v6 -3.2
+  robustness_stand_rate: "64/64, 64 envs randomized, 60 s, seed 7; stop 0.35 % mean (max 0.41 %), steady margin worst 9.9 mm"
