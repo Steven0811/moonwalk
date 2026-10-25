@@ -1,0 +1,9 @@
+# cad/v2 — status and provenance (cad/CLAUDE.md "Version management")
+status: open
+parent: v1                # copied from cad/v1 (frozen at 0336e87) without out/
+created: 2026-10-25
+frozen: null
+git_commit: null
+scope: "redesigned foot and gait (user 2026-10-25): flat sliding foot that slides mainly on the forefoot; concepts F (forefoot slider + toe-tip grip) and S (whole flat sole slides) analysed and compared from phase 1"
+used_by: []               # train/v8 once phase 2 passes
+results: null
