@@ -9,7 +9,7 @@ the ground in the gait.yaml standing pose with every joint held by a stiff PD (5
 is only a test fixture; the versions use the custom servo actuator.
 
 Checks:
-  1 total and per-link mass = cad/out/model_report.md
+  1 total and per-link mass = cad/<version>/out/model_report.md (version from the build folder's CAD_VERSION.txt)
   2 joint limits = robot.yaml
   3 every collision body is a primitive (no meshes / convex hulls); zoned materials bound, combine mode min
   4 joint positive directions (hip + → foot forward, knee + → heel back, ankle − → toe down), both legs
@@ -28,6 +28,12 @@ from isaaclab.app import add_launcher_args, launch_simulation
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = Path(__file__).resolve().parent / "build"
+
+
+def cad_version(folder: Path) -> str:
+    """cad version a build folder was imported from (CAD_VERSION.txt; folders from before cad/ was versioned are v1)."""
+    f = Path(folder) / "CAD_VERSION.txt"
+    return f.read_text().strip() if f.exists() else "v1"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--variant", default="wheel", choices=["wheel", "ptfe"])
@@ -64,9 +70,9 @@ def build_folder() -> Path:
     return cands[-1]
 
 
-def report_masses(variant: str) -> tuple[float, dict]:
-    """Per-link masses (g) from the model_report table of this foot variant."""
-    txt = (ROOT / "cad" / "out" / "model_report.md").read_text()
+def report_masses(variant: str, cad: str) -> tuple[float, dict]:
+    """Per-link masses (g) from the model_report table of this foot variant (cad version `cad`)."""
+    txt = (ROOT / "cad" / cad / "out" / "model_report.md").read_text()
     sec = txt.split(f"### {variant} foot — total **")[1]
     total = float(sec.split(" g**")[0])
     links = {}
@@ -148,9 +154,10 @@ def robot_cfg(usd: str, prim: str, fixed: bool, pos, joint_pos, robot: dict) -> 
 
 
 def main():
-    robot = yaml.safe_load((ROOT / "config" / "robot.yaml").read_text())
-    gait = yaml.safe_load((ROOT / "config" / "gait.yaml").read_text())
     folder = build_folder()
+    cad = cad_version(folder)
+    robot = yaml.safe_load((ROOT / "cad" / cad / "config" / "robot.yaml").read_text())
+    gait = yaml.safe_load((ROOT / "cad" / cad / "config" / "gait.yaml").read_text())
     usd = next(folder.glob("*/*.usda"))
     print(f"[check_model] variant {args.variant}, USD {usd}, backend Isaac Sim PhysX, dt 1 ms", flush=True)
 
@@ -189,7 +196,7 @@ def main():
                     a.update(dt)
 
         # ---------------- 1 masses
-        tot_g, link_g = report_masses(args.variant)
+        tot_g, link_g = report_masses(args.variant, cad)
         m = fixed.data.default_mass.torch[0].cpu() * 1000.0
         names = fixed.body_names
         diffs = {n: float(m[i]) - link_g[n] for i, n in enumerate(names) if n in link_g}

@@ -1,0 +1,15 @@
+# cad/v1 — status and provenance (cad/CLAUDE.md "Version management")
+status: open              # set to frozen by the freeze commit
+parent: null
+created: 2026-10-01       # phase 1 report 2026-10-01, phase 2 model report 2026-10-03 (as cad/, before versioning)
+versioned: 2026-10-25     # moved from cad/ + config/ into cad/v1/ (paths only, outputs verified identical)
+frozen: null
+git_commit: null
+scope: "first design: heel-side one-way wheels (wheel) or PTFE sole (ptfe), toe-pad wedge 18 deg, 4-phase gait step 40 mm"
+used_by: [train/v1, train/v2, train/v3, train/v4, train/v5, train/v6, train/v7]
+results:
+  phase1: {report: out/sizing_report.md, date: 2026-10-01, pass: true}
+  phase2: {report: out/model_report.md, date: 2026-10-03, checks: pass, user_approved: true}
+  total_mass_g: {wheel: 382.3, ptfe: 374.4}
+  static_margin_min_mm_4s: {wheel: {fore_aft: 14.1, lateral: 14.1}, ptfe: {fore_aft: 20.4, lateral: 27.9}}
+  hip_height_mm: {wheel: 174.3, ptfe: 175.3}

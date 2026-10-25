@@ -8,7 +8,8 @@ once (marker POSTPROCESSED.txt); a second run refuses rather than overwrite.
 
 Writes only what the Isaac Lab configs cannot set: one physics material per zone, bound (purpose "physics")
 to every collision primitive whose name matches robot.yaml `collision.names`, with friction and restitution
-combine mode "min". Coefficients come from robot.yaml `friction:` (estimates until measured); they are never
+combine mode "min". robot.yaml is the one of the cad version the folder was imported from (CAD_VERSION.txt).
+Coefficients come from robot.yaml `friction:` (estimates until measured); they are never
 tuned here.
 """
 
@@ -23,6 +24,12 @@ from pxr import Sdf, Usd, UsdPhysics, UsdShade
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = Path(__file__).resolve().parent / "build"
+
+
+def cad_version(folder: Path) -> str:
+    """cad version a build folder was imported from (CAD_VERSION.txt; folders from before cad/ was versioned are v1)."""
+    f = Path(folder) / "CAD_VERSION.txt"
+    return f.read_text().strip() if f.exists() else "v1"
 
 
 def zone_of(name: str, names: dict) -> str:
@@ -89,13 +96,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folders", nargs="*")
     a, _ = ap.parse_known_args()
-    with open(ROOT / "config" / "robot.yaml") as f:
-        robot = yaml.safe_load(f)
     if a.folders:
         folders = [Path(p) for p in a.folders]
     else:
         folders = [sorted(BUILD.glob(f"*_{v}_*g"))[-1] for v in ("wheel", "ptfe")]
     for fo in folders:
+        with open(ROOT / "cad" / cad_version(fo) / "config" / "robot.yaml") as f:
+            robot = yaml.safe_load(f)
         process(fo, robot)
 
 

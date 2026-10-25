@@ -1,4 +1,4 @@
-"""Reads config/robot.yaml (and gait.yaml) for the CAD side. All lengths mm, masses g, angles deg.
+"""Reads this version's config/robot.yaml (and gait.yaml) for the CAD side. All lengths mm, masses g, angles deg.
 
 Part code reads every dimension from here; nothing dimensional is typed in the part functions.
 Derived foot quantities (pad recess, pivot) come from cad/analysis/kinematics.py so phase 1 and the CAD
@@ -11,8 +11,8 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-CAD = ROOT / "cad"
+CAD = Path(__file__).resolve().parent          # this cad version's folder (cad/vN)
+ROOT = CAD.parents[1]                            # repository root (vendor paths in robot.yaml are relative to it)
 OUT = CAD / "out"
 sys.path.insert(0, str(CAD / "analysis"))
 
@@ -34,12 +34,12 @@ class NS(dict):
 
 
 def load_robot(path: Path | None = None) -> NS:
-    with open(path or ROOT / "config" / "robot.yaml") as f:
+    with open(path or CAD / "config" / "robot.yaml") as f:
         return NS(yaml.safe_load(f))
 
 
 def load_gait() -> NS:
-    with open(ROOT / "config" / "gait.yaml") as f:
+    with open(CAD / "config" / "gait.yaml") as f:
         return NS(yaml.safe_load(f))
 
 

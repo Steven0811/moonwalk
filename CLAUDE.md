@@ -6,7 +6,7 @@ This file is the **shared spec**: goals, motor, joint conventions, and the hand-
 
 | File | Contents | Phases covered |
 | --- | --- | --- |
-| [cad/CLAUDE.md](cad/CLAUDE.md) | Sizing feasibility analysis, mechanism and mass budget, foot design, build123d code-based modeling, printing | Phases 1 and 2; printing and weighing in phase 4 |
+| [cad/CLAUDE.md](cad/CLAUDE.md) | Design versions (`cad/vN/`), sizing feasibility analysis, mechanism and mass budget, foot design, build123d code-based modeling, printing | Phases 1 and 2; printing and weighing in phase 4 |
 | [train/CLAUDE.md](train/CLAUDE.md) | Isaac Lab import and environments, servo model, gait, acceptance tests, reinforcement learning | Phase 3; calibration and robustness in phase 4 |
 
 When working under `cad/` or `train/`, Claude Code reads both this file and that folder's CLAUDE.md. Anything that applies to both lives only in this file.
@@ -83,7 +83,7 @@ All design and simulation work uses the official 4.8 V values above. A higher su
 **Coordinates and pose**
 
 - Z up, +Y forward. The origin is on the ground midway between the feet; the ground is z = 0 when standing straight
-- **Zero pose = standing straight**: with all joints at 0°, the legs are fully extended and the feet are flat on the ground. The standing pose with the knees pre-bent 15–30° lives in `config/gait.yaml`
+- **Zero pose = standing straight**: with all joints at 0°, the legs are fully extended and the feet are flat on the ground. The standing pose with the knees pre-bent 15–30° lives in the design's `gait.yaml` (`cad/vN/config/`)
 - The robot moves toward −Y while moonwalking. Every directional metric (e.g. backward distance) must state what its sign means
 
 **DOF and joints** (3 active DOF per leg by default, all three in the sagittal plane)
@@ -97,7 +97,7 @@ All design and simulation work uses the official 4.8 V values above. A higher su
 | Hip roll (ab/adduction, **optional**) | `L_hip_roll` | −20° to 20° | Not installed by default; if added, define each side explicitly (mirroring reverses rotation about Y) |
 
 - Link names: `base_link`, `L_thigh`, `L_shank`, `L_foot`, `L_wheel`. If hip roll is added, an `L_hip` link sits between `base_link` and `L_thigh`
-- Joint axes, positive directions and ranges are all defined in `config/robot.yaml` and shared by modeling and simulation; neither side defines its own. Whether hip roll is installed is a single switch in `robot.yaml`, read by both modeling and simulation
+- Joint axes, positive directions and ranges are all defined in the design's `robot.yaml` (`cad/vN/config/`) and shared by modeling and simulation; neither side defines its own. Whether hip roll is installed is a single switch in `robot.yaml`, read by both modeling and simulation
 
 **Why hip roll is off by default**
 
@@ -121,9 +121,12 @@ All design and simulation work uses the official 4.8 V values above. A higher su
 
 **Division of labor in the foot** (details in cad/CLAUDE.md for foot design and train/CLAUDE.md for foot simulation)
 
-- The toe-raised foot carries the weight and must not move, so the **toe pad grips**. The flat foot has to slide backward, so the **sole (or foot wheel) slides**. This is the opposite of intuition
-- The ankle angle selects what touches the ground: when the foot is flat only the sliding part touches; past about 10° of plantarflexion the toe pad takes over
-- The primary design is a **one-way foot wheel** (rolls backward, locks forward), with a PTFE sole as the control. Which one is adopted is decided by both versions' acceptance results in phase 3
+- The toe-raised foot carries the weight and must not move, so its **toe grips**. The flat foot has to slide backward, so its **sliding part slides**. This is the opposite of intuition
+- The ankle angle selects what touches the ground: when the foot is flat only the sliding part touches; past the switch-over angle of plantarflexion the gripping toe takes over
+- **The sliding foot is flat and slides mainly on its forefoot (toe side), as in a real moonwalk** (user, 2026-10-25). cad/v1 slid on one-way wheels under the midfoot–heel; train/v1–v7 used it, and the user judged that this is the main reason the gait does not look like a moonwalk. From cad/v2 the foot and the gait are redesigned from phase 1; v2 analyses two concepts and compares them (see cad/CLAUDE.md "Foot design"):
+  - **Concept F (forefoot slider)**: a sliding element (one-way wheels or a low-friction pad) under the ball of the foot; the gripping pad at the very tip of the toe; the heel just clear of the floor or lightly touching
+  - **Concept S (whole flat sole)**: the whole flat sole slides; the gripping toe tip touches only when plantarflexed
+- Whatever the concept, the sliding element and the gripping toe are both near the front of the foot, so the switch-over angle, the toe-tip geometry and the pivot of the toe-raised foot must be designed together in phase 1
 
 ---
 
@@ -133,18 +136,20 @@ All design and simulation work uses the official 4.8 V values above. A higher su
 moonwalk/
   CLAUDE.md               # This file: shared spec
   README.md
-  config/
-    robot.yaml            # Dimensions, materials and part masses, joints, servo parameters, friction, collision shapes, print parameters, electronics placeholders
-    gait.yaml             # Gait parameters, standing pose
   cad/                    # Phases 1 and 2 (details in cad/CLAUDE.md)
     CLAUDE.md
-    analysis/             # Sizing feasibility analysis
-    vendor/               # Vendor files (servo STEP); do not modify
-    ...                   # build123d modeling code
-    out/                  # Generated: stl/, step/, views/, urdf/, model_report.md
+    vendor/               # Vendor files (servo STEP), shared by all cad versions; do not modify
+    v1/, v2/ …            # One robot design per version, independent; never modify another version
+      README.md, VERSION.yaml
+      config/
+        robot.yaml        # Dimensions, materials and part masses, joints, servo parameters, friction, collision shapes, print parameters, electronics placeholders
+        gait.yaml         # Gait parameters, standing pose
+      analysis/           # Sizing feasibility analysis
+      ...                 # build123d modeling code
+      out/                # Generated: sizing_report.md, stl/, step/, views/, urdf/, model_report.md
   train/                  # Phase 3 (details in train/CLAUDE.md)
     CLAUDE.md
-    assets/               # cad/out/urdf → USD (the only code not belonging to a version)
+    assets/               # cad/vN/out/urdf → USD (the only code not belonging to a version)
     v1/, v2/ …            # Each model version and its code are independent; never modify another version
   hardware/
     bom.md                # Bill of materials
@@ -154,14 +159,15 @@ moonwalk/
 
 **Hand-off rules**
 
-- **The only sources of truth are `config/`, the code in `cad/`, and the vendor files in `cad/vendor/`.** Everything else (STL, STEP, URDF, USD) is generated and never edited by hand; the vendor files in `cad/vendor/` are not modified either.
-- **`cad/` produces → `train/` reads**: `train/` only reads `cad/out/urdf/` and `cad/out/model_report.md`. It does not modify them, and it does not modify the code in `cad/`.
+- **The only sources of truth are each cad version's `config/` and code (`cad/vN/`), and the vendor files in `cad/vendor/`.** Everything else (STL, STEP, URDF, USD) is generated and never edited by hand; the vendor files in `cad/vendor/` are not modified either.
+- **`cad/` is versioned like `train/`**: `cad/v1/`, `cad/v2/` … each hold one robot design (config + code + outputs), only one is open at a time, and a frozen version is never modified (see cad/CLAUDE.md "Version management"). A new foot, new dimensions or a new gait design is a new cad version.
+- **`cad/` produces → `train/` reads**: `train/` only reads `cad/vN/out/urdf/`, `cad/vN/out/model_report.md` and `cad/vN/config/`. It does not modify them, and it does not modify the code in `cad/`. Every train version records which cad version its snapshot came from.
 - **Who owns which part of `robot.yaml`**:
   - Geometry, materials, part masses, collision shapes and print parameters belong to `cad/`
   - Servo parameters, friction coefficients and joint ranges are shared
-  - `gait.yaml` belongs to `train/`
-- **Every version in `train/` has its own snapshot**: when a version is created, `config/` and the USD are copied into `train/vN/snapshot/`, so later changes to `cad/` or `config/` do not change the behavior of existing versions
-- **When simulation reveals a mechanical problem** (e.g. not enough torque, a foot that cannot reach the floor, interference), `train/` reports the measured numbers. Size changes go back through `cad/` (rerun the analysis and `cad/build.py`); do not work around them on the simulation side.
+  - `gait.yaml` is designed in cad phase 1 together with the foot (the static analysis needs it); train-side changes to the gait live in the train version (its snapshot copy or its own code), never in a frozen cad version
+- **Every version in `train/` has its own snapshot**: when a version is created, the cad version's `config/` and the USD imported from it are copied into `train/vN/snapshot/`, so later cad versions do not change the behavior of existing train versions
+- **When simulation reveals a mechanical problem** (e.g. not enough torque, a foot that cannot reach the floor, interference), `train/` reports the measured numbers. Size changes go back through `cad/` (a new cad version: rerun the analysis and `build.py`); do not work around them on the simulation side.
 - **Separate environments**: modeling uses its own conda environment (`cad`); simulation uses Isaac Lab, installed into Isaac Sim 6.1's bundled Python and run with conda deactivated (see train/CLAUDE.md). The two sides exchange files only and never import each other.
 
 ---

@@ -27,7 +27,7 @@ import checks                                                  # noqa: E402
 from assembly import fk, joints, to_location                   # noqa: E402
 from links import link_bodies, links                           # noqa: E402
 from mass import box_inertia, body_props, link_props           # noqa: E402
-from params import OUT, P, ROOT, load_gait, servo_bands       # noqa: E402
+from params import CAD, OUT, P, ROOT, load_gait, servo_bands       # noqa: E402
 from parts import servo                                        # noqa: E402
 from parts.tolerance import tolerance_piece                    # noqa: E402
 from render import draw, save_views, scene                    # noqa: E402
@@ -121,7 +121,7 @@ def gait_keyframe_views(variant):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    sys.path.insert(0, str(ROOT / "cad" / "analysis"))
+    sys.path.insert(0, str(CAD / "analysis"))
     from gait import GaitModel
     from model import load
     r, g = load()

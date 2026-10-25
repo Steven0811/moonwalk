@@ -22,10 +22,10 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from gait import GaitModel                                   # noqa: E402
 from kinematics import D2R, contacts, foot_geom, foot_pose   # noqa: E402
-from model import ROOT, load, variant as make_variant       # noqa: E402
+from model import VDIR, load, variant as make_variant       # noqa: E402
 from statics import _ray_extent                              # noqa: E402
 
-OUT = ROOT / "cad" / "out"
+OUT = VDIR / "out"
 FIG = OUT / "analysis"
 RATED, P99_SIM, STALL = 0.216, 0.62, 0.88
 KNEE_BACK = (15.0, 30.0)          # knee of the sliding foot at the back end of the slide

@@ -2,13 +2,41 @@
 
 This file covers phase 1 (offline feasibility analysis), phase 2 (build123d modeling), and the printing and weighing parts of phase 4. Motor specs, joint conventions and hand-off rules are in the root [CLAUDE.md](../CLAUDE.md).
 
-**This folder's output**: the STL, STEP, URDF, view images and model report under `cad/out/`. `train/` only reads these files.
+**This folder's output**: per design version, the STL, STEP, URDF, view images and model report under `cad/vN/out/`. `train/` only reads these files and the version's `config/`.
+
+**Paths in this file are relative to the version folder `cad/vN/`** (`config/robot.yaml`, `analysis/`, `out/`, `build.py` …), except `cad/vendor/`, which is shared.
+
+---
+
+## Version management
+
+`cad/` is versioned the same way as `train/` (train/CLAUDE.md "Version management"): **each robot design and all of its code live in their own folder — `cad/v1/`, `cad/v2/` … — fully independent of each other.**
+
+1. **Only modify the open version's folder.** Never touch a frozen version (code, config or outputs), even if it has a bug; fix it in the open version and record it in that version's `README.md`. Only modify an old version when the user explicitly asks, and then add an "After-the-fact changes" section to its `README.md`.
+2. **Versions never import each other.** A version's code imports only its own modules and third-party packages; no `sys.path` entries into another version.
+3. **Each version owns its config**: `cad/vN/config/robot.yaml` and `gait.yaml`. All paths inside a version are relative to its own folder (`params.py` `CAD`, `analysis/model.py` `VDIR`); `ROOT` (the repository root) is used only for the shared vendor files.
+4. **Shared, read-only**: `cad/vendor/` (vendor files are never modified). The `cad` conda environment is shared; pin each version's packages in its own `requirements.txt`.
+5. **Outputs stay in the version**: `cad/vN/out/`. A frozen version's outputs are never regenerated in place.
+6. **Only one version is `open` at a time.** Each version has `README.md` (parent, what changes and why, results) and `VERSION.yaml`:
+
+| Field | Contents |
+| --- | --- |
+| `status` | `open` or `frozen` |
+| `parent` | Which version it was copied from |
+| `created`, `frozen` | Dates |
+| `git_commit` | The commit at freeze time |
+| `used_by` | The train versions whose snapshot came from this design |
+| `results` | Phase 1 and phase 2 pass results with their numbers (mass, margins, torques) |
+
+**Creating a new version**: copy the previous version's folder without `out/` to `cad/vN+1/`, write its `README.md` (parent, what changes, why) and `VERSION.yaml` (`open`), then redo the phases the change affects. When a design passes phase 2 and the user approves it, a new train version is created from it (train/CLAUDE.md "Creating a new version"; its snapshot records the cad version). **Freeze** a cad version when the user confirms it, at the latest when the next cad version is started: set `status: frozen`, fill in the results, commit.
+
+The cad version numbers are independent of the train version numbers: cad/v1 was used by train/v1–v7; cad/v2 starts with train/v8.
 
 ---
 
 ## Phase 1: Sizing feasibility analysis
 
-Before modeling, prove that a set of dimensions is feasible using offline tools (`cad/analysis/`, plain Python; needs neither Isaac Sim nor build123d).
+Before modeling, prove that a set of dimensions is feasible using offline tools (`analysis/`, plain Python; needs neither Isaac Sim nor build123d).
 
 ### Geometry (starting values; the analysis tools set the final ones)
 
@@ -32,13 +60,13 @@ If the center of pressure stays in front of the center of mass for the whole cyc
 
 - In the slow version with a 4-second gait cycle, **the center-of-mass projection must stay inside the support polygon in every phase, with ≥ 1 cm margin both fore-aft and laterally**
 - Prove this in this phase with the offline tools, not by trial in simulation
-- Gait phases are defined in train/CLAUDE.md; the analysis tools read the same `config/gait.yaml`
+- Gait phases are defined in train/CLAUDE.md; the analysis tools read the version's `config/gait.yaml`
 
 ### Analysis tools
 
 - `kinematics.py`: forward and inverse kinematics, reachability, flat-foot condition
 - `statics.py`: static joint torques, center of mass, support polygon and margins for every phase
-- `sizing_report.py`: sweeps leg length, thigh/shank ratio, ankle height, nominal hip height, foot size, stance width, wheel position and wheel diameter, and writes the feasibility report `cad/out/sizing_report.md`
+- `sizing_report.py`: sweeps leg length, thigh/shank ratio, ankle height, nominal hip height, foot size, stance width, wheel position and wheel diameter, and writes the feasibility report `out/sizing_report.md`
 
 ---
 
@@ -79,34 +107,46 @@ The battery, controller board, bus adapter and IMU have not been chosen. Until t
 
 ## Foot design
 
-### Zones and recess
+### Concepts per version
 
-1. **Which zone slides and which grips is the opposite of intuition**: the toe-raised foot carries the weight, so the **toe pad must grip** (μ about 0.7–0.8); the flat foot must slide, so the **sole must be slippery** (μ about 0.05–0.15).
-2. **The toe pad sits higher than the sole (recessed)**, so a flat foot touches the ground only with the sliding part, and the toe pad only touches after about 10° of plantarflexion. Recess depth = toe pad length × tan(10°); e.g. a 15 mm pad is recessed about 2.6 mm.
-3. Starting materials for the real robot: PTFE tape on the sole; TPU 85A or silicone for the toe pad. Measure μ with the incline method (μs = tan of the angle at which sliding starts) and write it back to `robot.yaml`.
-
-### One-way foot wheel (primary design; PTFE sole as the control)
-
-The advisor suggested replacing the low-friction material with wheels. **The wheels go under the midfoot to heel, replacing the sliding sole; the toe pad stays a gripping material.**
-
-**Not at the toe.** The toe-raised foot rests only on its toe and carries most of the weight, so it must not move. Wheels at the toe would roll the pivot away.
-
-| Ankle angle | What touches the ground | Fore-aft | Lateral |
+| Version | Sliding foot (flat) | Toe-raised (support) foot | Status |
 | --- | --- | --- | --- |
-| Flat | Wheels | Rolls freely backward (the slide); locked forward by the one-way clutch | Wheels grip sideways |
-| Plantarflexed past ~10° | Toe pad (wheels lifted) | Grips | Grips |
+| v1 | Two one-way wheels under the **midfoot–heel** (`wheel`), or a PTFE sole (`ptfe`) | TPU toe-pad wedge (18° face), switch-over 10° | Frozen; used by train/v1–v7 |
+| v2 | **Flat, sliding mainly on the forefoot**, two concepts compared in phase 1 (below) | Grips on the toe tip | Open |
 
-**Why a one-way clutch**: in the moonwalk, each foot either slides backward relative to the ground or stays still; it never moves forward. Wheels that roll backward and lock forward give a purely mechanical "phase-dependent friction" and keep the support foot from slipping forward. The cost is that the robot cannot move forward without lifting a foot, which does not matter for the moonwalk.
+**Why v2 changes the foot (user, 2026-10-25)**: in a real moonwalk the sliding foot is flat and slides mainly on its forefoot (toe side), not on the heel. v1 put the sliding element under the midfoot–heel, and after v7 the user judged this to be the main reason the gait does not look like a moonwalk. v2 redesigns the foot and the gait from phase 1.
 
-**Design requirements**
+### v2: two concepts, both analysed and compared
 
-- Two wheels per foot, one on each side, on a common axle, so lateral contact is not a single point. Make the track as close to the foot width as possible.
-- Starting specs: 8–12 mm wheel diameter, 3–6 mm bore bearings (miniature bearings such as MR63 or 683ZZ), needle-roller one-way clutches (such as HF0612). Actual part numbers depend on the available print space.
-- With the foot flat, the wheels sit about 1 mm below the sole so only the wheels touch; past about 10° of plantarflexion the wheels lift and the toe pad touches. Wheel position, wheel diameter and toe pad height together set the switch-over angle; determine them geometrically in phase 1.
-- Rolling resistance is about 0.01–0.03, which may be lower than the slide needs and cause overshoot. Leave room for an adjustment mechanism: an O-ring pressed on the wheel or an adjustable friction pad, still targeting an equivalent friction of 0.05–0.15.
-- Wheels add distal mass. Keep each foot's wheel set under 6 g, preferably printed rims on metal axles.
-- Build the foot in two variants, `wheel` and `ptfe`, switched in `robot.yaml`. Both must be able to produce a URDF.
+- **Concept F (forefoot slider)**: the sliding element (one-way wheels, or a low-friction pad as its control) sits under the ball of the foot; the gripping pad is at the very tip of the toe, ahead of the slider; the heel is just clear of the floor or touches only lightly when the foot is flat.
+- **Concept S (whole flat sole)**: the whole flat sole is the sliding surface (low-friction material, or several small wheels spread along the sole); the gripping toe tip touches only when plantarflexed past the switch-over angle.
 
+Phase 1 must, for each concept, find the geometry (slider position and size, toe-tip position and height, heel clearance, switch-over angle, ankle height, foot length) and the gait (`config/gait.yaml`: keyframes, step, hip height, how the toe-raised foot pivots and where its contact point is) that pass the phase 1 criteria, and then compare the two in the report:
+
+- static margins in every phase (≥ 1 cm), joint static torques (p99 ≤ 0.216 Nm), reachability with the sliding foot flat over the whole slide
+- where the contact of the flat foot is (the closer to the forefoot, the more moonwalk-like), and whether the foot looks flat while sliding
+- the pivot of the toe-raised foot: the gripping toe tip must not move while the heel rises, and the slider must lift clear of the floor before it can roll or slide the pivot away
+- robustness of the switch-over: angle margin between "only the slider touches" and "only the toe tip touches", sensitivity to print error (±0.3 mm) and to a 1° lateral tilt
+- mass of the foot (distal mass) and buildability with the stock parts
+
+Present the comparison to the user; the user picks the concept (or both go to phase 2 as foot variants, as v1 did with `wheel` / `ptfe`).
+
+### General rules (all versions)
+
+1. **Which zone slides and which grips is the opposite of intuition**: the toe-raised foot carries the weight, so its **toe grips** (μ about 0.7–0.8); the flat foot must slide, so its **sliding part must be slippery** (μ about 0.05–0.15) or roll.
+2. **The gripping part sits higher than the sliding part (recessed)**, so a flat foot touches the ground only with the sliding part, and the grip only touches past the switch-over angle of plantarflexion. Recess depth ≈ distance from the pivot × tan(switch-over angle).
+3. Starting materials for the real robot: PTFE tape for sliding surfaces; TPU 85A or silicone for the grip. Measure μ with the incline method (μs = tan of the angle at which sliding starts) and write it back to `robot.yaml`.
+4. **One-way wheels** (where a concept uses wheels): roll backward, lock forward, so a foot never slips forward. Requirements carried over from v1:
+   - Two wheels per foot on a common axle, track as close to the foot width as possible.
+   - 8–12 mm wheel diameter, 3–6 mm bore miniature bearings (MR63, 683ZZ), needle-roller one-way clutches (HF0612); part numbers depend on the print space.
+   - Rolling resistance is about 0.01–0.03; leave room for an O-ring or friction pad to reach an equivalent 0.05–0.15.
+   - Wheels add distal mass: keep each foot's wheel set under 6 g.
+   - **The wheels must be lifted whenever the foot is toe-raised**, otherwise they roll the pivot away.
+5. Build every foot candidate that goes to phase 2 as a variant switched in `robot.yaml`; each must be able to produce a URDF.
+
+### v1 foot (frozen, for reference)
+
+Wheels under the midfoot to heel, replacing the sliding sole, toe pad at the toe ("not at the toe: the toe-raised foot rests on its toe; wheels there would roll the pivot away"). With the foot flat the wheels sat about 1 mm below the sole; past about 10° of plantarflexion they lifted and the toe pad touched. Details: `cad/v1/README.md`, `cad/v1/out/sizing_report.md`.
 ---
 
 ## Phase 2: Code-based modeling (build123d)
@@ -132,23 +172,23 @@ Exporting a model with a CAD tool's URDF exporter commonly causes four problems.
 ### 1. Environment
 
 - Create a separate conda environment (e.g. `cad`) and install `build123d` and `ocp_vscode`. **Do not install them into Isaac Sim's bundled Python (Isaac Lab lives there) or into the base environment.**
-- Pin package versions in `cad/requirements.txt`.
+- Pin package versions in `requirements.txt`.
 
 ### 2. Parameters and coordinates
 
-- **All dimensions are read from `robot.yaml`** (loaded by `cad/params.py`); no hard-coded numbers in part code. Print-related values (wall thickness, fillets, fit tolerances, heat-set insert hole sizes, build volume) go in the `print:` section of `robot.yaml`.
+- **All dimensions are read from `robot.yaml`** (loaded by `params.py`); no hard-coded numbers in part code. Print-related values (wall thickness, fillets, fit tolerances, heat-set insert hole sizes, build volume) go in the `print:` section of `robot.yaml`.
 - **Units**: build123d works in mm; URDF uses m, kg and kg·m². **Convert in exactly one place, where the URDF is generated**, and verify with unit tests (e.g. a 10 mm PLA cube = 1.24 g, inertia about a central axis = m·a²/6).
 - **Coordinates and zero pose** follow the shared conventions in the root file.
 - **Each link is modeled in its own frame**, with the origin on the joint axis connecting it to its parent, matching URDF convention. Assembly places links using only joint transforms, and URDF generation uses the same joint transforms, so the two cannot disagree.
 
 ### 3. Parts, links and joints
 
-- **One function per part** (`cad/parts/`), returning a build123d solid with a material tag. `cad/links.py` assembles parts into links.
+- **One function per part** (`parts/`), returning a build123d solid with a material tag. `links.py` assembles parts into links.
 - **Horn interface**: the output shaft is a 25T spline, 4.95 mm OD. Printed parts do not reproduce the spline; they use the stock horn fastened with screws, with a locating recess for the horn in the printed part.
 - **Names, joint axes and positive directions** follow the shared conventions in the root file and are read from `robot.yaml`.
 - **The right leg is generated by mirroring the left** (about the YZ plane); no separate code. Pitch joints about X keep their direction when mirrored; if hip roll is added, roll joints about Y reverse. The axis signs for each side are written from `robot.yaml` and verified by the checks.
 - **Make the hip a replaceable module**: by default the hip-pitch servo mounts directly to the pelvis, but its servo mount is a separate printed part screwed to the pelvis. To add hip roll later, only this module is replaced and the `L_hip` link added; the pelvis and legs are not redone. Leave space and mounting holes for hip-roll servos on both sides of the pelvis.
-- **Hip roll switch**: with the switch in `robot.yaml` off, no `L_hip` link or `L_hip_roll` joint is generated; with it on, both are. Both variants must pass `cad/checks.py`.
+- **Hip roll switch**: with the switch in `robot.yaml` off, no `L_hip` link or `L_hip_roll` joint is generated; with it on, both are. Both variants must pass `checks.py`.
 
 ### Servo model (vendor STEP)
 
@@ -210,7 +250,7 @@ List the bounding-box difference between the simplified shape and the full STEP 
 
 ### 7. Automated checks
 
-`cad/checks.py` runs after every modeling change. If any check fails, no URDF is written:
+`checks.py` runs after every modeling change. If any check fails, no URDF is written:
 
 - **Interference sweep**: sample each joint over its full range (at least every 5°), plus combinations with both legs at their limits, and compute the intersection volume between non-adjacent links; it must be 0. Between adjacent links, only the designed shaft and bearing overlaps are allowed.
 - **Hard stop positions**: the angle at which each hard stop engages equals the joint range in `robot.yaml` (within 1°).
@@ -222,19 +262,19 @@ List the bounding-box difference between the simplified shape and the full STEP 
 
 ### 8. Outputs and visual review
 
-`python cad/build.py` produces in one run:
+`python build.py` (run in `cad/vN/`, `cad` conda environment) produces in one run:
 
 | Output | Location | Purpose |
 | --- | --- | --- |
-| Printed-part STL | `cad/out/stl/` | Slicing and printing |
-| Assembly and part STEP | `cad/out/step/` | Viewing in FreeCAD or Fusion |
-| URDF and visual meshes | `cad/out/urdf/` | Hand-off to `train/` |
-| Front, side and top views plus an isometric PNG | `cad/out/views/` | Visual review |
-| Model report | `cad/out/model_report.md` | Mass, center of mass and inertia per link; total mass; center-of-mass height; check results |
+| Printed-part STL | `out/stl/` | Slicing and printing |
+| Assembly and part STEP | `out/step/` | Viewing in FreeCAD or Fusion |
+| URDF and visual meshes | `out/urdf/` | Hand-off to `train/` |
+| Front, side and top views plus an isometric PNG | `out/views/` | Visual review |
+| Model report | `out/model_report.md` | Mass, center of mass and inertia per link; total mass; center-of-mass height; check results |
 
 - **After every model change, Claude Code opens the view PNGs and looks at them itself** to confirm the shape is as expected, before handing off to the user. Passing numeric checks does not mean the shape is right.
 - The user reviews the 3D model in OCP CAD Viewer in VS Code and gives feedback. Claude Code changes the code accordingly and never edits output files by hand.
-- `cad/out/` is generated: never edit it by hand; change the code or `robot.yaml` and regenerate.
+- `out/` is generated: never edit it by hand; change the code or `robot.yaml` and regenerate.
 
 ---
 
@@ -243,26 +283,32 @@ List the bounding-box difference between the simplified shape and the full STEP 
 ```
 cad/
   CLAUDE.md
-  requirements.txt
-  analysis/             # Phase 1
-    kinematics.py
-    statics.py
-    sizing_report.py
-  vendor/               # Vendor files; do not modify
+  vendor/               # Vendor files, shared by all versions; do not modify
     feetech_hd1910/
       HD-1910-C001.step
       SOURCE.md         # Source URL, download date
-  params.py             # Reads config/robot.yaml
-  parts/                # One function per part: pelvis, thigh, shank, foot, toe pad, wheel, tolerance test piece…
-    servo.py            # Imports the vendor STEP; validation, local frame, key dimensions, simplified shape
-  links.py              # Parts → links, with materials
-  assembly.py           # Assembles the zero pose using joint transforms
-  mass.py               # Mass, center of mass, inertia
-  urdf.py               # Generates the URDF (primitive collisions, limits)
-  checks.py             # Interference sweep, hard stops, build volume, symmetry, zero pose, foot switch-over angle
-  build.py              # Produces all outputs in one run
-  tests/                # Unit tests for unit conversion and mass computation
-  out/                  # Generated; never edit by hand: sizing_report.md, stl/, step/, urdf/, views/, model_report.md
+  v1/, v2/ …            # One design per version (see "Version management")
+    README.md           # Parent, what changes, why, results
+    VERSION.yaml        # Status, provenance, freeze info, results
+    requirements.txt
+    config/
+      robot.yaml        # This design's dimensions, materials, joints, servo, friction, collision, print, electronics
+      gait.yaml         # This design's gait (phase 1 analysis) and standing pose
+    analysis/           # Phase 1
+      kinematics.py
+      statics.py
+      sizing_report.py
+    params.py           # Reads config/robot.yaml of this version
+    parts/              # One function per part: pelvis, thigh, shank, foot, toe pad, wheel, tolerance test piece…
+      servo.py          # Imports the vendor STEP; validation, local frame, key dimensions, simplified shape
+    links.py            # Parts → links, with materials
+    assembly.py         # Assembles the zero pose using joint transforms
+    mass.py             # Mass, center of mass, inertia
+    urdf.py             # Generates the URDF (primitive collisions, limits)
+    checks.py           # Interference sweep, hard stops, build volume, symmetry, zero pose, foot switch-over angle
+    build.py            # Produces all outputs in one run
+    tests/              # Unit tests for unit conversion and mass computation
+    out/                # Generated; never edit by hand: sizing_report.md, stl/, step/, urdf/, views/, model_report.md
 ```
 
 ---
@@ -270,20 +316,20 @@ cad/
 ## Task breakdown
 
 **Phase 1: Offline feasibility**
-1. Create `config/robot.yaml`, `config/gait.yaml` and `cad/analysis/`
+1. Create `config/robot.yaml`, `config/gait.yaml` and `analysis/` in the new version folder
 2. Write `kinematics.py` and `statics.py`: over the full gait cycle, compute reachability, required ankle angles, each joint's static torque, and the center-of-mass margins to the support polygon
 3. Sweep the dimensional parameters, find the feasible region, and write the feasibility report. The sweep also covers the electronics uncertainty: total mass ±50% (about 25–80 g) and the battery's fore-aft and vertical position in the pelvis. The report must list the **battery's allowed placement region**: anywhere inside it, every phase keeps a static margin ≥ 1 cm
 4. Wheel geometry: from the ankle height and foot size, set the wheel's fore-aft position, wheel diameter and toe pad height so the switch-over angle is about 10°, and confirm the wheels do not interfere with servos or linkages
 5. Pass criteria: a parameter set exists that satisfies the torque budget (static p99 ≤ 0.216 Nm), a slow-gait static margin ≥ 1 cm, a sliding foot that reaches the floor throughout, a switch-over angle of 8–12°, and a battery placement region that is non-empty and fits inside the pelvis. If none exists, report which constraint blocks it; the user decides which one to relax
 
 **Phase 2: Code-based modeling**
-6. Create the `cad` conda environment and the `cad/` skeleton; write the unit tests for unit conversion and mass computation first
+6. Create the `cad` conda environment and the version's skeleton; write the unit tests for unit conversion and mass computation first
 7. Import `cad/vendor/feetech_hd1910/HD-1910-C001.step` and complete the validation, local frame, key-dimension measurement and simplified shape (see "Servo model (vendor STEP)"). Then generate the tolerance test piece STL (including a servo pocket) for the user to print, and write the results back to the `print:` parameters
 8. Build all parts and links from the feasibility report's dimensions, generating the right leg by mirroring; build both the `wheel` and `ptfe` foot variants; model electronics as placeholder blocks on a separate tray (see "Electronics (models not chosen yet)")
-9. Run `cad/build.py` to produce all outputs. Claude Code reviews the view images first, then hands off to the user for review in OCP CAD Viewer, and revises based on feedback
-10. Pass criteria: `cad/checks.py` passes in full; total mass and center-of-mass height are within 10% of the phase 1 report; the user approves the shape. Once passed, announce that `train/` can start phase 3
+9. Run `build.py` to produce all outputs. Claude Code reviews the view images first, then hands off to the user for review in OCP CAD Viewer, and revises based on feedback
+10. Pass criteria: `checks.py` passes in full; total mass and center-of-mass height are within 10% of the phase 1 report; the user approves the shape. Once passed, announce that `train/` can start phase 3
 
 **Phase 4 (printing and weighing)**
-11. Slice the STL from `cad/out/stl/` and fill in `hardware/bom.md` (purchased parts; printed parts' material, infill and slicer mass)
-12. Once parts are printed, weigh them and write the actual masses and measured μ back to `robot.yaml`; rerun `cad/build.py` and tell `train/` to re-import and rerun acceptance
-13. Once electronics models are chosen: update the `electronics:` section (actual dimensions, weighed masses, mounting positions), reprint the tray, rerun `cad/checks.py` and the phase 1 static analysis, then tell `train/` to replace the randomization center values with the actual ones
+11. Slice the STL from `out/stl/` and fill in `hardware/bom.md` (purchased parts; printed parts' material, infill and slicer mass)
+12. Once parts are printed, weigh them and write the actual masses and measured μ back to `robot.yaml`; rerun `build.py` and tell `train/` to re-import and rerun acceptance
+13. Once electronics models are chosen: update the `electronics:` section (actual dimensions, weighed masses, mounting positions), reprint the tray, rerun `checks.py` and the phase 1 static analysis, then tell `train/` to replace the randomization center values with the actual ones

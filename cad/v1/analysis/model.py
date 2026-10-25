@@ -10,8 +10,9 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / "config"
+VDIR = Path(__file__).resolve().parents[1]      # this cad version's folder (cad/vN)
+ROOT = VDIR.parents[1]                           # repository root
+CONFIG = VDIR / "config"
 
 
 def load_yaml(name: str) -> dict:

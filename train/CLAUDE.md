@@ -2,9 +2,9 @@
 
 This file covers phase 3 (import into Isaac Lab, gait validation, acceptance tests, and reinforcement learning if needed) and the calibration and robustness parts of phase 4. Motor specs, joint conventions and hand-off rules are in the root [CLAUDE.md](../CLAUDE.md).
 
-**This folder's inputs**: `cad/out/urdf/` (URDF and meshes) and `cad/out/model_report.md`. Read only; if the model has a problem, report it so `cad/` can fix and regenerate it.
+**This folder's inputs**: a cad version's `cad/vN/out/urdf/` (URDF and meshes), `cad/vN/out/model_report.md` and `cad/vN/config/`. Read only; if the model has a problem, report it so `cad/` can fix it in a new cad version and regenerate it.
 
-**Prerequisite**: `cad/` phase 2 has passed (`cad/checks.py` passes in full and the user has approved the shape).
+**Prerequisite**: the cad version's phase 2 has passed (`cad/vN/checks.py` passes in full and the user has approved the shape).
 
 ---
 
@@ -17,7 +17,7 @@ All simulation, gait validation and training run on **Isaac Lab**. Do not write 
 - **Physics backend is Isaac Sim PhysX, stated explicitly**: Isaac Lab 3.0 defaults to Newton. Every env config sets the PhysX backend, and every run that goes through Isaac Lab's training CLI passes `physics=isaacsim_physx`. Every reported number states the backend. Newton or OV PhysX may be compared later, but only in a new version
 - Isaac Lab 3.0 has no `--headless` flag; it runs without a viewer by default (`--viz kit` opens one). `isaaclab.sh` is deprecated and removed in 3.1; do not upgrade Isaac Lab in the middle of a version
 - Do not `pip install` into Isaac Sim's Python without telling the user: it is shared by Isaac Lab and the Isaac Sim GUI. Record any extra packages in the version's `README.md`
-- Never import code from `cad/`; read the values you need from files in `config/` or `cad/out/`
+- Never import code from `cad/`; read the values you need from files in `cad/vN/config/` or `cad/vN/out/`
 - Physics rate ≥ 1 kHz (`sim.dt` ≤ 0.001); control rate 100 Hz (matching the real robot's target bus rate), i.e. `decimation` = `0.01 / sim.dt`
 
 ---
@@ -31,7 +31,7 @@ All simulation, gait validation and training run on **Isaac Lab**. Do not write 
 1. **Only modify the current version's folder.** While developing or training `vN`, only add or modify files under `train/vN/`. Do not touch any file in another version (including tools like `play_policy.py` and `evaluate.py`), even if it has a bug.
 2. **Do not fix old versions' bugs in place.** Fix them in the current version and record in the current version's `README.md`: which version, which file, what the problem is, and whether it affects that version's known results. Only modify an old version when the user explicitly asks, and then add an "After-the-fact changes" section to that version's `README.md` stating the date, what changed and why.
 3. **Versions never import each other.** A version's code may only import modules from its own folder, Isaac Lab, Isaac Sim and third-party packages. No importing another `vN`, and no `sys.path` entries pointing at other versions; there is no shared `lib/` under `train/`.
-4. **Every version has its own config and model snapshot.** When a version is created, copy the current `config/robot.yaml`, `config/gait.yaml` and the USD produced by `train/assets/` into `vN/snapshot/`. The version reads only its own snapshot, so later changes to `cad/` or `config/` do not change its behavior. To use a new model or config, create a new version.
+4. **Every version has its own config and model snapshot.** When a version is created, copy the cad version's `cad/vN/config/robot.yaml`, `gait.yaml` and the USD produced from it by `train/assets/` into `vN/snapshot/`. The version reads only its own snapshot, so later cad versions do not change its behavior. To use a new model or config, create a new version.
 5. **All paths are relative to the version folder.** Checkpoints, logs and videos go in `vN/runs/`; no hard-coded absolute paths into other versions.
 6. At the end of each training session, record a video showing the robot's current walking performance.
 
@@ -54,7 +54,7 @@ Each version's `VERSION.yaml` records:
 | `parent` | Which version it was copied from (`null` for v1) |
 | `created`, `frozen` | Creation date, freeze date |
 | `git_commit` | The commit at freeze time |
-| `snapshot` | Snapshot provenance: the date and total mass from `cad/out/model_report.md`, and the git commit of `robot.yaml` |
+| `snapshot` | Snapshot provenance: the cad version (`cad/vN`), the date and total mass from its `out/model_report.md`, and the git commit of its `robot.yaml` |
 | `results` | The main acceptance numbers at freeze time, with their measurement conditions (number of environments, duration, harness or not, which foot type) |
 
 - **Only one version is `open` at a time.**
@@ -70,16 +70,16 @@ Each version's `VERSION.yaml` records:
 
 ## Importing into Isaac Lab
 
-The import tools live in `train/assets/` and are the only code in `train/` that belongs to no version. They only produce USD from `cad/out/urdf/` and contain no controller or training code. Generated USD goes in `train/assets/build/`, one new file per run, named by date and the total mass from `model_report.md`, never overwriting old files. Each version copies the USD it needs into `vN/snapshot/`, so changing the import tools does not affect existing versions.
+The import tools live in `train/assets/` and are the only code in `train/` that belongs to no version. They only produce USD from a cad version's `cad/vN/out/urdf/` (`import_urdf.py --cad vN`, recorded in the build folder as `CAD_VERSION.txt`) and contain no controller or training code. Generated USD goes in `train/assets/build/`, one new file per run, named by date and the total mass from `model_report.md`, never overwriting old files. Each version copies the USD it needs into `vN/snapshot/`, so changing the import tools does not affect existing versions.
 
-1. `import_urdf.py`: convert `cad/out/urdf/` to USD with Isaac Lab's `isaaclab.sim.converters.UrdfConverter`. Settings: base not fixed, merge fixed joints, do not generate collisions from visual meshes.
+1. `import_urdf.py --cad vN`: convert `cad/vN/out/urdf/` to USD with Isaac Lab's `isaaclab.sim.converters.UrdfConverter`. Settings: base not fixed, merge fixed joints, do not generate collisions from visual meshes.
 2. `postprocess_usd.py`: write into the USD only what cannot be set from the Isaac Lab configs: physics materials bound by collision name (e.g. `L_foot_toe_pad`), with friction combine mode set to `min`
 3. **Robot config in each version** (`vN/lib/robot_cfg.py`): an `ArticulationCfg` that spawns the snapshot USD and reads `vN/snapshot/robot.yaml` for:
    - Actuators: the custom servo actuator (see "Servo model") on the six active joints; the wheel axles get the passive wheel actuator (see "Simulating the foot wheel"). PhysX drive stiffness = damping = 0, so the joint is driven only by the torque the actuator computes
    - `joint_effort_limit` = stall torque 0.88 Nm, `joint_velocity_limit` = 7.64 rad/s (Isaac Lab documents rad/s; `check_model.py` must confirm by measurement), armature
    - `spawn.activate_contact_sensors=True` (without it `ContactSensor` raises at startup), and a `ContactSensorCfg` on each foot (normal and tangential force)
 4. `check_model.py`: run after every import, loading the robot through the same `ArticulationCfg` pattern; if any check fails, do not proceed to simulation:
-   - Total mass and per-link masses match `cad/out/model_report.md` (confirms the import changed nothing)
+   - Total mass and per-link masses match `cad/vN/out/model_report.md` (confirms the import changed nothing)
    - Each joint's positive direction: command +10° and measure the direction the distal end moves (positive knee = heel moves back)
    - Joint limits equal `robot.yaml`
    - All collision bodies are primitives, with no convex hulls
@@ -144,7 +144,7 @@ Phase variable φ ∈ [0,1), with a 0.5 phase offset between the legs:
 | 3. Weight transfer | Contact moves to the high-friction part | Goes from plantarflexed to dorsiflexed | Weight shifts from the toe-raised foot to the slid-back foot | Weight transfer complete; that ankle is back to flat |
 | 4. Role swap | Becomes plantarflexed, toe-raised | Becomes dorsiflexed, flat | The two feet swap roles | Back to phase 1 with the other leg |
 
-- Each joint's target angle is generated as a piecewise function or spline of φ, with parameters in `config/gait.yaml`
+- Each joint's target angle is generated as a piecewise function or spline of φ, with parameters in the snapshot's `gait.yaml`
 - **The slow version must be statically stable**: with a 4-second cycle, the center-of-mass projection stays inside the support polygon in every phase, with ≥ 1 cm margin both fore-aft and laterally. `cad/` already proved this offline in phase 1; in simulation, re-measure it from the actual contact points and compare with the offline report
 - Dynamic balance (IMU feedback, ankle center-of-pressure control) is allowed only once the gait is sped up
 - **Reset pose**: start from the standing pose in `gait.yaml` at the correct height, never from the midpoint of the joint ranges
@@ -187,7 +187,7 @@ The "General rules" in the root file (units, signs, look one layer down on no re
 | Standing time (no harness, headless) | 60 seconds without falling, for at least 95% of starting phases |
 | Distance per slide | > 90% of the target step length (60-second steady-state value) |
 | Left-right symmetry | Left/right cycle time difference < 10%, slide distance difference < 10% |
-| Static stability margin (slow version) | ≥ 1 cm in every phase, both fore-aft and lateral, compared against `cad/out/sizing_report.md` |
+| Static stability margin (slow version) | ≥ 1 cm in every phase, both fore-aft and lateral, compared against the cad version's `out/sizing_report.md` |
 | Joint tracking error | < 5° |
 | Torque | Per joint: RMS ≤ 0.216 Nm, p99 ≤ 0.62 Nm, time saturated < 2% |
 | Joint speed | p99 < 70% × 438°/s (about 307°/s) |
@@ -203,7 +203,7 @@ The "General rules" in the root file (units, signs, look one layer down on no re
 ```
 train/
   CLAUDE.md
-  assets/                 # The only code not belonging to a version: cad/out/urdf → USD
+  assets/                 # The only code not belonging to a version: cad/vN/out/urdf → USD
     import_urdf.py        # Isaac Lab UrdfConverter
     postprocess_usd.py    # Writes zoned physics materials into the USD
     check_model.py        # Post-import model checks; failure blocks simulation
@@ -251,5 +251,5 @@ train/
 
 **Phase 4 (calibration and robustness)**
 10. Bench identification of the servos: Kp, latency, backlash; plus the current-to-torque conversion if constant-current mode is used. Write the results back to `robot.yaml`
-11. After `cad/` writes back the weighed masses and regenerates the URDF, re-import and rerun `check_model.py`; create a new version with the new USD, then run acceptance
+11. After `cad/` writes back the weighed masses and regenerates the URDF (a new cad version), re-import and rerun `check_model.py`; create a new version with the new USD, then run acceptance
 12. Add domain randomization (Isaac Lab event terms, `EventTermCfg`, in `env_cfg.py`) and run the robustness acceptance test. While electronics models are not chosen, the electronics randomization (mass ±50%, position ±1 cm) must be in place from the start of phase 3, not deferred to phase 4; once models are chosen, replace the randomization center values with the weighed values
