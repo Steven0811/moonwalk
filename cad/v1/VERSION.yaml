@@ -1,10 +1,10 @@
 # cad/v1 — status and provenance (cad/CLAUDE.md "Version management")
-status: open              # set to frozen by the freeze commit
+status: frozen
 parent: null
 created: 2026-10-01       # phase 1 report 2026-10-01, phase 2 model report 2026-10-03 (as cad/, before versioning)
 versioned: 2026-10-25     # moved from cad/ + config/ into cad/v1/ (paths only, outputs verified identical)
-frozen: null
-git_commit: null
+frozen: 2026-10-25        # frozen when cad/v2 (new foot and gait) was started (user request)
+git_commit: 0336e87       # "refactor: version cad/ like train/"; this VERSION.yaml edit is the only change after it
 scope: "first design: heel-side one-way wheels (wheel) or PTFE sole (ptfe), toe-pad wedge 18 deg, 4-phase gait step 40 mm"
 used_by: [train/v1, train/v2, train/v3, train/v4, train/v5, train/v6, train/v7]
 results:
