@@ -26,6 +26,7 @@
 | `analysis/kinematics.py` | `FootGeom` slider generalised: wheels or a flat patch anywhere along the foot (`slider`, `sole_rear`, `patch_rear`, `slide_extent`); v1 `wheel` / `ptfe` unchanged; `foot_geom` reads `geometry.foot.concepts` for `fwheel` / `fpad` / `sole` |
 | `analysis/sizing_report.py` | side-view figure draws any slider (wheel or patch) |
 | `analysis/concepts.py` | new: concept comparison → `out/concept_report.md` (+ figures in `out/analysis/`) |
+| `analysis/animate_concepts.py` | new: kinematic animation of the analysed gait (best geometry per concept + v1) → `out/analysis/v2_concepts_gait.gif` (not in git) |
 | `config/robot.yaml` | `geometry.foot.concepts` (common foot + the three sliders); `mass_estimate.foot_fwheel/fpad/sole` (estimates from the v1 feet) |
 | `config/gait.yaml` | hip height and keyframes for `fwheel` / `fpad` (v1 wheel sequence) and `sole` (v1 PTFE sequence) |
 
@@ -48,3 +49,10 @@ for a 0.3 mm print error, recess ≥ 2 × the 1° tilt edge lift, slider ≥ 2 m
   back-of-slide knee is 38.7°, outside v1's 15–30°). +19 mm stays below 10 mm in every case tried.
 - Torques are far from the limit in every case (worst-case p99 ≤ 0.14 N·m); the binding constraint is static
   balance, not torque.
+- **With the pelvis gliding back at constant speed** (as train/v4+ and a real moonwalk; the margins above let the
+  pelvis keyframes swing back and forth): fwheel best 12.0 → 5.4 mm, fpad 10.1 → 4.2 mm, sole 22.9 → 21.7 mm, v1
+  wheel 14.1 → 12.9 mm. Wheels at the ball (+14 mm) then need a slow-gait step of about 16 mm (10.6 mm; step 24 mm:
+  7.4 mm); the whole sole keeps 21.3 mm even at step 50 mm. (Pelvis start scanned in 1 mm steps; knee and torque
+  not rechecked: indicative.)
+
+Technical report (Claude Docs, 2026-10-25): https://claude.ai/artifact/JHhhF7LoNkivyCU3VHJmnD

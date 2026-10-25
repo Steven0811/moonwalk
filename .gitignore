@@ -14,3 +14,4 @@ train/v*/runs/
 train/assets/build/
 
 .vscode/
+cad/v*/out/analysis/*.gif
