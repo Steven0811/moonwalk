@@ -91,7 +91,7 @@ half_cycle:
 #          rests on two collinear axle lines and has zero fore-aft support length.
 #   ptfe : both feet flat.
 standing:
-  hip_height: {wheel: 172.8, ptfe: 175.9}   # [phase1] derived for knees at 25°
-  pelvis_y: {wheel: -1.9, ptfe: -12.8}      # [phase1] relative to the feet's flat position (CoM centred)
-  foot_state: {wheel: switch, ptfe: flat}
+  hip_height: {wheel: 172.8, ptfe: 175.9, fw4: 173.6, fw9: 174.4, fw14: 175.0}   # [phase1] derived for knees at 25° (fw*: analysis/phase1b.py)
+  pelvis_y: {wheel: -1.9, ptfe: -12.8, fw4: -28.7, fw9: -24.6, fw14: -20.5}      # [phase1] relative to the feet's flat position (CoM centred)
+  foot_state: {wheel: switch, ptfe: flat, fw4: flat, fw9: flat, fw14: flat}   # fw*: wheels + heel skid
   # joint angles are derived by IK from the above and listed in cad/out/sizing_report.md

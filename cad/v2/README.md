@@ -17,8 +17,8 @@
 |---|---|
 | 1 — step A: foot concept comparison | done 2026-10-25 (`out/concept_report.md`) |
 | Direction (user, 2026-10-30) | only the wheeled directions of the report §7: model all of them → `fw4`, `fw9`, `fw14` |
-| 1 — step B: full sizing report (battery region, standing pose, constant-speed pelvis) | not started → 2 checks PENDING, no URDF yet |
-| 2 — build123d model | `fw4` / `fw9` / `fw14` built 2026-10-30: STL, STEP, views, `out/model_report.md`; every check passes except the two that need phase 1B (PENDING) |
+| 1 — step B: full sizing report (battery region, standing pose, constant-speed pelvis) | done 2026-10-30 (`analysis/phase1b.py` → `out/phase1b_report.md`): all three pass, also with a constant-speed pelvis (fw4 12.0, fw9 11.4, fw14 10.1 mm); fw14's battery region is only Δy ∈ [−10, 0] mm → its rail travel shortened to that |
+| 2 — build123d model | `fw4` / `fw9` / `fw14` built 2026-10-30: STL, STEP, URDF, views, `out/model_report.md`; all checks pass (hip roll not modelled, as v1) |
 
 ## What v2 changes (so far)
 
@@ -76,7 +76,8 @@ Technical report (Claude Docs, 2026-10-25): https://claude.ai/artifact/JHhhF7LoN
 All three: foot 88 mm (toe 62, heel 26), wheels Ø 12 × 4 mm on a 3 mm axle (HF0306 clutch + 2 × MR63ZZ in the
 block), TPU toe pad 18 mm at 18°, PTFE heel skid touching with the wheels; switch-over 10.00° measured on the solids.
 Checks pass (servo, joint directions, zero pose, switch-over, symmetry, build volume, hard stops, full interference
-sweep); battery region and mass/CoM vs phase 1 are PENDING phase 1B, so no URDF is written yet.
+sweep), and after phase 1B also the battery region and mass / CoM vs phase 1: URDF written.
 Fixed on the way: the concept override first let the wheel width (4 mm) replace the foot width (44 mm), which made
 every margin ≈ 0.5 mm; and the wheel block under the ankle (fw4, fw9) collided with the shank keel until the keel
 sweep was carved from it.
+| `analysis/phase1b.py`, `config/gait.yaml` standing, `robot.yaml` `battery_rail.travel_by_variant`, `checks.py` | phase 1B for fw* (2026-10-30) |

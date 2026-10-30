@@ -306,6 +306,8 @@ electronics:
   battery_rail:
     axis: y
     travel: [-15.0, 15.0]   # battery centre may slide along the rail within this range (pelvis frame, mm)
+    travel_by_variant:      # 2026-10-30: fw14's phase-1B battery region is only Δy ∈ [-10, 0] mm -> shorter rail stops
+      fw14: [-10.0, 0.0]
   mass_uncertainty: 0.5     # ±50 % used by phase 1 and by train/ randomization
   position_uncertainty: 10.0
 

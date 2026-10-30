@@ -368,7 +368,7 @@ def check_electronics(variant: str) -> Result:
     # battery over its rail travel: no interference with any other base body
     bat = [b for b in elec if b.name == "elec_battery"][0]
     others = [b for b in bodies if b.name != "elec_battery"]
-    tr = P.electronics.battery_rail.travel
+    tr = P.electronics.battery_rail.get("travel_by_variant", {}).get(variant, P.electronics.battery_rail.travel)
     worst = 0.0
     for dy in np.linspace(tr[0], tr[1], 7):
         s = Pos(0, dy, 0) * bat.shape
