@@ -15,9 +15,10 @@
 
 | Phase | State |
 |---|---|
-| 1 — step A: foot concept comparison | done 2026-10-25 (`out/concept_report.md`); **user to choose the direction** |
-| 1 — step B: full sizing report for the chosen concept | not started |
-| 2 — build123d model | not started (still v1's code; it builds the v1 feet) |
+| 1 — step A: foot concept comparison | done 2026-10-25 (`out/concept_report.md`) |
+| Direction (user, 2026-10-30) | only the wheeled directions of the report §7: model all of them → `fw4`, `fw9`, `fw14` |
+| 1 — step B: full sizing report (battery region, standing pose, constant-speed pelvis) | not started → 2 checks PENDING, no URDF yet |
+| 2 — build123d model | `fw4` / `fw9` / `fw14` built 2026-10-30: STL, STEP, views, `out/model_report.md`; every check passes except the two that need phase 1B (PENDING) |
 
 ## What v2 changes (so far)
 
@@ -28,7 +29,13 @@
 | `analysis/concepts.py` | new: concept comparison → `out/concept_report.md` (+ figures in `out/analysis/`) |
 | `analysis/animate_concepts.py` | new: kinematic animation of the analysed gait (best geometry per concept + v1) → `out/analysis/v2_concepts_gait.gif` (not in git) |
 | `config/robot.yaml` | `geometry.foot.concepts` (common foot + the three sliders); `mass_estimate.foot_fwheel/fpad/sole` (estimates from the v1 feet) |
-| `config/gait.yaml` | hip height and keyframes for `fwheel` / `fpad` (v1 wheel sequence) and `sole` (v1 PTFE sequence) |
+| `config/gait.yaml` | hip height and keyframes for `fwheel` / `fpad` (v1 wheel sequence) and `sole` (v1 PTFE sequence); `step_length_by_variant` and derived hip height / pelvis keyframes for `fw4` / `fw9` / `fw14` |
+| `config/robot.yaml` (2026-10-30) | concepts `fw4` / `fw9` / `fw14` (axle +4 / +9 / +14 mm, toe 62, toe pad 18, heel touching), `foot_variant: fw14`; `structure.foot.wheel_block`, `heel_skid`; `mass_estimate.foot_fw*` |
+| `analysis/kinematics.py` (2026-10-30) | `foot_concept`: a concept may override `toe_length`, `heel_length`, `heel_clearance`, `toe_pad` of `common` (never `width`: the wheel's own key) |
+| `analysis/gait.py` | step per variant (`step_length_by_variant`) |
+| `params.py` | `foot_cfg(variant)` (foot dimensions per variant in v1's layout), `is_wheel(variant)` |
+| `parts/foot.py`, `parts/hardware.py` | dimensions from `foot_cfg`; bearing / clutch block centred on the axle wherever it is (was the v1 heel block); keel sweep carved from it; new part `heel_skid` (PTFE-taped, 10 × 42 × 2 mm) when the heel touches |
+| `links.py`, `assembly.py`, `urdf.py`, `checks.py`, `build.py` | wheel feet by `is_wheel` instead of the name `wheel`; heel skid collision = `{side}_foot_sole` (PTFE zone); switch-over check counts the skid as support; phase-1-dependent checks PENDING when phase 1B is missing; `VARIANTS = fw4, fw9, fw14` |
 
 ## Phase 1 step A — findings (quasi-static 4-s gait, `out/concept_report.md`, 2026-10-25)
 
@@ -56,3 +63,20 @@ for a 0.3 mm print error, recess ≥ 2 × the 1° tilt edge lift, slider ≥ 2 m
   not rechecked: indicative.)
 
 Technical report (Claude Docs, 2026-10-25): https://claude.ai/artifact/JHhhF7LoNkivyCU3VHJmnD
+
+## Phase 2 — wheeled forefoot feet (2026-10-30, `out/model_report.md`)
+
+| | fw4 | fw9 | fw14 |
+|---|---|---|---|
+| Wheel axle (ahead of the ankle) | +4 mm | +9 mm | +14 mm |
+| Slow-gait step (phase 1, static) | 24 mm | 16 mm | 16 mm |
+| Phase-1 margin fa / lat (free pelvis, knee 27°) | 15.4 / 16.1 mm | 13.3 / 16.9 mm | 11.2 / 16.2 mm |
+| Total mass (solids) | 388.5 g | 389.8 g | 392.0 g |
+
+All three: foot 88 mm (toe 62, heel 26), wheels Ø 12 × 4 mm on a 3 mm axle (HF0306 clutch + 2 × MR63ZZ in the
+block), TPU toe pad 18 mm at 18°, PTFE heel skid touching with the wheels; switch-over 10.00° measured on the solids.
+Checks pass (servo, joint directions, zero pose, switch-over, symmetry, build volume, hard stops, full interference
+sweep); battery region and mass/CoM vs phase 1 are PENDING phase 1B, so no URDF is written yet.
+Fixed on the way: the concept override first let the wheel width (4 mm) replace the foot width (44 mm), which made
+every margin ≈ 0.5 mm; and the wheel block under the ankle (fw4, fw9) collided with the shank keel until the keel
+sweep was carved from it.

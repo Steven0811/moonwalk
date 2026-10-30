@@ -103,6 +103,23 @@ class FootGeom:
         return self.patch_rear, self.sole_front
 
 
+CONCEPT_OVERRIDES = ("toe_length", "heel_length", "heel_clearance", "toe_pad")   # never `width`: the wheel's own key
+
+
+def foot_concept(robot: dict, variant: str) -> dict:
+    """concepts.common with the concept's overrides of CONCEPT_OVERRIDES on top (toe_pad merged key by key).
+    The concept's slider keys (slider, diameter, axle_y, width = wheel width, front, length) are not merged."""
+    concepts = robot["geometry"]["foot"]["concepts"]
+    cm = {k: (dict(v) if isinstance(v, dict) else v) for k, v in concepts["common"].items()}
+    for k in CONCEPT_OVERRIDES:
+        if k in concepts[variant]:
+            if k == "toe_pad":
+                cm["toe_pad"].update(concepts[variant][k])
+            else:
+                cm[k] = concepts[variant][k]
+    return cm
+
+
 def foot_geom(robot: dict, variant: str | None = None) -> FootGeom:
     g = robot["geometry"]
     ft = g["foot"]
@@ -110,7 +127,7 @@ def foot_geom(robot: dict, variant: str | None = None) -> FootGeom:
     concepts = ft.get("concepts", {})
     if v in concepts and v != "common":
         # v2 foot concepts: shared foot dimensions in concepts.common, the slider per concept
-        cm, c = concepts["common"], concepts[v]
+        cm, c = foot_concept(robot, v), concepts[v]
         pad = cm["toe_pad"]
         kw = dict(variant=v, h=g["ankle_height"], toe=cm["toe_length"], heel=cm["heel_length"], width=cm["width"],
                   pad_len=pad["length"], face=pad["face_angle"] * D2R, switch=pad["switch_angle"] * D2R,

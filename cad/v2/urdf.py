@@ -15,7 +15,7 @@ from xml.sax.saxutils import quoteattr
 import numpy as np
 
 from assembly import joints
-from params import P, foot_geom, servo_bands
+from params import P, foot_cfg, foot_geom, servo_bands
 
 MM = 1e-3          # mm -> m
 G = 1e-3           # g -> kg
@@ -81,8 +81,9 @@ def collisions(kind: str, side: str | None, variant: str) -> list[Prim]:
         out.append(_box(nm, -S.side_plate[1] + s, S.side_plate[1] - s, -yw + s, yw - s, bot + s, sh.body_top - s))
     elif kind == "foot":
         fg = foot_geom(variant)
-        hw = g.foot.width / 2
-        pad = g.foot.toe_pad
+        FC = foot_cfg(variant)
+        hw = FC.width / 2
+        pad = FC.toe_pad
         # toe pad: box aligned with the wedge face, its bottom face on the pad face
         a = fg.face
         L = pad.length / math.cos(a)
@@ -91,21 +92,27 @@ def collisions(kind: str, side: str | None, variant: str) -> list[Prim]:
         mid = ((r[0] + tip[0]) / 2 - math.sin(a) * t / 2, (r[1] + tip[1]) / 2 + math.cos(a) * t / 2)
         out.append(Prim(N.toe_pad.format(side=sd), "box", (0.0, mid[0], mid[1]), (2 * hw, L, t), (a, 0.0, 0.0),
                         zone="toe_pad"))
-        if variant == "wheel":
-            w = g.foot.wheel
+        if fg.slider == "wheel" and fg.heel_clear <= 1e-9:
+            # v2: PTFE heel skid (touches with the foot flat, slides with it) -> sole zone (PTFE friction)
+            k = S.foot.heel_skid
+            out.append(_box(N.sole.format(side=sd), -hw + 1.0, hw - 1.0, -fg.heel, -fg.heel + k.length,
+                            -fg.h, -fg.h + k.thickness, zone="sole"))
+        elif fg.slider == "wheel":
+            w = FC.wheel
             hb = S.foot.heel_block
             z0 = -fg.h + w.heel_clearance
             out.append(_box(N.heel.format(side=sd), -hb.half_width, hb.half_width, hb.y[0], hb.y[1], z0, z0 + 3.0,
                             zone="heel"))
         else:
-            hs = g.foot.ptfe.heel_split
+            hs = P.geometry.foot.ptfe.heel_split
             out.append(_box(N.heel.format(side=sd), -hw, hw, -fg.heel, -fg.heel + hs, -fg.h, -fg.h + 3.0, zone="heel"))
             out.append(_box(N.sole.format(side=sd), -hw, hw, -fg.heel + hs, fg.sole_front, -fg.h, -fg.h + 3.0,
                             zone="sole"))
         out.append(_box(nm, -hw + s, hw - s, -fg.heel + 2 * s, r[0] - s, S.foot.stop_top - 9.0, S.foot.stop_top))
     elif kind == "wheel":
-        w = g.foot.wheel
-        hw = g.foot.width / 2
+        FC = foot_cfg(variant)
+        w = FC.wheel
+        hw = FC.width / 2
         for sgn, lr in ((-1, "out"), (1, "in")):
             out.append(Prim(N.wheel.format(side=sd, lr=lr), "sphere", (sgn * (hw - w.width / 2), 0.0, 0.0),
                             (w.diameter / 2,), zone="wheel"))

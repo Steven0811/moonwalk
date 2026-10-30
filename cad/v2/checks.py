@@ -17,7 +17,7 @@ from build123d import Compound, Plane, Pos, Rot, ShapeList
 from assembly import base_height, fk, joints, to_location
 from links import link_bodies, linkage, linkage_names, links
 from mass import link_props
-from params import OUT, P, foot_geom, servo_bands
+from params import OUT, P, foot_cfg, foot_geom, is_wheel, servo_bands
 from parts import servo
 
 VOL_TOL = 0.05        # mm³: intersection volumes below this are touching faces / numerical noise
@@ -284,7 +284,7 @@ def check_zero_pose(variant: str) -> Result:
         R = T[f"{side}_foot"][:3, :3]
         flat = np.allclose(R, np.eye(3), atol=1e-9)
         z = []
-        for link in [f"{side}_foot"] + ([f"{side}_wheel"] if variant == "wheel" else []):
+        for link in [f"{side}_foot"] + ([f"{side}_wheel"] if is_wheel(variant) else []):
             z += list(_lowest(variant, T, link).values())
         lows[side] = min(z)
         ok &= flat
@@ -299,10 +299,12 @@ def check_switch_over(variant: str) -> Result:
     from parts import foot as F
     fg = foot_geom(variant)
     pad = F.toe_pad(variant).shape
-    if variant == "wheel":
-        w = P.geometry.foot.wheel
+    wheel = fg.slider == "wheel"
+    skid = F.heel_skid(variant) if wheel else None
+    if wheel:
+        w = foot_cfg(variant).wheel
         piv = (0.0, w.axle_y, -fg.h + w.diameter / 2)
-        sup = [b.shape.moved(Pos(*piv)) for b in F.wheel_set() if b.name.startswith("wheel_")]
+        sup = [b.shape.moved(Pos(*piv)) for b in F.wheel_set(variant) if b.name.startswith("wheel_")]
         foot_body = F.foot(variant).shape
     else:
         piv = (0.0, fg.sole_front, -fg.h)
@@ -314,30 +316,34 @@ def check_switch_over(variant: str) -> Result:
             # wheels keep their bottom (they turn on the axle); everything else rotates about the pivot
             return (Pos(*piv) * Rot(-th, 0, 0) * Pos(*(-np.array(piv)))) * s
         zp = rz(pad).bounding_box().min.Z
-        zs = min((s if variant == "wheel" else rz(s)).bounding_box().min.Z for s in sup)
+        zs = min((s if wheel else rz(s)).bounding_box().min.Z for s in sup)
         zf = rz(foot_body).bounding_box().min.Z if foot_body is not None else np.inf
-        return zp, zs, zf
+        zk = rz(skid.shape).bounding_box().min.Z if skid is not None else np.inf
+        return zp, zs, zf, zk
 
-    zp0, zs0, zf0 = low(0.0)
-    flat_ok = zs0 <= -fg.h + 0.05 and zp0 > zs0 + 0.5 and (zf0 > zs0 + 0.5)
+    zp0, zs0, zf0, zk0 = low(0.0)
+    # flat: wheels on the ground (and the heel skid, when the heel touches), pad and body clear
+    skid_ok = skid is None or abs(zk0 - zs0) <= 0.05
+    flat_ok = zs0 <= -fg.h + 0.05 and zp0 > zs0 + 0.5 and (zf0 > zs0 + 0.5) and skid_ok
     a, b = 0.0, 25.0
     for _ in range(30):
         m = (a + b) / 2
-        zp, zs, zf = low(m)
+        zp, zs, zf, _zk = low(m)
         if zp <= zs + 1e-3:
             b = m
         else:
             a = m
     th = (a + b) / 2
-    _, _, zf_sw = low(th)
-    _, zs_sw, _ = low(th)
-    body_ok = zf_sw > zs_sw + 0.3
+    _, zs_sw, zf_sw, zk_sw = low(th)
+    body_ok = zf_sw > zs_sw + 0.3 and (skid is None or zk_sw > zs_sw + 0.3)
     ok = flat_ok and 8.0 <= th <= 12.0 and body_ok
     return Result(f"Foot switch-over angle ({variant})", ok,
                   f"flat: support lowest {zs0 + fg.h:+.2f} mm, pad {zp0 - zs0:.2f} mm above it"
                   + (f", foot body {zf0 - zs0:.2f} mm above it" if foot_body is not None else "")
-                  + f"; pad touches at {th:.2f}° plantarflexion (design {P.geometry.foot.toe_pad.switch_angle}°, "
-                  f"criterion 8–12°); foot body clearance at that angle {zf_sw - zs_sw:.2f} mm" if foot_body is not None
+                  + (f", heel skid {zk0 - zs0:+.2f} mm (touches with the wheels)" if skid is not None else "")
+                  + f"; pad touches at {th:.2f}° plantarflexion (design {foot_cfg(variant).toe_pad.switch_angle}°, "
+                  f"criterion 8–12°); foot body clearance at that angle {zf_sw - zs_sw:.2f} mm"
+                  + (f", heel skid {zk_sw - zs_sw:.2f} mm" if skid is not None else "") if foot_body is not None
                   else f"flat: sole lowest; pad {zp0 - zs0:.2f} mm above; pad touches at {th:.2f}° (criterion 8–12°)",
                   {"switch_deg": th})
 
@@ -378,8 +384,9 @@ def check_electronics(variant: str) -> Result:
         ok &= inreg
         rows.append(f"phase-1 allowed battery Δy ∈ [{reg[0]:+.0f}, {reg[1]:+.0f}] mm → rail inside: {inreg}")
     else:
-        ok = False
-        rows.append("phase-1 battery region not found (run cad/analysis/sizing_report.py)")
+        rows.append("phase-1 battery region not found: PENDING phase 1B (analysis/sizing_report.py for this variant)")
+        return Result("Electronics placeholders in the tray, no mutual interference, battery inside the phase-1 region",
+                      False, "; ".join(rows), pending=True)
     return Result("Electronics placeholders in the tray, no mutual interference, battery inside the phase-1 region",
                   ok, "; ".join(rows))
 
@@ -409,8 +416,8 @@ def check_mass_com(variant: str, props: dict) -> Result:
         rows.append(f"phase 1: {r['mass']:.1f} g → Δ {100 * dm:+.1f} %; CoM height at the standing pose "
                     f"{c[2]:.1f} mm vs phase 1 {r['standing_com_z']:.1f} mm → Δ {100 * dz:+.1f} % (criterion ±10 %)")
     else:
-        ok = False
-        rows.append("phase-1 values not found")
+        rows.append("phase-1 standing pose not found: PENDING phase 1B (analysis/sizing_report.py for this variant)")
+        return Result("Mass budget and CoM height vs phase 1", False, "; ".join(rows), {"total": tot}, pending=True)
     return Result("Mass budget and CoM height vs phase 1", ok, "; ".join(rows), {"total": tot})
 
 
@@ -425,7 +432,7 @@ def check_joint_directions(variant: str) -> Result:
         Ta = fk({f"{side}_ankle_pitch": -10.0}, variant)
         hip_fwd = Th[f"{side}_foot"][1, 3] > p0[1]
         knee_back = Tk[f"{side}_foot"][1, 3] < p0[1]
-        toe = np.array([0, P.geometry.foot.toe_length, -P.geometry.ankle_height, 1.0])
+        toe = np.array([0, foot_cfg(variant).toe_length, -P.geometry.ankle_height, 1.0])
         toe_down = (Ta[f"{side}_foot"] @ toe)[2] < (T0[f"{side}_foot"] @ toe)[2]
         good = hip_fwd and knee_back and toe_down
         ok &= good

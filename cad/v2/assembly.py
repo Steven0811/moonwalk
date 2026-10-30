@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 from build123d import Location
 
-from params import P, leg_plane_x
+from params import P, foot_cfg, is_wheel, leg_plane_x
 
 
 @dataclass
@@ -48,8 +48,8 @@ def joints(variant: str | None = None) -> list[Joint]:
                          _axis("knee_pitch", side), *r.knee_pitch.range, side=side, key="knee_pitch"))
         out.append(Joint(f"{side}_ankle_pitch", f"{side}_shank", f"{side}_foot", (0.0, 0.0, -g.shank),
                          _axis("ankle_pitch", side), *r.ankle_pitch.range, side=side, key="ankle_pitch"))
-        if variant == "wheel":
-            w = g.foot.wheel
+        if is_wheel(variant):
+            w = foot_cfg(variant).wheel
             out.append(Joint(f"{side}_wheel_axle", f"{side}_foot", f"{side}_wheel",
                              (0.0, w.axle_y, -g.ankle_height + w.diameter / 2), _axis("wheel_axle", side),
                              None, None, kind="continuous", side=side, key="wheel_axle"))

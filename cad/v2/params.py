@@ -50,6 +50,27 @@ def foot_geom(variant: str | None = None):
     return _kin.foot_geom(dict(P), variant or P.foot_variant)
 
 
+def foot_cfg(variant: str | None = None) -> NS:
+    """Foot dimensions of a variant in v1's layout (toe_length, heel_length, width, toe_pad, wheel{...}).
+    v1 variants (wheel / ptfe) read geometry.foot; v2 concepts merge concepts.common with the concept."""
+    v = variant or P.foot_variant
+    ft = P.geometry.foot
+    if v not in ft.get("concepts", {}):
+        return ft
+    c = _kin.foot_concept(dict(P), v)
+    s = ft.concepts[v]                                            # slider keys (width here = wheel width)
+    out = {k: c[k] for k in ("toe_length", "heel_length", "width", "toe_pad")}
+    if s.get("slider") == "wheel":
+        out["wheel"] = dict(diameter=s["diameter"], axle_y=s["axle_y"], width=s["width"],
+                            axle_diameter=ft.wheel.axle_diameter, heel_clearance=c["heel_clearance"])
+    out["heel_clearance"] = c["heel_clearance"]
+    return NS(out)
+
+
+def is_wheel(variant: str | None = None) -> bool:
+    return foot_geom(variant).slider == "wheel"
+
+
 def leg_plane_x(side: str) -> float:
     """x of a leg's centre plane in the base frame (left = -X)."""
     return (-1.0 if side == "L" else 1.0) * P.geometry.hip_spacing / 2

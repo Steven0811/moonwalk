@@ -12,7 +12,7 @@ from dataclasses import replace
 
 from build123d import Plane
 
-from params import P
+from params import P, is_wheel
 from parts import base, foot, hardware, leg
 from parts.common import Body
 from parts import servo
@@ -50,9 +50,10 @@ def left_leg_link(link: str, variant: str) -> tuple:
         bodies = [leg.shank(), leg.ankle_cover(), _tag_servo(leg.ankle_servo(), leg.ankle_servo_loc())] + \
             hardware.ankle_bearings() + leg.leg_hardware_shank()
     elif link == "foot":
-        bodies = [foot.foot(variant), foot.toe_pad(variant)] + foot.foot_hardware(variant)
+        skid = foot.heel_skid(variant)
+        bodies = [foot.foot(variant), foot.toe_pad(variant)] + ([skid] if skid else []) + foot.foot_hardware(variant)
     elif link == "wheel":
-        bodies = foot.wheel_set() if variant == "wheel" else []
+        bodies = foot.wheel_set(variant) if is_wheel(variant) else []
     else:
         raise KeyError(link)
     return tuple(bodies)
@@ -100,7 +101,7 @@ def links(variant: str | None = None) -> list[tuple[str, str | None, str]]:
     out = [("base_link", None, "base_link")]
     for side in ("L", "R"):
         for lk in LEG_LINKS:
-            if lk == "wheel" and variant != "wheel":
+            if lk == "wheel" and not is_wheel(variant):
                 continue
             out.append((link_name(lk, side), side, lk))
     return out

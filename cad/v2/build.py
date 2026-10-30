@@ -33,7 +33,7 @@ from parts.tolerance import tolerance_piece                    # noqa: E402
 from render import draw, save_views, scene                    # noqa: E402
 from urdf import collisions, write_urdf                        # noqa: E402
 
-VARIANTS = ("wheel", "ptfe")
+VARIANTS = ("fw4", "fw9", "fw14")    # v2: wheeled forefoot feet (user 2026-10-30: every wheeled direction of §7)
 
 
 def printed_parts():
@@ -51,8 +51,8 @@ def printed_parts():
                     stem = f"{stem}_{side}"
                 if b.name in ("wheel_in", "wheel_out"):
                     stem = "wheel"                                   # four identical wheels
-                if b.name == "toe_pad":
-                    stem = f"toe_pad_{side}"
+                if b.name in ("toe_pad", "heel_skid"):
+                    stem = f"{b.name}_{side}"                        # same part for every variant
                 out.setdefault(stem, (b, v, side))
     for b in tolerance_piece():
         out[b.name] = (b, None, None)
@@ -196,12 +196,12 @@ def report(results, props_by_variant, prints, t0):
         w(f"\nWhole-robot CoM at the zero pose: ({c[0]:+.1f}, {c[1]:+.1f}, {c[2]:.1f}) mm.\n")
     w("### Bodies per link (left leg; the right is the mirror image)\n")
     w("| Link | Body | Material | Mass [g] | Note |\n|---|---|---|---|---|")
-    for name, side, kind in links("wheel") + [("L_foot (ptfe)", "L", "foot")]:
-        if side == "R":
-            continue
-        var = "ptfe" if "ptfe" in name else "wheel"
-        for b in link_bodies(kind, side, var):
-            w(f"| {name} | {b.name} | {b.material} | {body_props(b).mass:.2f} | {b.note} |")
+    for v in VARIANTS:
+        for name, side, kind in links(v):
+            if side == "R" or (v != VARIANTS[0] and kind not in ("foot", "wheel")):
+                continue
+            for b in link_bodies(kind, side, v):
+                w(f"| {name} ({v}) | {b.name} | {b.material} | {body_props(b).mass:.2f} | {b.note} |")
     w("")
     # budget
     props = props_by_variant[v0]
@@ -264,7 +264,7 @@ def report(results, props_by_variant, prints, t0):
     w("| Link | Name | Type | Zone | Centre [mm] | Size [mm] | rpy [°] |\n|---|---|---|---|---|---|---|")
     for v in VARIANTS:
         for name, side, kind in links(v):
-            if side == "R" or (v == "ptfe" and kind not in ("foot",)):
+            if side == "R" or (v != VARIANTS[0] and kind not in ("foot", "wheel")):
                 continue
             for p in collisions(kind, side, v):
                 w(f"| {name} ({v}) | `{p.name}` | {p.kind} | {p.zone} | "

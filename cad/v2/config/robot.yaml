@@ -13,9 +13,8 @@ hip_roll:
   # reserved space on each side of the pelvis for a future roll servo module (mm, pelvis frame)
   reserved_module_pitch_mm: 0
 
-foot_variant: wheel          # wheel | ptfe   (both must build; this selects the one written as the default URDF)
-                             # v2: the phase-2 code is still v1's and builds the v1 feet (wheel / ptfe) until the
-                             # v2 foot concept is chosen; the concepts are under geometry.foot.concepts
+foot_variant: fw14           # v2 builds fw4 | fw9 | fw14 (wheels under the forefoot, see geometry.foot.concepts);
+                             # this selects the one written as the default URDF
 
 # ---------------------------------------------------------------------------------------------
 # Geometry (mm). Values marked [phase1] are set by cad/analysis/sizing_report.py; see cad/out/sizing_report.md
@@ -72,6 +71,33 @@ geometry:
       sole:                   # concept S, the whole flat sole slides (PTFE), from the heel to the front edge
         slider: patch
         front: 24.0
+      # 2026-10-30, user: build every wheeled direction of the concept report §7 (phase 2). Keys given here
+      # override `common`. Heel touching = a PTFE heel skid (part `heel_skid`); the static step of each is in
+      # gait.yaml step_length_by_variant.
+      fw4:                    # wheels just ahead of the ankle (best F-wheel geometry of the concept report)
+        slider: wheel
+        diameter: 12.0
+        axle_y: 4.0
+        width: 4.0
+        toe_length: 62.0
+        toe_pad: {length: 18.0}
+        heel_clearance: 0.0
+      fw9:                    # in between
+        slider: wheel
+        diameter: 12.0
+        axle_y: 9.0
+        width: 4.0
+        toe_length: 62.0
+        toe_pad: {length: 18.0}
+        heel_clearance: 0.0
+      fw14:                   # wheels under the ball of the foot (the forefoot target)
+        slider: wheel
+        diameter: 12.0
+        axle_y: 14.0
+        width: 4.0
+        toe_length: 62.0
+        toe_pad: {length: 18.0}
+        heel_clearance: 0.0
 
 # ---------------------------------------------------------------------------------------------
 # Structure (cad/ only): printed-part dimensions. Lateral positions are distances from the leg's
@@ -150,7 +176,9 @@ structure:
     plate_thickness: 4.0
     underside_clearance: 1.0     # wheel variant: underside above the switch-posture ground line
     stop_top: -4.0               # ankle stop blocks (central band) reach up to here
-    heel_block: {y: [-26.0, -10.0], half_width: 17.6}
+    heel_block: {y: [-26.0, -10.0], half_width: 17.6}   # v1; v2 wheel feet use wheel_block (centred on the axle)
+    wheel_block: {half_length: 8.0}   # bearing / clutch block around the axle (half width = heel_block.half_width)
+    heel_skid: {length: 10.0, thickness: 2.0}   # PTFE-taped skid under the heel when the heel touches (heel_clearance 0)
     pad_seat_thickness: 3.0
     pad_nub: {d: 3.0, h: 1.5}
     friction_pad_tab: {thickness: 2.0, hole: 1.7}
@@ -257,6 +285,11 @@ mass_estimate:
   foot_fwheel: {mass: 29.1, com: [-1.1, 7.6, -15.7], note: "v1 foot_wheel + longer toe, wheel set moved under the ball"}
   foot_fpad:   {mass: 25.1, com: [-1.5, 7.3, -17.9], note: "v1 foot_ptfe + longer toe; PTFE only under the ball"}
   foot_sole:   {mass: 25.1, com: [-1.5, 7.3, -17.9], note: "v1 foot_ptfe + longer toe; PTFE sole up to the ball"}
+  # fw4 / fw9 / fw14 (2026-10-30): fwheel estimate with the toe 62 mm (+1.6 g at y ≈ 56) and the wheel set at its axle;
+  # replaced by the solids' values once phase 2 runs.
+  foot_fw4:  {mass: 30.7, com: [-1.1, 7.6, -15.7]}
+  foot_fw9:  {mass: 30.7, com: [-1.1, 8.5, -15.7]}
+  foot_fw14: {mass: 30.7, com: [-1.1, 9.4, -15.7]}
   budget_total_limit: 700.0
 
 # ---------------------------------------------------------------------------------------------

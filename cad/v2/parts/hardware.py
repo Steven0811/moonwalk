@@ -64,10 +64,11 @@ def linkage_hardware(q_deg: float = 0.0) -> list[Body]:
     return out
 
 
-def wheel_bearings() -> list[Body]:
-    """HF0306 one-way clutch (centre) and two MR63ZZ (ends of the heel block) on the axle (foot frame)."""
+def wheel_bearings(variant: str | None = None) -> list[Body]:
+    """HF0306 one-way clutch (centre) and two MR63ZZ (ends of the wheel block) on the axle (foot frame)."""
+    from params import foot_cfg
     ws = S.wheel_set
-    w = GEO.foot.wheel
+    w = foot_cfg(variant).wheel
     c = (w.axle_y, -GEO.ankle_height + w.diameter / 2)
     hb = S.foot.heel_block.half_width
     cl, br = ws.clutch, ws.bearing

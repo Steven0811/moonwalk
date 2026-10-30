@@ -39,7 +39,7 @@ class GaitModel:
         self.fg = foot_geom(robot, variant)
         self.leg = leg(robot)
         self.H = gait["hip_height"][variant]
-        self.s = gait["step_length"]
+        self.s = gait.get("step_length_by_variant", {}).get(variant, gait["step_length"])
         self.w = robot["geometry"]["hip_spacing"]
         self.kf = gait["half_cycle"][variant]
         self.theta = {"flat": 0.0, "switch": self.fg.switch, "toe": self.fg.face}
