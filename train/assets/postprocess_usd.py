@@ -59,7 +59,7 @@ def process(folder: Path, robot: dict) -> None:
     marker = folder / "POSTPROCESSED.txt"
     if marker.exists():
         raise FileExistsError(f"{folder} already post-processed; re-import to get a fresh folder")
-    variant = "wheel" if "_wheel_" in folder.name else "ptfe"
+    variant = folder.name.split("_")[1]                 # <YYYYMMDD-HHMMSS>_<variant>_<mass>g
     usd = next(folder.glob("*/*.usda"))
     stage = Usd.Stage.Open(str(usd))
     root = stage.GetDefaultPrim().GetPath()

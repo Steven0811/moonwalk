@@ -23,7 +23,8 @@ BUILD = Path(__file__).resolve().parent / "build"
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument("--cad", required=True, help="cad version to import, e.g. v1 (reads cad/<version>/out/)")
-parser.add_argument("--variant", default="both", choices=["wheel", "ptfe", "both"])
+parser.add_argument("--variant", default="both",
+                    help="foot variant (moonwalk_mini_<variant>.urdf), 'both' = wheel + ptfe (cad/v1), 'all' = every URDF")
 add_launcher_args(parser)
 args = parser.parse_args()
 CAD_OUT = ROOT / "cad" / args.cad / "out"
@@ -82,7 +83,10 @@ def convert(variant: str) -> Path:
 
 
 def main():
-    variants = ["wheel", "ptfe"] if args.variant == "both" else [args.variant]
+    if args.variant == "all":
+        variants = sorted(p.stem[len("moonwalk_mini_"):] for p in URDF_DIR.glob("moonwalk_mini_*.urdf"))
+    else:
+        variants = ["wheel", "ptfe"] if args.variant == "both" else [args.variant]
     with launch_simulation(cfg=PhysicsCfg(), launcher_args=args):
         for v in variants:
             convert(v)

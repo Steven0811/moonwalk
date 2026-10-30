@@ -36,7 +36,7 @@ def cad_version(folder: Path) -> str:
     return f.read_text().strip() if f.exists() else "v1"
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--variant", default="wheel", choices=["wheel", "ptfe"])
+parser.add_argument("--variant", default="wheel", help="foot variant: wheel / ptfe (cad/v1), fw4 / fw9 / fw14 (cad/v2)")
 parser.add_argument("--usd", default=None, help="build folder (default: newest post-processed one of the variant)")
 add_launcher_args(parser)
 args = parser.parse_args()
@@ -81,6 +81,12 @@ def report_masses(variant: str, cad: str) -> tuple[float, dict]:
         if m:
             links[m.group(1)] = float(m.group(2))
     return total, links
+
+
+def has_wheels(robot: dict, variant: str) -> bool:
+    """v1: the variant named wheel; cad/v2 concepts: slider = wheel."""
+    c = robot["geometry"]["foot"].get("concepts", {}).get(variant)
+    return c.get("slider") == "wheel" if c else variant == "wheel"
 
 
 def standing_pose(robot: dict, gait: dict, variant: str) -> tuple[dict, tuple]:
@@ -143,7 +149,7 @@ def robot_cfg(usd: str, prim: str, fixed: bool, pos, joint_pos, robot: dict) -> 
                                       joint_effort_limit=sv["stall_torque"], joint_velocity_limit=sv["no_load_speed"],
                                       armature=sv["armature"]),
     }
-    if args.variant == "wheel":
+    if has_wheels(robot, args.variant):
         acts["wheels"] = ImplicitActuatorCfg(joint_names_expr=[".*_wheel_axle"], stiffness=0.0, damping=0.0)
     return ArticulationCfg(
         prim_path=prim,
