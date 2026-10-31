@@ -1,9 +1,9 @@
 # cad/v3 — status and provenance (cad/CLAUDE.md "Version management")
-status: open
+status: frozen
 parent: v2                # copied from cad/v2 (frozen 2026-10-31 at ae4cac5) without out/
 created: 2026-10-31
-frozen: null
-git_commit: null
+frozen: 2026-11-01        # frozen when cad/v4 (flat whole-sole wheels, new robots) was started (user request)
+git_commit: ca3461c       # phase 1B + phase 2 of fwf9 / fwf14 / fwf19; this VERSION.yaml / README edit is the only change after it
 scope: "forefoot wheels only, the heel never touches (both feet on the forefoot / toes); stability criterion = dynamic stability (ZMP) of the fast gait instead of a statically stable slow gait (user 2026-10-31)"
 used_by: []
 results: null

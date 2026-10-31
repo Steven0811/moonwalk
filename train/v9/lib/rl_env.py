@@ -1,0 +1,292 @@
+"""v5 RL environment: residual policy on top of the v5 rule-based controller (wheel foot).
+
+Action (6, in [-1, 1]): joint-target residual added to the rule-based targets,
+    target = rule_based(state, own clock) + gate(t) * action_scale * action,   clipped to the joint ranges.
+A zero action is exactly the v5 rule-based gait (O4n timing, constant-speed pelvis, sag feedforward -0.6 deg), so
+training starts inside a statically stable moonwalk (hard rule 7) and needs no behaviour cloning (hard rules 9, 11).
+gate ramps 0 -> 1 after the first half cycle (v6 default, = v5's final 3.9-4.9 s at a 4 s cycle), so the policy
+cannot disturb the stand, the start-up or the first role swap.
+v6: the cycle time is a config option (cycle_s); speed target, stall threshold, hold and gate follow from it.
+
+Each environment has its own clock (RefTable tick) and a random hold of 0 .. one cycle in the standing pose before
+its start-up, so the environments are spread over the whole gait cycle and one PPO batch does not see only one
+instant of the cycle.
+
+Observations
+  policy (on-board signals only: joint encoders, IMU, the controller's own state):
+      gait clock sin/cos, start-up progress (3) | joint pos (6) | joint vel (6) | rule-based targets (6) |
+      previous action (6) | projected gravity (3) | body angular velocity (3) | flat-loop integrators (2)    = 35
+  critic (privileged, simulation only): policy obs + pelvis world velocity (3) + filtered backward speed (1) +
+      lateral offset, yaw (2) + foot / wheel normal forces (4) + static margins back/front/left/right (4) +
+      servo latency, mean backlash (2)                                                                        = 51
+
+Rewards: see `RewardCfg` (every term is logged per step under extras["log"]).
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import torch
+
+from isaaclab.utils import configclass
+
+from .env import MoonwalkEnv
+from .env_cfg import ACTIVE_JOINTS, MoonwalkEnvCfg
+from .gait_fsm import GaitFSM
+from .contact import FootContacts
+from .margin_vec import VecMargins, quat_rotate
+from .ref_table import RefTable
+from .snapshot import gait as load_gait, robot as load_robot
+from .stepping import pelvis_start_for
+from .timing import preset
+from .vec_controller import VecController
+
+D2R = math.pi / 180.0
+
+
+@configclass
+class RewardCfg:
+    # v6: None = derived from the cycle (v_plan = step / cycle): target v_plan, sigma 0.8 v_plan, v_min 0.4 v_plan;
+    #     at the v5 cycle (4 s, 40 mm) that is exactly v5's 10 / 8 / 4 mm/s
+    v_target_mm_s: float | None = None  # planned pelvis speed
+    v_sigma_mm_s: float | None = None   # width of the speed bell (v5: spans the -15 .. +45 mm/s the rule-based gait visits)
+    v_min_mm_s: float | None = None     # below this the pelvis counts as stopping; penalty grows linearly below it
+    v_filter_s: float = 0.05          # EMA on the pelvis speed used by the reward (vibration > 5 Hz is not motion)
+    margin_min_mm: float = 12.0       # static margin below this is penalised (acceptance needs >= 10)
+    w_track: float = 1.0              # exp(-((v - v_target) / sigma)^2)
+    w_stall: float = 3.0              # - relu(v_min - v) / 10 mm/s
+    w_pitch_rate: float = 0.3         # - (pelvis pitch rate / 10 deg/s)^2
+    w_margin: float = 1.0             # - relu(margin_min - min(fore-aft, lateral)) / 5 mm
+    w_slip: float = 0.5               # - relu(|v_toe_pad| - 2 mm/s) / 10 mm/s   (toe-raised support foot only; velocity
+                                      #   of the toe-pad centre, so rolling on the pad is not counted as slip)
+    w_action: float = 0.1             # - mean(a^2)          (stay near the rule-based gait)
+    w_rate: float = 0.5               # - mean((a - a_prev)^2)
+    w_torque: float = 0.05            # - mean((tau / 0.216 N·m)^2)
+    w_lateral: float = 0.3            # - (lateral offset / 10 mm)^2 - (yaw / 2 deg)^2
+    w_jspeed: float = 0.0             # v7: - mean((relu(|joint speed| - jspeed_free) / 50 deg/s)^2); 0 = off (v6)
+    jspeed_free_deg_s: float = 260.0  # v7: speed allowed for free (85 % of the 307 deg/s acceptance limit)
+    w_alive: float = 0.5
+    sq_cap: float = 5.0               # cap of the squared terms (pitch rate, lateral): rare spikes must not swamp V
+    fall_penalty: float = 50.0
+
+
+@configclass
+class MoonwalkRLEnvCfg(MoonwalkEnvCfg):
+    episode_length_s: float = 26.0            # <= 4 s hold + 2 s start-up + >= 20 s of gait (5 cycles at 4 s)
+    cycle_s: float | None = None              # v6: gait cycle time (s); None = gait.yaml (4 s, as v5)
+    ramp_s: float = 1.0                       # v6: cycle-clock ease-in after the start-up (s); 1.0 = v5. A longer
+                                              #   ease-in runs the first role swap(s) at a slower pace
+    action_space: int = 6
+    observation_space: int = 35
+    state_space: int = 0
+    action_scale_deg: tuple = (4.0, 4.0, 4.0, 4.0, 4.0, 4.0)
+    gate_s: tuple | None = None               # residual ramps in over this span of gait time (s); v6 None = from the end
+                                              #   of the first half cycle + 0.05 s, rounded up to 0.1 s, then 1 s long
+                                              #   (4 s cycle: 3.9-4.9 s = v5's final gate)
+    hold_max_s: float | None = None           # random standing hold before the start-up, per reset; None = one cycle
+    timing: str = "O4n"
+    step_mm: float = 40.0
+    sag_ff_deg: float = -0.6
+    preview_ms: float = 0.0                   # v6: command the rule-based reference this far ahead (servo lag lead)
+    table_s: float = 70.0                     # reference table length (s): covers 60 s evaluations
+    obs_noise: bool = True                    # joint pos 0.05 deg, joint vel 1 deg/s, gyro 1 deg/s, gravity 0.005
+    reward: RewardCfg = RewardCfg()
+
+
+class MoonwalkRLEnv(MoonwalkEnv):
+    cfg: MoonwalkRLEnvCfg
+
+    def __init__(self, cfg: MoonwalkRLEnvCfg, render_mode=None, **kwargs):
+        super().__init__(cfg, render_mode, **kwargs)
+        robot, gait = load_robot(), load_gait()
+        tim, lead = preset(cfg.timing)
+        self.fsm = GaitFSM(robot, gait, cfg.variant, cfg.cycle_s, ramp_s=cfg.ramp_s, timing=tim, slide_lead_s=lead,
+                           pelvis_start=pelvis_start_for(cfg.step_mm), step_mm=cfg.step_mm)
+        n, dev = self.num_envs, self.device
+        self.table = RefTable(self.fsm, cfg.table_s, dev)
+        self._resolve_cycle_defaults()
+        self.ctrl = VecController(self.table, n, dev, sag_ff_deg=cfg.sag_ff_deg,
+                                  preview_ticks=int(round(cfg.preview_ms / 1000.0 / 0.01)))
+        self.margins = VecMargins(robot, cfg.variant, dev)
+        self.pad_c = torch.as_tensor(FootContacts(robot, cfg.variant).zones["toe_pad"].mean(0), dtype=torch.float32,
+                                     device=dev).view(1, 1, 3)
+        r = self.robot
+        bi = {b: i for i, b in enumerate(r.body_names)}
+        self.foot_b = [bi["L_foot"], bi["R_foot"]]
+        self.wheel_b = [bi["L_wheel"], bi["R_wheel"]] if cfg.variant == "wheel" else None
+        self.fs_ids = [self.feet.find_sensors(f"{s}_foot")[0][0] for s in ("L", "R")]
+        self.ws_ids = [self.wheels.find_sensors(f"{s}_wheel")[0][0] for s in ("L", "R")] if self.wheels else []
+        self.servo_order = torch.tensor([self.servo.joint_names.index(j) for j in ACTIVE_JOINTS], device=dev)
+        lim = r.data.joint_pos_limits.torch[0, self.active_ids]
+        self.q_lo, self.q_hi = lim[:, 0], lim[:, 1]
+        self.scale = torch.tensor(cfg.action_scale_deg, device=dev) * D2R
+        self.hold = torch.zeros(n, dtype=torch.long, device=dev)
+        self.act = torch.zeros(n, 6, device=dev)
+        self.act_prev = torch.zeros(n, 6, device=dev)
+        self.base = self.q_stand.repeat(n, 1)
+        self.v_f = torch.zeros(n, device=dev)                      # filtered backward pelvis speed (m/s)
+        self.m = {k: torch.zeros(n, device=dev) for k in ("back", "front", "left", "right", "fore_aft", "lateral")}
+        self.gen = torch.Generator(device="cpu").manual_seed(0)
+        self.lat_ms = torch.zeros(n, device=dev)
+        self.term_parts: dict[str, torch.Tensor] = {}
+
+    def _resolve_cycle_defaults(self):
+        """v6: fill the cycle-dependent settings left at None (written back into cfg, so config.json records them)."""
+        cfg, c, T = self.cfg, self.cfg.reward, self.fsm.T
+        cfg.cycle_s = T
+        v_plan = self.fsm.s / T                                    # mm/s (step mm per cycle)
+        if c.v_target_mm_s is None:
+            c.v_target_mm_s = v_plan
+        if c.v_sigma_mm_s is None:
+            c.v_sigma_mm_s = 0.8 * v_plan
+        if c.v_min_mm_s is None:
+            c.v_min_mm_s = 0.4 * v_plan
+        if cfg.hold_max_s is None:
+            cfg.hold_max_s = T
+        if cfg.gate_s is None:
+            tc = self.table.tc.cpu().numpy()
+            gait = ~self.table.startup.cpu().numpy()
+            k = int(np.argmax(gait & (tc >= T / 2 - 1e-6)))       # first tick of the second half cycle
+            t0 = math.ceil((k * self.table.dt + 0.05) * 10 - 1e-6) / 10
+            cfg.gate_s = (t0, t0 + 1.0)
+
+    # ------------------------------------------------------------------ clock
+    def tick(self) -> torch.Tensor:
+        """Reference tick of the control step about to be taken (negative during the standing hold -> tick 0)."""
+        return (self.episode_length_buf - self.hold).clamp(min=0)
+
+    def gait_time(self) -> torch.Tensor:
+        return (self.episode_length_buf - self.hold).float() * self.step_dt
+
+    # ------------------------------------------------------------------ hooks
+    def _pre_physics_step(self, actions: torch.Tensor):
+        r = self.robot
+        q = r.data.joint_pos.torch[:, self.active_ids]
+        base, self.ctrl_info = self.ctrl.step(self.tick(), q, r.data.root_link_quat_w.torch)
+        g0, g1 = self.cfg.gate_s
+        gate = ((self.gait_time() - g0) / (g1 - g0)).clamp(0.0, 1.0).unsqueeze(-1)
+        self.act_prev = self.act
+        self.act = actions.clamp(-1.0, 1.0)
+        self.base = base
+        self.targets = torch.maximum(torch.minimum(base + gate * self.scale * self.act, self.q_hi), self.q_lo)
+
+    def _measure(self):
+        """Quantities shared by rewards and observations, after the physics of this step."""
+        r, d = self.robot, self.robot.data
+        alpha = self.step_dt / (self.cfg.reward.v_filter_s + self.step_dt)
+        v_back = -d.root_link_lin_vel_w.torch[:, 1]
+        self.v_f = self.v_f + alpha * (v_back - self.v_f)
+        fp = d.body_link_pos_w.torch[:, self.foot_b]
+        fq = d.body_link_quat_w.torch[:, self.foot_b]
+        wp = d.body_link_pos_w.torch[:, self.wheel_b] if self.wheel_b else None
+        com = self.com_w() + self.scene.env_origins
+        self.m = self.margins(fp, fq, wp, com[:, :2])
+        # toe-pad centre velocity v + w x (R r_pad): the foot origin (ankle) moves when the foot rolls on its pad
+        wv = d.body_link_ang_vel_w.torch[:, self.foot_b]
+        rp = quat_rotate(fq.reshape(-1, 4), self.pad_c.expand(fq.shape[0] * 2, 1, 3)).reshape(-1, 2, 3)
+        self.foot_vel = d.body_link_lin_vel_w.torch[:, self.foot_b] + torch.cross(wv, rp, dim=-1)
+
+    def _get_dones(self):
+        self._measure()
+        return super()._get_dones()
+
+    def _get_rewards(self) -> torch.Tensor:
+        c, d = self.cfg.reward, self.robot.data
+        t = self.gait_time()
+        on = (t >= self.table.t_startup + 0.5).float()            # pelvis speed judged from 0.5 s after start-up
+        v = self.v_f * 1000.0                                      # mm/s
+        # v6: the planned pelvis speed follows the cycle clock, so target and stall threshold scale with the clock
+        #     speed during the ease-in (= 1 afterwards, i.e. v5's reward in steady state)
+        cs = self.table.clock_speed[self.table.idx(self.tick())]
+        track = torch.exp(-((v - c.v_target_mm_s * cs) / c.v_sigma_mm_s) ** 2) * on
+        stall = torch.relu(c.v_min_mm_s * cs - v) / 10.0 * on         # per 10 mm/s below v_min, as in v5
+        pitch_rate = ((d.root_link_ang_vel_w.torch[:, 0] / (10 * D2R)) ** 2).clamp(max=c.sq_cap)
+        mmin = torch.minimum(self.m["fore_aft"], self.m["lateral"]) * 1000.0
+        margin = torch.relu(c.margin_min_mm - mmin.clamp(min=-20.0)) / 5.0 * on
+        th = self.ctrl_info["theta"]                               # desired plantarflexion of this step (N, 2)
+        sup = (th > self.fsm.foot.switch + 1e-3).float()
+        vfoot = self.foot_vel[..., :2].norm(dim=-1) * 1000.0       # mm/s
+        slip = (torch.relu(vfoot - 2.0) / 10.0 * sup).sum(-1) * on
+        action = (self.act ** 2).mean(-1)
+        rate = ((self.act - self.act_prev) ** 2).mean(-1)
+        tau = self.servo.applied_effort[:, self.servo_order]
+        torque = ((tau / 0.216) ** 2).mean(-1)
+        x = d.root_link_pos_w.torch[:, 0] - self.scene.env_origins[:, 0]
+        qx, qy, qz, qw = d.root_link_quat_w.torch.unbind(-1)
+        yaw = torch.atan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz))
+        lateral = ((x / 0.01) ** 2 + (yaw / (2 * D2R)) ** 2).clamp(max=c.sq_cap)
+        qd = d.joint_vel.torch[:, self.active_ids].abs()
+        jspeed = ((torch.relu(qd - c.jspeed_free_deg_s * D2R) / (50 * D2R)) ** 2).mean(-1).clamp(max=c.sq_cap)
+        fell = self.reset_terminated.float()
+        parts = {"track": c.w_track * track, "stall": -c.w_stall * stall, "pitch_rate": -c.w_pitch_rate * pitch_rate,
+                 "margin": -c.w_margin * margin, "slip": -c.w_slip * slip, "action": -c.w_action * action,
+                 "rate": -c.w_rate * rate, "torque": -c.w_torque * torque, "lateral": -c.w_lateral * lateral,
+                 "jspeed": -c.w_jspeed * jspeed,
+                 "alive": c.w_alive * (1.0 - fell), "fall": -c.fall_penalty * fell}
+        self.term_parts = parts
+        log = {f"rew/{k}": v.mean() for k, v in parts.items()}
+        gait = on > 0
+        if gait.any():
+            log["metric/v_back_mm_s"] = v[gait].mean()
+            log["metric/stall_frac"] = (v[gait] < 2.0).float().mean()
+            log["metric/forward_frac"] = (v[gait] < -2.0).float().mean()
+            log["metric/margin_min_mm"] = mmin[gait].mean()
+            log["metric/margin_lt10_frac"] = (mmin[gait] < 10.0).float().mean()
+        log["metric/fall_frac"] = fell.mean()
+        # v6: the same metrics on the steady gait only (clock at full speed and one full cycle done), so start-up,
+        # standing hold and clock ease-in do not show up as stops in the training curves (logging only)
+        steady = t >= self.table.t_startup + self.cfg.ramp_s + self.fsm.T
+        if steady.any():
+            log["metric/steady_frac"] = steady.float().mean()
+            log["metric/steady_v_back_mm_s"] = v[steady].mean()
+            log["metric/steady_stall_frac"] = (v[steady] < 2.0).float().mean()
+            log["metric/steady_forward_frac"] = (v[steady] < -2.0).float().mean()
+            log["metric/steady_margin_min_mm"] = mmin[steady].mean()
+            log["metric/steady_step_reward"] = sum(parts.values())[steady].mean()
+        self.extras["log"] = log
+        return sum(parts.values())
+
+    def _get_observations(self) -> dict:
+        d, n = self.robot.data, self.num_envs
+        k = self.table.idx(self.tick())
+        ph = self.table.phase[k] * 2 * math.pi
+        st = (self.gait_time() / self.table.t_startup).clamp(0.0, 1.0)
+        q = d.joint_pos.torch[:, self.active_ids]
+        qd = d.joint_vel.torch[:, self.active_ids]
+        g = d.projected_gravity_b.torch
+        w = d.root_link_ang_vel_b.torch
+        if self.cfg.obs_noise:
+            q = q + 0.05 * D2R * torch.randn_like(q)
+            qd = qd + 1.0 * D2R * torch.randn_like(qd)
+            g = g + 0.005 * torch.randn_like(g)
+            w = w + 1.0 * D2R * torch.randn_like(w)
+        pol = torch.cat([torch.sin(ph).unsqueeze(-1), torch.cos(ph).unsqueeze(-1), st.unsqueeze(-1),
+                         q, 0.1 * qd, self.base, self.act, g, w, self.ctrl.I / (3 * D2R)], -1)
+        x = d.root_link_pos_w.torch[:, 0] - self.scene.env_origins[:, 0]
+        qx, qy, qz, qw = d.root_link_quat_w.torch.unbind(-1)
+        yaw = torch.atan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz))
+        fn = self.feet.data.net_normal_forces_w.torch[:, self.fs_ids].norm(dim=-1)
+        wn = (self.wheels.data.net_normal_forces_w.torch[:, self.ws_ids].norm(dim=-1) if self.ws_ids
+              else torch.zeros(n, 2, device=self.device))
+        mg = torch.stack([self.m[k_] for k_ in ("back", "front", "left", "right")], -1) * 100.0
+        bl = self.servo.half_backlash.mean(-1, keepdim=True) * 2 / D2R
+        crit = torch.cat([pol, d.root_link_lin_vel_w.torch * 10.0, 100.0 * self.v_f.unsqueeze(-1), 100.0 * x.unsqueeze(-1),
+                          yaw.unsqueeze(-1), fn / 4.0, wn / 4.0, mg.clamp(-5.0, 5.0),
+                          self.servo._lag.float().unsqueeze(-1) / 10.0, bl], -1)
+        return {"policy": pol, "critic": crit}
+
+    def _reset_idx(self, env_ids):
+        super()._reset_idx(env_ids)
+        if env_ids is None:
+            env_ids = torch.arange(self.num_envs, device=self.device)
+        if not hasattr(self, "ctrl"):                              # also called inside DirectRLEnv.__init__
+            return
+        hmax = int(round(self.cfg.hold_max_s / self.step_dt))
+        self.hold[env_ids] = torch.randint(0, hmax + 1, (len(env_ids),), generator=self.gen).to(self.device) \
+            if hmax > 0 else 0
+        self.ctrl.reset(env_ids)
+        self.act[env_ids] = 0.0
+        self.act_prev[env_ids] = 0.0
+        self.base[env_ids] = self.q_stand
+        self.v_f[env_ids] = 0.0

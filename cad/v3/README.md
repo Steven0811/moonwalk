@@ -91,3 +91,12 @@ Fixed on the way:
 
 Note: with the foot flat the heel is 2 mm above the floor (collision box) and the printed sole plate 1 mm; tilting the
 flat foot back by about 2° would let the heel touch, so the controller must keep the sliding foot flat or tilted forward.
+
+## Frozen (2026-11-01)
+
+train/v9 trained all three feet with the v7 control architecture (fwf14 best: measured ZMP margin 7.7 mm, no heel
+contact by the 0.5 mm metric). The user judged none acceptable: the sliding foot still looks heel-down (the wheels under
+the forefoot tilt the sole), fwf14 / fwf19 feet are too long for the robot's proportions, and the pelvis leans
+forward while sliding. cad/v4 redesigns the robots and the gait: the support foot stands on its toe, the sliding foot
+keeps its whole sole parallel to the floor and as close to it as possible (wheels under the front and the rear of the
+sole; user 2026-11-01: rolling elements may touch, the sole plate never).
