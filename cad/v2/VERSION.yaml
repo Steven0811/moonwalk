@@ -1,9 +1,17 @@
 # cad/v2 — status and provenance (cad/CLAUDE.md "Version management")
-status: open
+status: frozen
 parent: v1                # copied from cad/v1 (frozen at 0336e87) without out/
 created: 2026-10-25
-frozen: null
-git_commit: null
-scope: "redesigned foot and gait (user 2026-10-25): flat sliding foot that slides mainly on the forefoot; concepts F (forefoot slider + toe-tip grip) and S (whole flat sole slides) analysed and compared from phase 1"
-used_by: []               # train/v8 once phase 2 passes
-results: null
+frozen: 2026-10-31        # frozen when cad/v3 (forefoot-only wheels, dynamic criterion) was started (user request)
+git_commit: ae4cac5       # "phase 1B for fw4 / fw9 / fw14"; this VERSION.yaml / README edit is the only change after it
+scope: "redesigned foot and gait (user 2026-10-25): flat sliding foot that slides on the forefoot; concepts compared (out/concept_report.md); wheeled feet fw4 / fw9 / fw14 (wheels +4 / +9 / +14 mm ahead of the ankle, PTFE heel skid touching) built"
+used_by: [train/v8]
+results:
+  phase1A: {report: out/concept_report.md, date: 2026-10-25}
+  phase1B: {report: out/phase1b_report.md, date: 2026-10-30, pass: {fw4: true, fw9: true, fw14: true}}
+  phase2: {report: out/model_report.md, date: 2026-10-30, checks: pass}
+  total_mass_g: {fw4: 388.5, fw9: 389.8, fw14: 392.0}
+  slow_step_mm: {fw4: 24, fw9: 16, fw14: 16}
+  constant_speed_static_margin_min_mm_4s: {fw4: 12.0, fw9: 11.4, fw14: 10.1}
+  train_v8_rl_2s_step40: "static margin min 11.5 / 8.8 / 6.2 mm, ZMP 9.1 / 6.4 / 4.8 mm (fw4 / fw9 / fw14; train/v8 README)"
+  why_superseded: "user 2026-10-31: the heel skid touches while sliding; a moonwalk slides on the forefoot with the heel off the ground (both feet on the toes) -> cad/v3"

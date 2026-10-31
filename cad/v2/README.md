@@ -81,3 +81,12 @@ Fixed on the way: the concept override first let the wheel width (4 mm) replace 
 every margin ≈ 0.5 mm; and the wheel block under the ankle (fw4, fw9) collided with the shank keel until the keel
 sweep was carved from it.
 | `analysis/phase1b.py`, `config/gait.yaml` standing, `robot.yaml` `battery_rail.travel_by_variant`, `checks.py` | phase 1B for fw* (2026-10-30) |
+
+## Frozen (2026-10-31)
+
+train/v8 (v7 control architecture, RL) compared the three feet: all stand in every test, stability fw4 > fw9 > fw14
+(train/v8 README). The user then judged none acceptable: **the heel skid touches the floor while sliding**, whereas
+in a real moonwalk the heel stays off the floor and both feet touch only with the forefoot / toes. A scratch sweep
+(heel 1.5 mm clear, 4-s static criterion) found that forefoot-only contact passes only with the wheels at most about
++9 mm (strictly) or +14–19 mm (ankle range relaxed). The user chose (2026-10-31): open cad/v3, **wheels only**, heel
+never touching, and replace the slow-gait static criterion by **dynamic stability of the fast gait**.
