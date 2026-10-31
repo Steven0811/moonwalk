@@ -1,0 +1,5 @@
+urdf: cad/v2/out/urdf/moonwalk_mini_fw14.urdf
+usd: moonwalk_mini_fw14/moonwalk_mini_fw14.usda
+total_mass_g: 392.0
+converted: 2026-10-30 21:38:01
+isaaclab UrdfConverter, fix_base=False, merge_fixed_joints=True, collision_from_visuals=False, drive target none (stiffness=damping=0), physics variant physx

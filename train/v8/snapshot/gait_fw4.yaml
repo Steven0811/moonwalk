@@ -1,0 +1,51 @@
+# v8 snapshot of cad/v2 gait for structure fw4 (tools/make_snapshot.py)
+cycle_time: 4.0
+step_length: 24.0
+hip_height:
+  wheel: 173.6
+half_cycle:
+  wheel:
+  - name: slide_start
+    t: 0.0
+    A: toe
+    B: flat
+    B_y: 0.5
+    pelvis_y: 48.3
+  - name: slide_mid
+    t: 0.25
+    A: toe
+    B: flat
+    B_y: 0.0
+    pelvis_y: 22.9
+  - name: slide_end
+    t: 0.5
+    A: toe
+    B: flat
+    B_y: -0.5
+    pelvis_y: 15.8
+  - name: transfer
+    t: 0.7
+    A: switch
+    B: switch
+    B_y: -0.5
+    pelvis_y: 34.6
+  - name: raise
+    t: 0.85
+    A: switch
+    B: toe
+    B_y: -0.5
+    pelvis_y: 39.1
+  - name: swap_end
+    t: 1.0
+    A: flat
+    B: toe
+    B_y: -0.5
+standing:
+  hip_height:
+    wheel: 174.5
+  pelvis_y:
+    wheel: 29.9
+  foot_state:
+    wheel: switch
+  note: 'v8: switch standing (tools/make_snapshot.py); cad/v2 phase 1B flat standing
+    was H 173.6, pelvis y -28.7'
