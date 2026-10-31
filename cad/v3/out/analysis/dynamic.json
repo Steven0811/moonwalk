@@ -1,0 +1,1017 @@
+{
+ "+9": {
+  "ankle\u226435\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 9.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 62.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     35.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     9.0,
+     9.0
+    ],
+    "slide_pos": 0.3977272727272727,
+    "foot_len": 88.0,
+    "lever": 29.01652274521898,
+    "recess": 5.020922769231014,
+    "dtheta": 0.5923774535236779,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 3.8926506171525403
+   },
+   "standing": {
+    "side_switch": 14.1,
+    "side_toe": 12.6,
+    "staggered": 14.3
+   },
+   "H": 168.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 12.563931020066613,
+   "zmp_fa": 11.998999999999805,
+   "zmp_lat": 13.390243895815718,
+   "zmp_fa_where": "raise",
+   "static_outside_pct": 0.0,
+   "knee_back": 17.953404421967075,
+   "q_min": [
+    -12.68099838103371,
+    17.953404421967075,
+    20.155600013843905
+   ],
+   "q_max": [
+    13.508660423631055,
+    51.66426043747496,
+    33.55710589784126
+   ],
+   "v_mean": -20.0,
+   "v_cov": 0.3139763075220333,
+   "v_min": 4.226878224062045,
+   "acc_max": 0.2702569131096158,
+   "com_z": 115.62844652168336,
+   "com_swing": 2.1737597297479496,
+   "ok": true,
+   "tau_worst_p99": [
+    0.03886880985473716,
+    0.05681527614640436,
+    0.11590465311026132
+   ],
+   "tau_n": 100,
+   "m": 11.998999999999805
+  },
+  "ankle\u226440\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 9.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 18.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     40.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     9.0,
+     9.0
+    ],
+    "slide_pos": 0.3645833333333333,
+    "foot_len": 96.0,
+    "lever": 43.025790076847706,
+    "recess": 7.489500499149523,
+    "dtheta": 0.39949838976167923,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 5.871131602381702
+   },
+   "standing": {
+    "side_switch": 21.2,
+    "side_toe": 9.4,
+    "staggered": 16.9
+   },
+   "H": 164.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 16.814622065111777,
+   "zmp_fa": 11.998999999999981,
+   "zmp_lat": 13.72288868821543,
+   "zmp_fa_where": "slide_start",
+   "static_outside_pct": 0.0,
+   "knee_back": 18.689136469199166,
+   "q_min": [
+    -16.093537849101065,
+    18.689136469199166,
+    27.68365598364961
+   ],
+   "q_max": [
+    12.433002269021857,
+    58.11665825267147,
+    38.94232778346025
+   ],
+   "v_mean": -20.0,
+   "v_cov": 0.011646776554890749,
+   "v_min": 19.101365104059177,
+   "acc_max": 0.0469561803993864,
+   "com_z": 113.06092751807215,
+   "com_swing": 0.038120640484578416,
+   "ok": true,
+   "tau_worst_p99": [
+    0.04589488188868325,
+    0.06674769052882165,
+    0.13447803762624877
+   ],
+   "tau_n": 100,
+   "m": 11.998999999999981
+  },
+  "ankle\u226445\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 9.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 18.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     40.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     9.0,
+     9.0
+    ],
+    "slide_pos": 0.3645833333333333,
+    "foot_len": 96.0,
+    "lever": 43.025790076847706,
+    "recess": 7.489500499149523,
+    "dtheta": 0.39949838976167923,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 5.871131602381702
+   },
+   "standing": {
+    "side_switch": 21.2,
+    "side_toe": 9.4,
+    "staggered": 16.9
+   },
+   "H": 164.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 16.814622065111777,
+   "zmp_fa": 11.998999999999981,
+   "zmp_lat": 13.72288868821543,
+   "zmp_fa_where": "slide_start",
+   "static_outside_pct": 0.0,
+   "knee_back": 18.689136469199166,
+   "q_min": [
+    -16.093537849101065,
+    18.689136469199166,
+    27.68365598364961
+   ],
+   "q_max": [
+    12.433002269021857,
+    58.11665825267147,
+    38.94232778346025
+   ],
+   "v_mean": -20.0,
+   "v_cov": 0.011646776554890749,
+   "v_min": 19.101365104059177,
+   "acc_max": 0.0469561803993864,
+   "com_z": 113.06092751807215,
+   "com_swing": 0.038120640484578416,
+   "ok": true,
+   "tau_worst_p99": [
+    0.04589488188868325,
+    0.06674769052882165,
+    0.13447803762624877
+   ],
+   "tau_n": 100,
+   "m": 11.998999999999981
+  },
+  "any, stance 66": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 9.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 18.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     40.0
+    ],
+    "robot.geometry.hip_spacing": 66.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     9.0,
+     9.0
+    ],
+    "slide_pos": 0.3645833333333333,
+    "foot_len": 96.0,
+    "lever": 43.025790076847706,
+    "recess": 7.489500499149523,
+    "dtheta": 0.39949838976167923,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 5.871131602381702
+   },
+   "standing": {
+    "side_switch": 21.2,
+    "side_toe": 9.4,
+    "staggered": 14.9
+   },
+   "H": 164.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 14.96228245109447,
+   "zmp_fa": 11.998999999999999,
+   "zmp_lat": 12.305302019638194,
+   "zmp_fa_where": "slide_start",
+   "static_outside_pct": 0.0,
+   "knee_back": 18.689136469199166,
+   "q_min": [
+    -16.093537849101065,
+    18.689136469199166,
+    27.68310739015971
+   ],
+   "q_max": [
+    12.434642967990944,
+    58.11775035815065,
+    38.94236532740268
+   ],
+   "v_mean": -19.999999999999996,
+   "v_cov": 0.07971516644903152,
+   "v_min": 16.029616839361953,
+   "acc_max": 0.11794292126086804,
+   "com_z": 113.05685015084853,
+   "com_swing": 0.40420097407584166,
+   "ok": true,
+   "tau_worst_p99": [
+    0.04606937116507693,
+    0.06513697532585647,
+    0.13177037430778893
+   ],
+   "tau_n": 100,
+   "m": 11.998999999999999
+  }
+ },
+ "+14": {
+  "ankle\u226435\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 14.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 62.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     35.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     14.0,
+     14.0
+    ],
+    "slide_pos": 0.45454545454545453,
+    "foot_len": 88.0,
+    "lever": 24.072022134560555,
+    "recess": 4.139287865688689,
+    "dtheta": 0.7140544220938788,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 3.186050265284976
+   },
+   "standing": {
+    "side_switch": 11.6,
+    "side_toe": 12.5,
+    "staggered": 12.4
+   },
+   "H": 168.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 10.383281547369245,
+   "zmp_fa": 10.382281547369189,
+   "zmp_lat": 8.745984634783131,
+   "zmp_fa_where": "slide_end",
+   "static_outside_pct": 0.0,
+   "knee_back": 19.955038787036703,
+   "q_min": [
+    -13.175690709100206,
+    17.216508626737483,
+    20.649336588622386
+   ],
+   "q_max": [
+    14.890037411223837,
+    53.48343731137456,
+    33.55697202029626
+   ],
+   "v_mean": -20.000000000000007,
+   "v_cov": 0.9101985220546535,
+   "v_min": -18.837042992194775,
+   "acc_max": 1.4973679725190723,
+   "com_z": 115.68586333880208,
+   "com_swing": 6.177605655061292,
+   "ok": false,
+   "tau_worst_p99": [
+    0.053620393450145326,
+    0.05097675680063078,
+    0.1340604251803976
+   ],
+   "tau_n": 100,
+   "m": 8.745984634783131
+  },
+  "ankle\u226440\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 14.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     40.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     14.0,
+     14.0
+    ],
+    "slide_pos": 0.4166666666666667,
+    "foot_len": 96.0,
+    "lever": 32.003165260159044,
+    "recess": 5.549903711356409,
+    "dtheta": 0.5370948065353731,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 4.31661082827307
+   },
+   "standing": {
+    "side_switch": 15.7,
+    "side_toe": 12.6,
+    "staggered": 15.4
+   },
+   "H": 164.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 13.864602680707886,
+   "zmp_fa": 11.999000000000002,
+   "zmp_lat": 12.597206411142754,
+   "zmp_fa_where": "slide_end",
+   "static_outside_pct": 0.0,
+   "knee_back": 18.689136469199166,
+   "q_min": [
+    -16.09353784910107,
+    18.689136469199166,
+    27.64915972949167
+   ],
+   "q_max": [
+    12.504557114560633,
+    58.1537168440523,
+    38.94227212229264
+   ],
+   "v_mean": -20.0,
+   "v_cov": 0.2620077677665037,
+   "v_min": 10.11141303582031,
+   "acc_max": 0.17815487060150575,
+   "com_z": 113.04955581887651,
+   "com_swing": 1.7573282110527728,
+   "ok": true,
+   "tau_worst_p99": [
+    0.042359922447882156,
+    0.05994547446380324,
+    0.13315535396518435
+   ],
+   "tau_n": 100,
+   "m": 11.999000000000002
+  },
+  "ankle\u226445\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 14.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     40.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     14.0,
+     14.0
+    ],
+    "slide_pos": 0.4166666666666667,
+    "foot_len": 96.0,
+    "lever": 32.003165260159044,
+    "recess": 5.549903711356409,
+    "dtheta": 0.5370948065353731,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 4.31661082827307
+   },
+   "standing": {
+    "side_switch": 15.7,
+    "side_toe": 12.6,
+    "staggered": 15.4
+   },
+   "H": 164.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 13.864602680707886,
+   "zmp_fa": 11.999000000000002,
+   "zmp_lat": 12.597206411142754,
+   "zmp_fa_where": "slide_end",
+   "static_outside_pct": 0.0,
+   "knee_back": 18.689136469199166,
+   "q_min": [
+    -16.09353784910107,
+    18.689136469199166,
+    27.64915972949167
+   ],
+   "q_max": [
+    12.504557114560633,
+    58.1537168440523,
+    38.94227212229264
+   ],
+   "v_mean": -20.0,
+   "v_cov": 0.2620077677665037,
+   "v_min": 10.11141303582031,
+   "acc_max": 0.17815487060150575,
+   "com_z": 113.04955581887651,
+   "com_swing": 1.7573282110527728,
+   "ok": true,
+   "tau_worst_p99": [
+    0.042359922447882156,
+    0.05994547446380324,
+    0.13315535396518435
+   ],
+   "tau_n": 100,
+   "m": 11.999000000000002
+  },
+  "any, stance 66": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 14.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     40.0
+    ],
+    "robot.geometry.hip_spacing": 66.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     14.0,
+     14.0
+    ],
+    "slide_pos": 0.4166666666666667,
+    "foot_len": 96.0,
+    "lever": 32.003165260159044,
+    "recess": 5.549903711356409,
+    "dtheta": 0.5370948065353731,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 4.31661082827307
+   },
+   "standing": {
+    "side_switch": 15.7,
+    "side_toe": 12.6,
+    "staggered": 14.1
+   },
+   "H": 164.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 12.759229425193487,
+   "zmp_fa": 11.99899999999996,
+   "zmp_lat": 14.930022413206192,
+   "zmp_fa_where": "transfer",
+   "static_outside_pct": 0.0,
+   "knee_back": 18.689136469199166,
+   "q_min": [
+    -16.09353784910107,
+    18.689136469199166,
+    27.72398056228266
+   ],
+   "q_max": [
+    12.46745285775096,
+    58.004017858460685,
+    38.942212051181905
+   ],
+   "v_mean": -20.0,
+   "v_cov": 0.3993455954484074,
+   "v_min": -1.591359827951333,
+   "acc_max": 0.43207530413214285,
+   "com_z": 113.02884944110933,
+   "com_swing": 2.6970511231924092,
+   "ok": true,
+   "tau_worst_p99": [
+    0.04276343919896509,
+    0.05816466476945906,
+    0.12945250511073939
+   ],
+   "tau_n": 100,
+   "m": 11.99899999999996
+  }
+ },
+ "+19": {
+  "ankle\u226440\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 19.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 62.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     40.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     19.0,
+     19.0
+    ],
+    "slide_pos": 0.5113636363636364,
+    "foot_len": 88.0,
+    "lever": 19.196886916269122,
+    "recess": 3.257652962146364,
+    "dtheta": 0.8953917335084919,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 2.479449913417419
+   },
+   "standing": {
+    "side_switch": 9.0,
+    "side_toe": 12.5,
+    "staggered": 11.1
+   },
+   "H": 166.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 8.854558686162719,
+   "zmp_fa": 8.853558686162692,
+   "zmp_lat": 8.099716197845847,
+   "zmp_fa_where": "raise",
+   "static_outside_pct": 0.0,
+   "knee_back": 24.098081482438047,
+   "q_min": [
+    -12.412170450723806,
+    21.332018838307174,
+    23.817319338674384
+   ],
+   "q_max": [
+    15.685110027638002,
+    57.38208462863707,
+    36.33598687986792
+   ],
+   "v_mean": -20.000000000000004,
+   "v_cov": 0.8768366827190199,
+   "v_min": -14.985413490342708,
+   "acc_max": 1.5000183891239744,
+   "com_z": 114.40884116105566,
+   "com_swing": 6.087256750106064,
+   "ok": false,
+   "tau_worst_p99": [
+    0.052809200213633535,
+    0.053625524552100436,
+    0.12975511130672665
+   ],
+   "tau_n": 100,
+   "m": 8.099716197845847
+  },
+  "ankle\u226445\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 19.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 62.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 18.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     45.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     19.0,
+     19.0
+    ],
+    "slide_pos": 0.5113636363636364,
+    "foot_len": 88.0,
+    "lever": 25.05667881714729,
+    "recess": 4.315614846397154,
+    "dtheta": 0.6859941007888785,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 3.327370335658486
+   },
+   "standing": {
+    "side_switch": 12.1,
+    "side_toe": 9.4,
+    "staggered": 9.9
+   },
+   "H": 162.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 9.982147243021132,
+   "zmp_fa": 9.981147243020764,
+   "zmp_lat": 12.15903170307384,
+   "zmp_fa_where": "slide_end",
+   "static_outside_pct": 0.0,
+   "knee_back": 18.966538525438693,
+   "q_min": [
+    -17.67094891878526,
+    18.966538525438693,
+    30.74615136378557
+   ],
+   "q_max": [
+    11.652902226620665,
+    60.21898925506816,
+    41.40943608440516
+   ],
+   "v_mean": -20.000000000000004,
+   "v_cov": 0.2982922232449173,
+   "v_min": 8.34468855427696,
+   "acc_max": 0.3872302271086052,
+   "com_z": 111.69459265317249,
+   "com_swing": 2.1000213841094393,
+   "ok": false,
+   "tau_worst_p99": [
+    0.039400199052029204,
+    0.0531866984623224,
+    0.13755575222944774
+   ],
+   "tau_n": 100,
+   "m": 9.981147243020764
+  },
+  "any, stance 66": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 19.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 18.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     45.0
+    ],
+    "robot.geometry.hip_spacing": 66.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     19.0,
+     19.0
+    ],
+    "slide_pos": 0.46875,
+    "foot_len": 96.0,
+    "lever": 33.00113558097611,
+    "recess": 5.726230692064873,
+    "dtheta": 0.520852799496795,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 4.45793089864658
+   },
+   "standing": {
+    "side_switch": 16.2,
+    "side_toe": 9.4,
+    "staggered": 11.7
+   },
+   "H": 160.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 11.744416543597936,
+   "zmp_fa": 11.743416543597913,
+   "zmp_lat": 12.484444648097696,
+   "zmp_fa_where": "slide_end",
+   "static_outside_pct": 0.0,
+   "knee_back": 18.626950881222594,
+   "q_min": [
+    -19.54002209556786,
+    18.626950881222594,
+    34.217967585668674
+   ],
+   "q_max": [
+    10.893403239399923,
+    62.81325582457373,
+    43.76171602130395
+   ],
+   "v_mean": -20.000000000000004,
+   "v_cov": 0.5139004525961547,
+   "v_min": -0.983084320500005,
+   "acc_max": 0.7718670663358884,
+   "com_z": 110.41529077981392,
+   "com_swing": 3.6334771001631765,
+   "ok": true,
+   "tau_worst_p99": [
+    0.0440236112275631,
+    0.04811795991019411,
+    0.14357971075532727
+   ],
+   "tau_n": 100,
+   "m": 11.743416543597913
+  }
+ },
+ "+24": {
+  "ankle\u226445\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 24.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     45.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     24.0,
+     24.0
+    ],
+    "slide_pos": 0.5208333333333334,
+    "foot_len": 96.0,
+    "lever": 22.111060342591426,
+    "recess": 3.786633904271759,
+    "dtheta": 0.7773817079597445,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 2.9034101245379524
+   },
+   "standing": {
+    "side_switch": 10.5,
+    "side_toe": 12.5,
+    "staggered": 11.6
+   },
+   "H": 160.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 9.507761158379672,
+   "zmp_fa": 9.50676115837959,
+   "zmp_lat": 8.270468211423914,
+   "zmp_fa_where": "transfer",
+   "static_outside_pct": 0.0,
+   "knee_back": 28.089850718534443,
+   "q_min": [
+    -15.389692788501845,
+    24.963887020591322,
+    33.17118308613405
+   ],
+   "q_max": [
+    14.196142768643988,
+    65.20196777092337,
+    43.76164840782353
+   ],
+   "v_mean": -20.000000000000004,
+   "v_cov": 0.9227799669116484,
+   "v_min": -18.9718396163303,
+   "acc_max": 1.5675464645400357,
+   "com_z": 110.4086852373288,
+   "com_swing": 6.286930191768263,
+   "ok": false,
+   "tau_worst_p99": [
+    0.05887450708469967,
+    0.05070163376109611,
+    0.15535861181067429
+   ],
+   "tau_n": 100,
+   "m": 8.270468211423914
+  },
+  "any, stance 66": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 24.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     45.0
+    ],
+    "robot.geometry.hip_spacing": 66.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     24.0,
+     24.0
+    ],
+    "slide_pos": 0.5208333333333334,
+    "foot_len": 96.0,
+    "lever": 22.111060342591426,
+    "recess": 3.786633904271759,
+    "dtheta": 0.7773817079597445,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 2.9034101245379524
+   },
+   "standing": {
+    "side_switch": 10.5,
+    "side_toe": 12.5,
+    "staggered": 10.8
+   },
+   "H": 160.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 8.796810850254259,
+   "zmp_fa": 8.795810850254185,
+   "zmp_lat": 8.988555239343764,
+   "zmp_fa_where": "slide_mid",
+   "static_outside_pct": 0.0,
+   "knee_back": 28.089850718534443,
+   "q_min": [
+    -14.887682081155933,
+    25.690352678059348,
+    33.179816308992876
+   ],
+   "q_max": [
+    14.20739834722438,
+    65.18561129125098,
+    43.76150567298834
+   ],
+   "v_mean": -20.000000000000004,
+   "v_cov": 0.9384619674236984,
+   "v_min": -17.837771925772437,
+   "acc_max": 1.337523076902864,
+   "com_z": 110.41020882621012,
+   "com_swing": 6.753188919497823,
+   "ok": false,
+   "tau_worst_p99": [
+    0.054092940220019516,
+    0.047888736710204126,
+    0.14928189693611169
+   ],
+   "tau_n": 100,
+   "m": 8.795810850254185
+  }
+ },
+ "+29": {
+  "ankle\u226445\u00b0, stance 56": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 29.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     45.0
+    ],
+    "robot.geometry.hip_spacing": 56.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     29.0,
+     29.0
+    ],
+    "slide_pos": 0.5729166666666666,
+    "foot_len": 96.0,
+    "lever": 17.279439550676575,
+    "recess": 2.9049990007294344,
+    "dtheta": 0.9947506574801884,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 2.196809772670388
+   },
+   "standing": {
+    "side_switch": 8.0,
+    "side_toe": 12.5,
+    "staggered": 11.1
+   },
+   "H": 160.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 8.738686635754636,
+   "zmp_fa": 8.737686635754596,
+   "zmp_lat": 8.278543373048176,
+   "zmp_fa_where": "transfer",
+   "static_outside_pct": 0.0,
+   "knee_back": 21.538131139993233,
+   "q_min": [
+    -20.790397928267296,
+    16.594750790687087,
+    34.64247192217528
+   ],
+   "q_max": [
+    12.393738094633749,
+    64.71803218104182,
+    43.76171623907481
+   ],
+   "v_mean": -20.000000000000004,
+   "v_cov": 0.8796427926450326,
+   "v_min": -12.244168549363877,
+   "acc_max": 1.4972175141012036,
+   "com_z": 110.58481851757494,
+   "com_swing": 6.2017061684225965,
+   "ok": false,
+   "tau_worst_p99": [
+    0.062046873175628126,
+    0.049485877278616815,
+    0.154309959519117
+   ],
+   "tau_n": 100,
+   "m": 8.278543373048176
+  },
+  "any, stance 66": {
+   "ov": {
+    "robot.geometry.foot.concepts.fwf.axle_y": 29.0,
+    "robot.geometry.foot.concepts.fwf.toe_length": 70.0,
+    "robot.geometry.foot.concepts.fwf.toe_pad": {
+     "length": 24.0
+    },
+    "step": 40.0,
+    "robot.joints.ankle_pitch.range": [
+     -35.0,
+     45.0
+    ],
+    "robot.geometry.hip_spacing": 66.0
+   },
+   "build": true,
+   "geo": {
+    "slide": [
+     29.0,
+     29.0
+    ],
+    "slide_pos": 0.5729166666666666,
+    "foot_len": 96.0,
+    "lever": 17.279439550676575,
+    "recess": 2.9049990007294344,
+    "dtheta": 0.9947506574801884,
+    "tilt_lift": 0.7680228568415738,
+    "slider_clear_toe": 2.196809772670388
+   },
+   "standing": {
+    "side_switch": 8.0,
+    "side_toe": 12.5,
+    "staggered": 10.4
+   },
+   "H": 160.0,
+   "feasible": true,
+   "why": "",
+   "m_star": 7.975212469311844,
+   "zmp_fa": 7.974212469311794,
+   "zmp_lat": 8.867857660275778,
+   "zmp_fa_where": "slide_start",
+   "static_outside_pct": 0.0,
+   "knee_back": 20.365840340285363,
+   "q_min": [
+    -21.102331274109353,
+    16.078270167195722,
+    34.770319371447215
+   ],
+   "q_max": [
+    12.068726402847082,
+    64.40021877827093,
+    43.76172788590734
+   ],
+   "v_mean": -20.000000000000004,
+   "v_cov": 0.9173034150142659,
+   "v_min": -12.323314057802726,
+   "acc_max": 1.275468491014352,
+   "com_z": 110.60637149265669,
+   "com_swing": 6.758061336597187,
+   "ok": false,
+   "tau_worst_p99": [
+    0.055441645665744735,
+    0.04809775632377662,
+    0.15106144216793832
+   ],
+   "tau_n": 100,
+   "m": 7.974212469311794
+  }
+ }
+}

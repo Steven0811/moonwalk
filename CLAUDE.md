@@ -106,7 +106,7 @@ All design and simulation work uses the official 4.8 V values above. A higher su
 
 **Consequences of having no hip roll**
 
-- The robot has **no active lateral correction at all**. Lateral stability must hold **statically**, from stance width and foot width alone (lateral margin ≥ 1 cm in every phase)
+- The robot has **no active lateral correction at all**. Lateral stability must hold **statically**, from stance width and foot width alone (lateral margin ≥ 1 cm in every phase; from cad/v3 the ZMP's lateral margin, see "Stability criterion")
 - **Assembly errors cannot be fixed in software**: a 1° lateral tilt lifts one edge of a 30 mm-wide foot by about 0.5 mm. This has to be handled by print accuracy, shims or a softer sole material
 - Only fore-aft, both-feet-down motions like the moonwalk are possible; standing on one leg, side-stepping or ordinary walking all need hip roll
 
@@ -127,6 +127,12 @@ All design and simulation work uses the official 4.8 V values above. A higher su
   - **Concept F (forefoot slider)**: a sliding element (one-way wheels or a low-friction pad) under the ball of the foot; the gripping pad at the very tip of the toe; the heel just clear of the floor or lightly touching
   - **Concept S (whole flat sole)**: the whole flat sole slides; the gripping toe tip touches only when plantarflexed
 - Whatever the concept, the sliding element and the gripping toe are both near the front of the foot, so the switch-over angle, the toe-tip geometry and the pivot of the toe-raised foot must be designed together in phase 1
+- **From cad/v3 (user, 2026-10-31): wheels only, and the heel never touches.** cad/v2's wheeled feet (train/v8) kept a PTFE heel skid on the floor while sliding; the user judged that unacceptable. In a real moonwalk the heel stays off the floor, the sliding foot is flat or tilted forward, and **both the support foot and the sliding foot touch only with the forefoot / toes**: the sliding foot rolls on one-way wheels under the forefoot, the support foot stands on its toe pad
+
+**Stability criterion** (user, 2026-10-31)
+
+- cad/v1–v2 and train/v1–v8: the slow version (4-second cycle) must be **statically** stable (CoM projection ≥ 1 cm inside the support polygon in every phase).
+- **From cad/v3 and the train versions built on it: dynamic stability of the fast gait.** In the target fast gait (2.0-second cycle, `fast` in the design's `gait.yaml`) the ZMP stays ≥ 1 cm inside the support polygon, fore-aft and lateral, over the whole cycle: planned with the linear inverted pendulum in cad phase 1, measured in simulation in phase 3. The CoM itself may leave the polygon. A statically stable slow gait is no longer required (forefoot-only contact cannot provide it with the wheels far forward). **Standing still (the reset pose) must still be statically stable.**
 
 ---
 

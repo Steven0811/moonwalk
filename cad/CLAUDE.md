@@ -60,6 +60,7 @@ If the center of pressure stays in front of the center of mass for the whole cyc
 
 - In the slow version with a 4-second gait cycle, **the center-of-mass projection must stay inside the support polygon in every phase, with ≥ 1 cm margin both fore-aft and laterally**
 - Prove this in this phase with the offline tools, not by trial in simulation
+- **From cad/v3 (root CLAUDE.md "Stability criterion")** the static criterion above is replaced by **dynamic stability of the fast gait**: in the 2.0-second cycle of `gait.yaml` `fast`, a CoM path planned with the linear inverted pendulum (CoM height from the model) keeps the ZMP ≥ 1 cm inside the support polygon, fore-aft and lateral, over the whole cycle, with every pose reachable and the joints in range (`analysis/dynamic.py`). The standing (reset) pose must still be statically stable with ≥ 1 cm margin
 - Gait phases are defined in train/CLAUDE.md; the analysis tools read the version's `config/gait.yaml`
 
 ### Analysis tools
@@ -112,7 +113,8 @@ The battery, controller board, bus adapter and IMU have not been chosen. Until t
 | Version | Sliding foot (flat) | Toe-raised (support) foot | Status |
 | --- | --- | --- | --- |
 | v1 | Two one-way wheels under the **midfoot–heel** (`wheel`), or a PTFE sole (`ptfe`) | TPU toe-pad wedge (18° face), switch-over 10° | Frozen; used by train/v1–v7 |
-| v2 | **Flat, sliding mainly on the forefoot**, two concepts compared in phase 1 (below) | Grips on the toe tip | Open |
+| v2 | **Flat, sliding mainly on the forefoot**, two concepts compared in phase 1 (below); built: wheels +4 / +9 / +14 mm with a PTFE heel skid touching (`fw4` / `fw9` / `fw14`) | Grips on the toe tip | Frozen; used by train/v8 |
+| v3 | **One-way wheels under the forefoot, heel never touching** (2 mm clear when flat): flat or tilted forward, rolling on the wheels only (`fwf`) | Stands on the toe pad | Open; dynamic stability criterion |
 
 **Why v2 changes the foot (user, 2026-10-25)**: in a real moonwalk the sliding foot is flat and slides mainly on its forefoot (toe side), not on the heel. v1 put the sliding element under the midfoot–heel, and after v7 the user judged this to be the main reason the gait does not look like a moonwalk. v2 redesigns the foot and the gait from phase 1.
 
@@ -320,7 +322,7 @@ cad/
 2. Write `kinematics.py` and `statics.py`: over the full gait cycle, compute reachability, required ankle angles, each joint's static torque, and the center-of-mass margins to the support polygon
 3. Sweep the dimensional parameters, find the feasible region, and write the feasibility report. The sweep also covers the electronics uncertainty: total mass ±50% (about 25–80 g) and the battery's fore-aft and vertical position in the pelvis. The report must list the **battery's allowed placement region**: anywhere inside it, every phase keeps a static margin ≥ 1 cm
 4. Wheel geometry: from the ankle height and foot size, set the wheel's fore-aft position, wheel diameter and toe pad height so the switch-over angle is about 10°, and confirm the wheels do not interfere with servos or linkages
-5. Pass criteria: a parameter set exists that satisfies the torque budget (static p99 ≤ 0.216 Nm), a slow-gait static margin ≥ 1 cm, a sliding foot that reaches the floor throughout, a switch-over angle of 8–12°, and a battery placement region that is non-empty and fits inside the pelvis. If none exists, report which constraint blocks it; the user decides which one to relax
+5. Pass criteria: a parameter set exists that satisfies the torque budget (static p99 ≤ 0.216 Nm), a slow-gait static margin ≥ 1 cm (from cad/v3: a fast-gait ZMP margin ≥ 1 cm and a static standing margin ≥ 1 cm), a sliding foot that reaches the floor throughout, a switch-over angle of 8–12°, and a battery placement region that is non-empty and fits inside the pelvis. If none exists, report which constraint blocks it; the user decides which one to relax
 
 **Phase 2: Code-based modeling**
 6. Create the `cad` conda environment and the version's skeleton; write the unit tests for unit conversion and mass computation first

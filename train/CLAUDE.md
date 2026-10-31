@@ -145,6 +145,7 @@ Phase variable φ ∈ [0,1), with a 0.5 phase offset between the legs:
 | 4. Role swap | Becomes plantarflexed, toe-raised | Becomes dorsiflexed, flat | The two feet swap roles | Back to phase 1 with the other leg |
 
 - Each joint's target angle is generated as a piecewise function or spline of φ, with parameters in the snapshot's `gait.yaml`
+- **From the train version built on cad/v3, the slow version need not be statically stable; the fast gait must be dynamically stable** (root CLAUDE.md "Stability criterion"): measured ZMP ≥ 1 cm inside the support polygon over the steady 2-second cycle, compared with cad's `out/dynamic_report.md`. Until then (train/v1–v8):
 - **The slow version must be statically stable**: with a 4-second cycle, the center-of-mass projection stays inside the support polygon in every phase, with ≥ 1 cm margin both fore-aft and laterally. `cad/` already proved this offline in phase 1; in simulation, re-measure it from the actual contact points and compare with the offline report
 - Dynamic balance (IMU feedback, ankle center-of-pressure control) is allowed only once the gait is sped up
 - **Reset pose**: start from the standing pose in `gait.yaml` at the correct height, never from the midpoint of the joint ranges
@@ -166,7 +167,7 @@ The "General rules" in the root file (units, signs, look one layer down on no re
 
 **Control and learning**
 
-7. **First get the rule-based controller through a full, slow, statically stable cycle**; do not start with reinforcement learning. If the rule-based controller cannot pass, look for the structural cause first (e.g. center of pressure always in front of the center of mass) instead of masking it with reinforcement learning.
+7. **First get the rule-based controller through a full, slow, statically stable cycle** (from cad/v3: a full fast cycle with the planned, dynamically stable CoM path of cad's `dynamic_report.md`); do not start with reinforcement learning. If the rule-based controller cannot pass, look for the structural cause first (e.g. center of pressure always in front of the center of mass) instead of masking it with reinforcement learning.
 8. **The harness is for debugging only**, and every number must state whether a harness was used. The harness supplies torques the robot cannot produce itself, so success with a harness does not mean the robot can stand on its own.
 9. **Behavior cloning can teach the look of the gait, not balance**, especially when the demonstrator itself falls.
 10. **Every reward term must have slope.** A Gaussian's width must span the range the policy actually visits. Before training, print each term's per-step mean; any term that has the same value across conditions that should differ (e.g. exactly a constant like 2·e⁻¹) is broken.
@@ -187,7 +188,8 @@ The "General rules" in the root file (units, signs, look one layer down on no re
 | Standing time (no harness, headless) | 60 seconds without falling, for at least 95% of starting phases |
 | Distance per slide | > 90% of the target step length (60-second steady-state value) |
 | Left-right symmetry | Left/right cycle time difference < 10%, slide distance difference < 10% |
-| Static stability margin (slow version) | ≥ 1 cm in every phase, both fore-aft and lateral, compared against the cad version's `out/sizing_report.md` |
+| Static stability margin (slow version) | ≥ 1 cm in every phase, both fore-aft and lateral, compared against the cad version's `out/sizing_report.md` (until train/v8) |
+| ZMP margin (fast gait, from cad/v3) | ≥ 1 cm over the steady cycle, both fore-aft and lateral, compared against the cad version's `out/dynamic_report.md`; standing pose statically ≥ 1 cm |
 | Joint tracking error | < 5° |
 | Torque | Per joint: RMS ≤ 0.216 Nm, p99 ≤ 0.62 Nm, time saturated < 2% |
 | Joint speed | p99 < 70% × 438°/s (about 307°/s) |

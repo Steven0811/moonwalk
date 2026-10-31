@@ -18,6 +18,7 @@ Checks:
 """
 
 import argparse
+import copy
 import math
 import re
 import sys
@@ -89,6 +90,30 @@ def has_wheels(robot: dict, variant: str) -> bool:
     return c.get("slider") == "wheel" if c else variant == "wheel"
 
 
+def apply_variant(robot: dict, variant: str) -> dict:
+    """cad/v3+: a foot variant's robot-level overrides (robot.yaml `variant_overrides`: ankle range, stance width)."""
+    ov = robot.get("variant_overrides", {}).get(variant)
+    if not ov:
+        return robot
+    r = copy.deepcopy(robot)
+    if "hip_spacing" in ov:
+        r["geometry"]["hip_spacing"] = ov["hip_spacing"]
+    if "ankle_range" in ov:
+        r["joints"]["ankle_pitch"]["range"] = list(ov["ankle_range"])
+    return r
+
+
+def wheel_dims(robot: dict, variant: str) -> tuple[float, float, float]:
+    """(axle_y, wheel diameter, switch angle) of a wheel foot: the concept's own (cad/v2+) or v1's geometry.foot."""
+    ft = robot["geometry"]["foot"]
+    c = ft.get("concepts", {}).get(variant)
+    if c:
+        cm = ft["concepts"]["common"]
+        sw = dict(cm["toe_pad"], **c.get("toe_pad", {}))["switch_angle"]
+        return c["axle_y"], c["diameter"], sw
+    return ft["wheel"]["axle_y"], ft["wheel"]["diameter"], ft["toe_pad"]["switch_angle"]
+
+
 def standing_pose(robot: dict, gait: dict, variant: str) -> tuple[dict, tuple]:
     """Joint angles (rad) and base position (m) of the gait.yaml standing pose (IK, same convention as cad/)."""
     g = robot["geometry"]
@@ -96,9 +121,9 @@ def standing_pose(robot: dict, gait: dict, variant: str) -> tuple[dict, tuple]:
     st = gait["standing"]
     H, py = st["hip_height"][variant], st["pelvis_y"][variant]
     if st["foot_state"][variant] == "switch":       # rolled about the wheel axle by the switch angle
-        th = g["foot"]["toe_pad"]["switch_angle"] * D2R
-        w = g["foot"]["wheel"]
-        piv = (w["axle_y"], w["diameter"] / 2)
+        axle_y, dia, sw = wheel_dims(robot, variant)
+        th = sw * D2R
+        piv = (axle_y, dia / 2)
         ay, az = 0.0 - piv[0], h - piv[1]
         ankle = (piv[0] + ay * math.cos(-th) - az * math.sin(-th), piv[1] + ay * math.sin(-th) + az * math.cos(-th))
         pitch = -th
@@ -162,7 +187,7 @@ def robot_cfg(usd: str, prim: str, fixed: bool, pos, joint_pos, robot: dict) -> 
 def main():
     folder = build_folder()
     cad = cad_version(folder)
-    robot = yaml.safe_load((ROOT / "cad" / cad / "config" / "robot.yaml").read_text())
+    robot = apply_variant(yaml.safe_load((ROOT / "cad" / cad / "config" / "robot.yaml").read_text()), args.variant)
     gait = yaml.safe_load((ROOT / "cad" / cad / "config" / "gait.yaml").read_text())
     usd = next(folder.glob("*/*.usda"))
     print(f"[check_model] variant {args.variant}, USD {usd}, backend Isaac Sim PhysX, dt 1 ms", flush=True)
