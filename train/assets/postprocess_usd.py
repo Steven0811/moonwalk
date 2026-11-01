@@ -44,12 +44,15 @@ def zone_of(name: str, names: dict) -> str:
     raise KeyError(f"collision prim '{name}' matches no robot.yaml collision.names template")
 
 
-def materials_for(variant: str, fr: dict) -> dict:
-    """zone -> (material name, friction). The ptfe heel is part of the PTFE sole."""
+def materials_for(variant: str, fr: dict, cad: str = "v1") -> dict:
+    """zone -> (material name, friction). The ptfe heel is part of the PTFE sole. cad/v4: the rear wheels are tyres too,
+    and the `sole` box is the bare printed sole plate (no PTFE: it must never touch)."""
+    v4 = int(cad.lstrip("v")) >= 4
     return {
         "toe_pad": ("tpu_toe_pad", fr["toe_pad"]),
         "wheel": ("tpu_tyre", fr["wheel_tyre"]),
-        "sole": ("ptfe_sole", fr["ptfe_sole"]),
+        "rear_wheel": ("tpu_tyre", fr["wheel_tyre"]),
+        "sole": ("petg_structure", fr["structure"]) if v4 else ("ptfe_sole", fr["ptfe_sole"]),
         "heel": ("ptfe_sole", fr["ptfe_sole"]) if variant == "ptfe" else ("petg_structure", fr["structure"]),
         "body": ("petg_structure", fr["structure"]),
     }
@@ -63,7 +66,7 @@ def process(folder: Path, robot: dict) -> None:
     usd = next(folder.glob("*/*.usda"))
     stage = Usd.Stage.Open(str(usd))
     root = stage.GetDefaultPrim().GetPath()
-    mats = materials_for(variant, robot["friction"])
+    mats = materials_for(variant, robot["friction"], cad_version(folder))
     made = {}
     for mname, mu in set(mats.values()):
         path = root.AppendPath(f"PhysicsMaterials/{mname}")

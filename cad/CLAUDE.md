@@ -114,7 +114,8 @@ The battery, controller board, bus adapter and IMU have not been chosen. Until t
 | --- | --- | --- | --- |
 | v1 | Two one-way wheels under the **midfoot–heel** (`wheel`), or a PTFE sole (`ptfe`) | TPU toe-pad wedge (18° face), switch-over 10° | Frozen; used by train/v1–v7 |
 | v2 | **Flat, sliding mainly on the forefoot**, two concepts compared in phase 1 (below); built: wheels +4 / +9 / +14 mm with a PTFE heel skid touching (`fw4` / `fw9` / `fw14`) | Grips on the toe tip | Frozen; used by train/v8 |
-| v3 | **One-way wheels under the forefoot, heel never touching** (2 mm clear when flat): flat or tilted forward, rolling on the wheels only (`fwf`) | Stands on the toe pad | Open; dynamic stability criterion |
+| v3 | **One-way wheels under the forefoot, heel never touching** (2 mm clear when flat): flat or tilted forward, rolling on the wheels only (`fwf`) | Stands on the toe pad | Frozen; used by train/v9 |
+| v4 | **Whole sole parallel to the floor, as close to it as possible**: one-way wheels under the front and the rear of the sole, sole plate 1.75 mm above the floor and never touching (`fsw`); five robots r1 … r5 with their own legs, stance and feet | Stands on the toe pad | Open; dynamic stability criterion; used by train/v10 |
 
 **Why v2 changes the foot (user, 2026-10-25)**: in a real moonwalk the sliding foot is flat and slides mainly on its forefoot (toe side), not on the heel. v1 put the sliding element under the midfoot–heel, and after v7 the user judged this to be the main reason the gait does not look like a moonwalk. v2 redesigns the foot and the gait from phase 1.
 

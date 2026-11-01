@@ -1,0 +1,12 @@
+# cad/v4 — status and provenance (cad/CLAUDE.md "Version management")
+status: open
+parent: v3                # copied from cad/v3 (frozen 2026-11-01, d211aa2) without out/
+created: 2026-11-01
+frozen: null
+git_commit: null
+used_by: [train/v10]
+scope: "five new robots r1 … r5 and a new gait (user 2026-11-01): support foot on its toe, sliding foot with its whole sole parallel to the floor and as close to it as possible (one-way wheels under the front and the rear of the sole), feet in proportion, no forward lean"
+results:
+  phase1: "all five pass (out/phase1b_report.md): planned ZMP 10.5 mm fa, 19.9-23.3 mm lat; lean +0.5..+3.1 deg; standing flat 14.0-16.0 mm"
+  phase2: "all checks pass, URDF written; mass r1 392.5, r2 397.0, r3 399.6, r4 396.1, r5 397.2 g"
+  train_assets: "check_model ALL PASS (build/20261101-0328*_r1..r5)"

@@ -87,7 +87,7 @@ def report_masses(variant: str, cad: str) -> tuple[float, dict]:
 def has_wheels(robot: dict, variant: str) -> bool:
     """v1: the variant named wheel; cad/v2 concepts: slider = wheel."""
     c = robot["geometry"]["foot"].get("concepts", {}).get(variant)
-    return c.get("slider") == "wheel" if c else variant == "wheel"
+    return c.get("slider") in ("wheel", "wheel2") if c else variant == "wheel"      # cad/v4: wheel2 = two axles
 
 
 def apply_variant(robot: dict, variant: str) -> dict:
@@ -96,8 +96,9 @@ def apply_variant(robot: dict, variant: str) -> dict:
     if not ov:
         return robot
     r = copy.deepcopy(robot)
-    if "hip_spacing" in ov:
-        r["geometry"]["hip_spacing"] = ov["hip_spacing"]
+    for k in ("thigh", "shank", "ankle_height", "hip_spacing"):          # cad/v4: per-robot leg geometry too
+        if k in ov:
+            r["geometry"][k] = ov[k]
     if "ankle_range" in ov:
         r["joints"]["ankle_pitch"]["range"] = list(ov["ankle_range"])
     return r
@@ -244,7 +245,7 @@ def main():
         errs = []
         for i, n in enumerate(jn):
             key = n.split("_", 1)[1]
-            if key == "wheel_axle":
+            if key.endswith("wheel_axle"):                  # wheel_axle, cad/v4 rear_wheel_axle
                 continue
             lo, hi = robot["joints"][key]["range"]
             e = max(abs(float(lim[i][0]) / D2R - lo), abs(float(lim[i][1]) / D2R - hi))

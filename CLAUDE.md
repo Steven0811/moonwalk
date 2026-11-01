@@ -128,6 +128,7 @@ All design and simulation work uses the official 4.8 V values above. A higher su
   - **Concept S (whole flat sole)**: the whole flat sole slides; the gripping toe tip touches only when plantarflexed
 - Whatever the concept, the sliding element and the gripping toe are both near the front of the foot, so the switch-over angle, the toe-tip geometry and the pivot of the toe-raised foot must be designed together in phase 1
 - **From cad/v3 (user, 2026-10-31): wheels only, and the heel never touches.** cad/v2's wheeled feet (train/v8) kept a PTFE heel skid on the floor while sliding; the user judged that unacceptable. In a real moonwalk the heel stays off the floor, the sliding foot is flat or tilted forward, and **both the support foot and the sliding foot touch only with the forefoot / toes**: the sliding foot rolls on one-way wheels under the forefoot, the support foot stands on its toe pad
+- **From cad/v4 (user, 2026-11-01): the sliding foot's whole sole is parallel to the floor and as close to it as possible; the support foot stands on its toe.** cad/v3's forefoot wheels tilted the sole heel-down and needed long feet with the pelvis far ahead of the feet. From cad/v4 one-way wheels sit under the front **and** the rear of the sole; the rolling elements may touch the floor, the sole plate never does. Feet stay in proportion with the legs, and the body must not lean forward while sliding
 
 **Stability criterion** (user, 2026-10-31)
 
