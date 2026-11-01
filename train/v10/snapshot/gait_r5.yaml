@@ -1,0 +1,53 @@
+# v10 snapshot of cad/v4 gait for robot r5 (tools/make_snapshot.py)
+cycle_time: 2.0
+fast:
+  cycle_time: 2.0
+  step_length: 40.0
+step_length: 40.0
+hip_height:
+  wheel: 182.0
+half_cycle:
+  wheel:
+  - name: slide_start
+    t: 0.0
+    A: toe
+    B: flat
+    B_y: 0.5
+    pelvis_y: 17.8
+  - name: slide_mid
+    t: 0.36
+    A: toe
+    B: flat
+    B_y: 0.0
+    pelvis_y: 12.7
+  - name: slide_end
+    t: 0.72
+    A: toe
+    B: flat
+    B_y: -0.5
+    pelvis_y: 8.6
+  - name: transfer
+    t: 0.83
+    A: flat
+    B: flat
+    B_y: -0.5
+    pelvis_y: 8.9
+  - name: raise
+    t: 0.915
+    A: flat
+    B: switch
+    B_y: -0.5
+    pelvis_y: 3.3
+  - name: swap_end
+    t: 1.0
+    A: flat
+    B: toe
+    B_y: -0.5
+standing:
+  hip_height:
+    wheel: 184.2
+  pelvis_y:
+    wheel: -2.0
+  foot_state:
+    wheel: flat
+  note: cad/v4 phase 1B standing

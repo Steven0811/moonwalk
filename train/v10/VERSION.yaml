@@ -1,0 +1,37 @@
+# train/v10 — status and provenance (train/CLAUDE.md "Version status")
+status: frozen
+parent: v9                # copied from v9 (frozen 2026-11-01 at d211aa2) without runs/ and snapshot/; v7 final policy (track A) in runs/init/
+created: 2026-11-01
+frozen: 2026-11-02        # frozen when train/v11 (r1 / r3: longer step, faster cadence, ZMP margin) was started (user request)
+git_commit: null          # = the freeze commit ("chore(train v10): freeze ...")
+scope: "five new cad/v4 robots r1 … r5 (support foot on its toe, sliding foot's whole sole parallel to the floor on front + rear wheels); only the control loop is carried over (gait table -> rule-based controller + PPO residual x gate -> servo model -> PhysX); train and compare (user 2026-11-01)"
+snapshot:
+  cad_version: v4
+  model_report_date: 2026-11-01
+  total_mass_g: {r1: 392.5, r2: 397.0, r3: 399.6, r4: 396.1, r5: 397.2}
+  robot_yaml_commit: 32eb69b
+  usd:                    # check_model: ALL PASS (Isaac Sim PhysX, dt 1 ms)
+    r1: snapshot/usd/20261101-032840_r1_392.5g
+    r2: snapshot/usd/20261101-032840_r2_397.0g
+    r3: snapshot/usd/20261101-032841_r3_399.6g
+    r4: snapshot/usd/20261101-032841_r4_396.1g
+    r5: snapshot/usd/20261101-032842_r5_397.2g
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v7 controller + rsl_rl PPO residual policy, per robot; step 40 mm, 2.0 s, O4n timing with the v4 role swap (support comes down flat before the slider rises), ease-in 6 s, preview 20 ms, gate 4.2-5.0 s"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+results:                 # 2026-11-01, final model_5888.pt per robot; 1 env 60 s no harness no viewer, PhysX, latency 5-10 ms, wheel feet (fsw); robustness 64 env 60 s full randomization seed 7
+  standing_60s: {r1: pass, r2: pass, r3: pass, r4: pass, r5: pass}
+  robustness_standing_rate: {r1: 1.0, r2: 1.0, r3: 1.0, r4: 1.0, r5: 1.0}
+  slide_mm: {r1: 41.2, r2: 40.6, r3: 44.3, r4: 40.7, r5: 34.7}
+  lr_slide_diff_pct: {r1: 8.1, r2: 10.0, r3: 9.2, r4: 17.8, r5: 22.1}
+  sliding_sole_pitch_p99_deg: {r1: 0.02, r2: 0.31, r3: 0.09, r4: 1.52, r5: 1.36}
+  sole_plate_lowest_mm: {r1: 1.66, r2: 1.69, r3: 1.69, r4: 1.44, r5: 1.55}
+  body_lean_mean_deg: {r1: 1.6, r2: 1.3, r3: 1.8, r4: 2.2, r5: 2.6}
+  zmp_margin_min_p1_mm: {r1: [2.0, 5.8], r2: [0.8, 4.7], r3: [3.4, 6.3], r4: [1.2, 5.3], r5: [3.2, 6.5]}
+  zmp_time_below_10mm_pct: {r1: 3.9, r2: 4.7, r3: 3.9, r4: 5.6, r5: 3.0}
+  lateral_drift_mm_per_m: {r1: -22, r2: 49, r3: -25, r4: -30, r5: -52}
+  note: "ZMP >= 10 mm not met by any robot (dips only in the role swap); r1 and r3 pass every other row"

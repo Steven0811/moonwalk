@@ -1,0 +1,659 @@
+# v10 snapshot of cad/v4 for robot r3 (tools/make_snapshot.py); foot variant named 'wheel'
+hip_roll:
+  enabled: false
+  range:
+  - -20
+  - 20
+  reserved_module_pitch_mm: 0
+foot_variant: wheel
+geometry:
+  thigh: 80.0
+  shank: 80.0
+  ankle_height: 28.0
+  hip_spacing: 56.0
+  foot:
+    toe_length: 46.0
+    heel_length: 22.0
+    width: 44.0
+    toe_pad:
+      length: 12.0
+      face_angle: 18.0
+      thickness: 3.0
+      switch_angle: 10.0
+    wheel:
+      diameter: 12.0
+      axle_y: 16.0
+      width: 4.0
+      axle_diameter: 3.0
+      protrusion: 1.0
+      heel_clearance: 1.75
+      axle_y2: -15.0
+      sole_clearance: 1.75
+    ptfe:
+      pad_gap: 6.0
+      heel_split: 12.0
+    structure_name: r3
+variant_overrides:
+  r1:
+    thigh: 80.0
+    shank: 72.0
+    ankle_height: 28.0
+    hip_spacing: 56.0
+    ankle_range:
+    - -35.0
+    - 30.0
+  r2:
+    thigh: 88.0
+    shank: 72.0
+    ankle_height: 28.0
+    hip_spacing: 56.0
+    ankle_range:
+    - -35.0
+    - 30.0
+  r3:
+    thigh: 80.0
+    shank: 80.0
+    ankle_height: 28.0
+    hip_spacing: 56.0
+    ankle_range:
+    - -35.0
+    - 30.0
+  r4:
+    thigh: 80.0
+    shank: 72.0
+    ankle_height: 28.0
+    hip_spacing: 74.0
+    ankle_range:
+    - -35.0
+    - 30.0
+  r5:
+    thigh: 88.0
+    shank: 72.0
+    ankle_height: 28.0
+    hip_spacing: 66.0
+    ankle_range:
+    - -35.0
+    - 30.0
+structure:
+  arm_thickness: 3.5
+  arm_half_width: 9.0
+  horn_screws: 4
+  horn_screw_clear_radius: 3.0
+  hub_clearance: 0.6
+  sweep_tip_clearance: 1.0
+  side_plate:
+  - 11.7
+  - 13.3
+  pocket_wall: 1.8
+  hip_module:
+    bottom_z: -5.0
+    top_wall: 2.2
+    front_extent: 19.0
+    back_extent: -15.0
+  pelvis:
+    plate_z:
+    - 26.9
+    - 29.9
+    plate_y:
+    - -22.0
+    - 22.0
+    spine_half_width: 9.0
+    spine_bottom_z: -8.0
+    hip_roll_reserve:
+    - 16.0
+    - 40.0
+  tray:
+    floor_z:
+    - 29.9
+    - 31.9
+    size_xy:
+    - 88.0
+    - 60.0
+    hole_pitch: 8.0
+    hole_d: 3.2
+    mount_xy:
+    - 32.0
+    - 16.0
+    battery_rail:
+      rail_z:
+      - 43.0
+      - 45.0
+      rail_x:
+      - -21.0
+      - -13.0
+      - 13.0
+      - 21.0
+      post_half: 3.0
+      strap_slot:
+      - 2.5
+      - 12.0
+  thigh:
+    top_gap: 15.5
+    upper_half_width: 9.0
+    lower_half_width: 12.4
+    taper_above_knee:
+    - 34.0
+    - 27.0
+    wall: 2.0
+    kneecap:
+      y:
+      - 9.0
+      - 15.0
+      below: 20.0
+  shank:
+    arm_bottom: -26.0
+    body_top: -24.0
+    ankle_servo_shaft_z: -37.0
+    tongue_half_width: 8.0
+    tongue_radius: 9.0
+    keel:
+      half_width: 3.0
+      length: 14.0
+    cover_boss:
+      y_out: 16.0
+      insert_y: 13.0
+      half_h: 3.0
+      depth: 5.0
+      z_offset: 3.0
+  linkage:
+    crank_length: 12.0
+    lobe_radius: 4.5
+    rod_thickness: 2.5
+    rod_gap: 0.3
+    bearing:
+      name: MR52ZZ
+      d: 2.0
+      D: 5.0
+      B: 2.5
+      mass: 0.2
+    pin:
+      name: M2x8 shoulder screw
+      d: 2.0
+      head:
+      - 3.8
+      - 1.6
+      mass: 0.3
+    backlash_deg: 0.2
+  ankle:
+    pin:
+      name: M3x30 screw
+      d: 3.0
+      head:
+      - 5.5
+      - 3.0
+      mass: 1.8
+    nut:
+      name: M3 nylock nut
+      D: 6.4
+      h: 4.0
+      mass: 0.5
+    bearing:
+      name: MR63ZZ
+      d: 3.0
+      D: 6.0
+      B: 2.5
+      mass: 0.3
+  foot:
+    fork_inner: 8.3
+    fork_thickness: 3.0
+    hub_radius: 7.0
+    plate_thickness: 4.0
+    underside_clearance: 1.0
+    stop_top: -4.0
+    heel_block:
+      y:
+      - -26.0
+      - -10.0
+      half_width: 17.6
+    wheel_block:
+      half_length: 8.0
+    heel_skid:
+      length: 10.0
+      thickness: 2.0
+    pad_seat_thickness: 3.0
+    pad_nub:
+      d: 3.0
+      h: 1.5
+    friction_pad_tab:
+      thickness: 2.0
+      hole: 1.7
+  wheel_set:
+    clutch:
+      name: HF0306
+      d: 3.0
+      D: 6.5
+      B: 6.0
+      mass: 0.6
+    bearing:
+      name: MR63ZZ
+      d: 3.0
+      D: 6.0
+      B: 2.5
+      mass: 0.3
+    axle_mass: 2.4
+    tyre_gap: 0.4
+  wiring:
+    base_link: 15.0
+    thigh: 3.0
+    shank: 2.0
+  leg_mass_per_mm: 0.15
+  fasteners:
+    m2_screw: 0.25
+    m2_insert: 0.15
+    m25_screw: 0.35
+    m25_nut: 0.3
+joints:
+  hip_pitch:
+    axis:
+    - 1
+    - 0
+    - 0
+    range:
+    - -30
+    - 90
+  knee_pitch:
+    axis:
+    - -1
+    - 0
+    - 0
+    range:
+    - 0
+    - 120
+  ankle_pitch:
+    axis:
+    - 1
+    - 0
+    - 0
+    range:
+    - -35.0
+    - 30.0
+  wheel_axle:
+    axis:
+    - 1
+    - 0
+    - 0
+    continuous: true
+    passive: true
+  hip_roll:
+    axis:
+    - 0
+    - 1
+    - 0
+    range:
+    - -20
+    - 20
+servo:
+  model: HD-1910-C001
+  vendor_step: cad/vendor/feetech_hd1910/HD-1910-C001.stp
+  mass: 21.0
+  stall_torque: 0.88
+  rated_torque: 0.216
+  sim_torque_p99_limit: 0.62
+  no_load_speed: 7.64
+  resolution_deg: 0.087890625
+  backlash_deg: 0.5
+  latency_ms:
+  - 5
+  - 10
+  kp_servo: 4.0
+  kd_servo: 0.04
+  armature: 0.0004
+  horn_screw_head:
+  - 0.8
+  - 0.4
+  geometry:
+    case:
+    - 20.0
+    - 34.0
+    - 23.0
+    case_center:
+    - 0.0
+    - 7.5
+    - -14.5
+    horn_diameter: 16.0
+    horn_thickness: 3.0
+    horn_face_to_case: 3.0
+    idle_horn_face_z: -29.0
+    horn_hole_pcd: 12.0
+    horn_hole_diameter: 1.6
+    horn_hole_count: 8
+    mount_holes:
+    - - -8.0
+      - -7.5
+    - - 8.0
+      - -7.5
+    - - -8.0
+      - 22.5
+    - - 8.0
+      - 22.5
+    mount_hole_diameter: 1.6
+    mount_hole_depth: 3.5
+    cable_exit:
+    - - -10.0
+      - 8.75
+      - -18.45
+    - - 10.0
+      - 8.75
+      - -18.45
+friction:
+  toe_pad: 0.75
+  ptfe_sole: 0.1
+  wheel_tyre: 0.9
+  structure: 0.4
+  floor: 0.9
+  wheel_rolling_resistance: 0.02
+  wheel_axle_coulomb: 0.0005
+  wheel_axle_damping: 2.0e-05
+  slide_design_value: 0.15
+materials:
+  petg_structural:
+    density: 0.8
+    note: PETG, 4 walls 0.45 mm, 30% gyroid (estimate)
+  petg_light:
+    density: 0.6
+    note: "PETG, 3 walls, 15% gyroid \u2014 trays/covers"
+  tpu_85a:
+    density: 0.9
+    note: TPU 85A toe pad, 3 walls, 40% infill
+  ptfe_tape:
+    density: 2.2
+  steel:
+    density: 7.85
+mass_estimate:
+  base_link:
+    mass: 97.87
+    com:
+    - 0.0
+    - 0.0
+    - 17.9
+    note: pelvis plate, 2 hip modules, 2 hip servos, tray, screws, wiring; electronics
+      excluded
+  thigh:
+    mass: 44.11
+    com:
+    - 0.0
+    - 0.4
+    - -57.3
+    note: printed 17 + knee servo 21 + screws/wiring
+  shank:
+    mass: 46.06
+    com:
+    - -1.0
+    - 0.5
+    - -43.0
+    note: printed 13 + ankle servo 21 + linkage + bearings + screws
+  foot_wheel:
+    mass: 35.2
+    com:
+    - -1.1
+    - -0.2
+    - -15.7
+    note: foot + toe pad + wheel set (L_foot + L_wheel)
+  foot_ptfe:
+    mass: 24.0
+    com:
+    - -1.5
+    - 5.5
+    - -17.9
+  foot_fwheel:
+    mass: 29.1
+    com:
+    - -1.1
+    - 7.6
+    - -15.7
+    note: v1 foot_wheel + longer toe, wheel set moved under the ball
+  foot_fpad:
+    mass: 25.1
+    com:
+    - -1.5
+    - 7.3
+    - -17.9
+    note: v1 foot_ptfe + longer toe; PTFE only under the ball
+  foot_sole:
+    mass: 25.1
+    com:
+    - -1.5
+    - 7.3
+    - -17.9
+    note: v1 foot_ptfe + longer toe; PTFE sole up to the ball
+  foot_fsw:
+    mass: 33.0
+    com:
+    - -1.0
+    - 5.6
+    - -16.0
+    note: v4 estimate
+  base_link_r1:
+    mass: 98.9
+    com:
+    - -0.1
+    - -0.3
+    - 18.3
+  thigh_r1:
+    mass: 44.1
+    com:
+    - -0.0
+    - 0.4
+    - -57.3
+  shank_r1:
+    mass: 44.1
+    com:
+    - -0.4
+    - 0.5
+    - -43.0
+  foot_r1:
+    mass: 33.6
+    com:
+    - -0.9
+    - 3.2
+    - -17.4
+    note: 'phase-2 solids: L_foot + both wheel links'
+  base_link_r2:
+    mass: 98.9
+    com:
+    - -0.1
+    - -0.3
+    - 18.3
+  thigh_r2:
+    mass: 45.6
+    com:
+    - -0.0
+    - 0.4
+    - -62.9
+  shank_r2:
+    mass: 44.1
+    com:
+    - -0.4
+    - 0.5
+    - -43.0
+  foot_r2:
+    mass: 34.3
+    com:
+    - -0.9
+    - 3.9
+    - -17.4
+    note: 'phase-2 solids: L_foot + both wheel links'
+  base_link_r3:
+    mass: 98.9
+    com:
+    - -0.1
+    - -0.3
+    - 18.3
+  thigh_r3:
+    mass: 44.1
+    com:
+    - -0.0
+    - 0.4
+    - -57.3
+  shank_r3:
+    mass: 46.1
+    com:
+    - -0.4
+    - 0.5
+    - -44.9
+  foot_r3:
+    mass: 35.2
+    com:
+    - -0.9
+    - 5.2
+    - -17.4
+    note: 'phase-2 solids: L_foot + both wheel links'
+  base_link_r4:
+    mass: 100.8
+    com:
+    - 0.1
+    - -0.3
+    - 18.4
+  thigh_r4:
+    mass: 44.1
+    com:
+    - -0.0
+    - 0.4
+    - -57.3
+  shank_r4:
+    mass: 44.1
+    com:
+    - -0.4
+    - 0.5
+    - -43.0
+  foot_r4:
+    mass: 34.4
+    com:
+    - -0.9
+    - 4.4
+    - -17.4
+    note: 'phase-2 solids: L_foot + both wheel links'
+  base_link_r5:
+    mass: 99.9
+    com:
+    - 0.1
+    - -0.3
+    - 18.4
+  thigh_r5:
+    mass: 45.6
+    com:
+    - -0.0
+    - 0.4
+    - -62.9
+  shank_r5:
+    mass: 44.1
+    com:
+    - -0.4
+    - 0.5
+    - -43.0
+  foot_r5:
+    mass: 33.9
+    com:
+    - -0.8
+    - 7.3
+    - -17.4
+    note: 'phase-2 solids: L_foot + both wheel links'
+  budget_total_limit: 700.0
+electronics:
+  battery:
+    size:
+    - 32.0
+    - 58.0
+    - 16.0
+    mass: 30.0
+    position:
+    - 0.0
+    - 0.0
+    - 53.0
+    note: ~450 mAh 2S LiPo
+  controller:
+    size:
+    - 26.0
+    - 52.0
+    - 10.0
+    mass: 12.0
+    position:
+    - 0.0
+    - 0.0
+    - 37.0
+    note: e.g. ESP32-S3 dev board
+  bus_adapter:
+    size:
+    - 20.0
+    - 26.0
+    - 8.0
+    mass: 6.0
+    position:
+    - -28.0
+    - 0.0
+    - 36.0
+  imu:
+    size:
+    - 16.0
+    - 20.0
+    - 4.0
+    mass: 2.0
+    position:
+    - 28.0
+    - 0.0
+    - 34.0
+  regulator:
+    enabled: false
+    size:
+    - 22.0
+    - 34.0
+    - 12.0
+    mass: 8.0
+    position:
+    - 32.0
+    - 0.0
+    - 43.0
+    note: 4.8 V, >7 A peak
+  power_switch:
+    size:
+    - 12.0
+    - 6.0
+    - 8.0
+    mass: 1.0
+    position:
+    - 0.0
+    - -31.0
+    - 36.0
+    note: rear edge, reachable
+  battery_rail:
+    axis: y
+    travel:
+    - -15.0
+    - 15.0
+    travel_by_variant:
+      fw14:
+      - -10.0
+      - 0.0
+  mass_uncertainty: 0.5
+  position_uncertainty: 10.0
+collision:
+  shrink: 1.0
+  names:
+    toe_pad: '{side}_foot_toe_pad'
+    sole: '{side}_foot_sole'
+    heel: '{side}_foot_heel'
+    wheel: '{side}_wheel_{lr}'
+    rear_wheel: '{side}_rear_wheel_{lr}'
+    body: '{side}_{link}_body'
+print:
+  bed_size:
+  - 220.0
+  - 220.0
+  - 250.0
+  nozzle: 0.4
+  layer: 0.2
+  wall: 2.4
+  wall_thin: 1.6
+  fillet: 1.0
+  servo_pocket_clearance: 0.2
+  horn_recess_clearance: 0.15
+  horn_recess_depth: 1.0
+  bearing_press: -0.05
+  insert_m2_hole: 3.2
+  insert_m2_depth: 4.0
+  insert_m25_hole: 3.6
+  screw_m2_clear: 2.3
+  screw_m2_tap: 1.7
+  screw_head_d: 3.8
+  screw_head_h: 1.6
+  shaft_clear: 0.25

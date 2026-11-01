@@ -1,0 +1,7 @@
+check_model 2026-11-01 03:31:34 variant r4 backend Isaac Sim PhysX dt 1 ms: PASS
+[PASS] Collision bodies are primitives; zoned materials bound, friction combine min: 21 collision prims; non-primitive: none; unbound / wrong combine: none
+[PASS] Total and per-link mass = model_report.md: total 396.14 g vs report 396.1 g; max per-link |Δ| 0.005 g over 11 links; missing none
+[PASS] Joint limits = robot.yaml: 6 active joints, max |Δ| 0.0003°; order ['L_hip_pitch', 'R_hip_pitch', 'L_knee_pitch', 'R_knee_pitch', 'L_ankle_pitch', 'R_ankle_pitch', 'L_wheel_axle', 'L_rear_wheel_axle', 'R_wheel_axle', 'R_rear_wheel_axle']
+[PASS] Joint positive directions (hip+ forward, knee+ heel back, ankle− toe down): L: hip+10 foot Δy +25.6 mm, knee+10 foot Δy -12.1 mm (heel back), ankle−10 foot pitch -10.0°; R: hip+10 foot Δy +25.6 mm, knee+10 foot Δy -12.1 mm (heel back), ankle−10 foot pitch -10.0°
+[PASS] joint_velocity_limit is rad/s (one joint flat out reaches ≈ 7.64 rad/s): L_hip_pitch peak 7.640 rad/s = 438°/s with limit 7.64 rad/s and a 50 rad/s velocity target (a deg/s reading would cap at 0.133 rad/s)
+[PASS] Standing pose, joints held, 5 s on the ground: no explosion, sinking or bouncing: base start z 176.2 mm, min 176.1 mm (drop 0.08 mm), z peak-to-peak after 1 s 0.000 mm, max speed after 1 s 0.062 cm/s, max tilt 0.27°, finite True (stand pose hip 14.6° knee 25.2° ankle 10.6°; wall 15 s)
