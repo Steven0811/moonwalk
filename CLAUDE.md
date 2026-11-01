@@ -93,10 +93,11 @@ All design and simulation work uses the official 4.8 V values above. A higher su
 | Hip pitch (flexion/extension) | `L_hip_pitch` | −30° to 90° | Positive = leg swings forward |
 | Knee pitch | `L_knee_pitch` | 0° to 120° | 0° = fully extended; positive = human-style knee flexion (heel moves back) |
 | Ankle pitch (dorsi/plantarflexion) | `L_ankle_pitch` | −35° to +30° | Negative = plantarflexion (toe down); final range set in phase 1 |
-| Foot wheel (passive) | `L_wheel_axle` | Continuous | Not counted as an active DOF (to be confirmed with the advisor) |
+| Foot wheel (passive) | `L_wheel_axle` | Continuous | Not counted as an active DOF (to be confirmed with the advisor). From cad/v4 this is the **front** axle |
+| Rear foot wheel (passive, from cad/v4) | `L_rear_wheel_axle` | Continuous | Second one-way axle under the rear of the sole; not an active DOF |
 | Hip roll (ab/adduction, **optional**) | `L_hip_roll` | −20° to 20° | Not installed by default; if added, define each side explicitly (mirroring reverses rotation about Y) |
 
-- Link names: `base_link`, `L_thigh`, `L_shank`, `L_foot`, `L_wheel`. If hip roll is added, an `L_hip` link sits between `base_link` and `L_thigh`
+- Link names: `base_link`, `L_thigh`, `L_shank`, `L_foot`, `L_wheel` (from cad/v4 also `L_rear_wheel`). If hip roll is added, an `L_hip` link sits between `base_link` and `L_thigh`
 - Joint axes, positive directions and ranges are all defined in the design's `robot.yaml` (`cad/vN/config/`) and shared by modeling and simulation; neither side defines its own. Whether hip roll is installed is a single switch in `robot.yaml`, read by both modeling and simulation
 
 **Why hip roll is off by default**
@@ -126,9 +127,12 @@ All design and simulation work uses the official 4.8 V values above. A higher su
 - **The sliding foot is flat and slides mainly on its forefoot (toe side), as in a real moonwalk** (user, 2026-10-25). cad/v1 slid on one-way wheels under the midfoot–heel; train/v1–v7 used it, and the user judged that this is the main reason the gait does not look like a moonwalk. From cad/v2 the foot and the gait are redesigned from phase 1; v2 analyses two concepts and compares them (see cad/CLAUDE.md "Foot design"):
   - **Concept F (forefoot slider)**: a sliding element (one-way wheels or a low-friction pad) under the ball of the foot; the gripping pad at the very tip of the toe; the heel just clear of the floor or lightly touching
   - **Concept S (whole flat sole)**: the whole flat sole slides; the gripping toe tip touches only when plantarflexed
-- Whatever the concept, the sliding element and the gripping toe are both near the front of the foot, so the switch-over angle, the toe-tip geometry and the pivot of the toe-raised foot must be designed together in phase 1
+- Whatever the concept, the switch-over angle, the toe-tip geometry and the pivot of the toe-raised foot must be designed together in phase 1 (from cad/v4 the pivot is the front axle: the foot rocks forward about it onto the toe pad, lifting the rear wheels)
 - **From cad/v3 (user, 2026-10-31): wheels only, and the heel never touches.** cad/v2's wheeled feet (train/v8) kept a PTFE heel skid on the floor while sliding; the user judged that unacceptable. In a real moonwalk the heel stays off the floor, the sliding foot is flat or tilted forward, and **both the support foot and the sliding foot touch only with the forefoot / toes**: the sliding foot rolls on one-way wheels under the forefoot, the support foot stands on its toe pad
 - **From cad/v4 (user, 2026-11-01): the sliding foot's whole sole is parallel to the floor and as close to it as possible; the support foot stands on its toe.** cad/v3's forefoot wheels tilted the sole heel-down and needed long feet with the pelvis far ahead of the feet. From cad/v4 one-way wheels sit under the front **and** the rear of the sole; the rolling elements may touch the floor, the sole plate never does. Feet stay in proportion with the legs, and the body must not lean forward while sliding
+  - Measurable form used from cad/v4 / train/v10: sole plate never within 0.5 mm of the floor; sliding foot |pitch| p99 < 1.5° with both axles down > 95 % of the slide; foot length ≤ 0.38 × leg length; mean body lean (pelvis ahead of the ankles' midpoint) ≤ 4°; pelvis pitch within ±3°
+  - **Role swap from cad/v4 ("flat-first")**: at the end of the slide the toe-raised support foot first comes down flat (both feet flat on all their wheels, the longest support), then the old sliding foot rises onto its toe. Swapping with both feet at the switch-over angle at once (cad/v3) leaves too small a support polygon
+- **Development focus (user, 2026-11-02): cad/v4 robots r1 and r3.** r2, r4 and r5 are kept for reference only
 
 **Stability criterion** (user, 2026-10-31)
 

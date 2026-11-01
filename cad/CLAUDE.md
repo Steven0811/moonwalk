@@ -62,12 +62,16 @@ If the center of pressure stays in front of the center of mass for the whole cyc
 - Prove this in this phase with the offline tools, not by trial in simulation
 - **From cad/v3 (root CLAUDE.md "Stability criterion")** the static criterion above is replaced by **dynamic stability of the fast gait**: in the 2.0-second cycle of `gait.yaml` `fast`, a CoM path planned with the linear inverted pendulum (CoM height from the model) keeps the ZMP ≥ 1 cm inside the support polygon, fore-aft and lateral, over the whole cycle, with every pose reachable and the joints in range (`analysis/dynamic.py`). The standing (reset) pose must still be statically stable with ≥ 1 cm margin
 - Gait phases are defined in train/CLAUDE.md; the analysis tools read the version's `config/gait.yaml`
+- **From cad/v4** phase 1 also requires (root CLAUDE.md "Division of labor in the foot"): mean body lean (pelvis ahead of the ankles' midpoint) ≤ 4°, foot length ≤ 0.38 × leg length, knee 15–30° at the back of the slide, and the sliding foot flat on both axles over the whole slide with the sole plate clear of the floor
+- **The role swap is the binding phase** (cad/v4 phase 1, measured again in train/v10): the support polygon is smallest there, and the planned ZMP margin must be checked in the swap keyframes (`transfer`, `raise`) as carefully as in the slide. In train/v10, at the `raise` keyframe the new support foot's toe pad lay between the front foot's two axles, so the polygon spanned only the front foot's axle spacing (30 mm fore-aft) while the CoM was still decelerating; the measured ZMP margin fell to 1–3 mm there. Report the polygon's fore-aft span at `raise` for every candidate
 
 ### Analysis tools
 
 - `kinematics.py`: forward and inverse kinematics, reachability, flat-foot condition
 - `statics.py`: static joint torques, center of mass, support polygon and margins for every phase
 - `sizing_report.py`: sweeps leg length, thigh/shank ratio, ankle height, nominal hip height, foot size, stance width, wheel position and wheel diameter, and writes the feasibility report `out/sizing_report.md`
+- From cad/v3: `dynamic.py` (LIPM CoM path planning, ZMP margin; `out/dynamic_report.md` in cad/v3)
+- From cad/v4: `design.py` (sweep with the v4 criteria → `out/design_report.md`), `phase1b.py` (per-robot check with the measured link masses → `out/phase1b_report.md`, the reference the train side compares against), `write_gait.py` (writes the planned keyframes into `gait.yaml`)
 
 ---
 
@@ -115,7 +119,7 @@ The battery, controller board, bus adapter and IMU have not been chosen. Until t
 | v1 | Two one-way wheels under the **midfoot–heel** (`wheel`), or a PTFE sole (`ptfe`) | TPU toe-pad wedge (18° face), switch-over 10° | Frozen; used by train/v1–v7 |
 | v2 | **Flat, sliding mainly on the forefoot**, two concepts compared in phase 1 (below); built: wheels +4 / +9 / +14 mm with a PTFE heel skid touching (`fw4` / `fw9` / `fw14`) | Grips on the toe tip | Frozen; used by train/v8 |
 | v3 | **One-way wheels under the forefoot, heel never touching** (2 mm clear when flat): flat or tilted forward, rolling on the wheels only (`fwf`) | Stands on the toe pad | Frozen; used by train/v9 |
-| v4 | **Whole sole parallel to the floor, as close to it as possible**: one-way wheels under the front and the rear of the sole, sole plate 1.75 mm above the floor and never touching (`fsw`); five robots r1 … r5 with their own legs, stance and feet | Stands on the toe pad | Open; dynamic stability criterion; used by train/v10 |
+| v4 | **Whole sole parallel to the floor, as close to it as possible**: one-way wheels under the front and the rear of the sole, sole plate 1.75 mm above the floor and never touching (`fsw`); five robots r1 … r5 with their own legs, stance and feet; flat-first role swap | Stands on the toe pad (the foot pivots about the front axle, switch-over 10°) | Open; dynamic stability criterion; used by train/v10. **r1 and r3 are the development focus (user, 2026-11-02)**; r2, r4, r5 kept for reference |
 
 **Why v2 changes the foot (user, 2026-10-25)**: in a real moonwalk the sliding foot is flat and slides mainly on its forefoot (toe side), not on the heel. v1 put the sliding element under the midfoot–heel, and after v7 the user judged this to be the main reason the gait does not look like a moonwalk. v2 redesigns the foot and the gait from phase 1.
 
@@ -140,11 +144,11 @@ Present the comparison to the user; the user picks the concept (or both go to ph
 2. **The gripping part sits higher than the sliding part (recessed)**, so a flat foot touches the ground only with the sliding part, and the grip only touches past the switch-over angle of plantarflexion. Recess depth ≈ distance from the pivot × tan(switch-over angle).
 3. Starting materials for the real robot: PTFE tape for sliding surfaces; TPU 85A or silicone for the grip. Measure μ with the incline method (μs = tan of the angle at which sliding starts) and write it back to `robot.yaml`.
 4. **One-way wheels** (where a concept uses wheels): roll backward, lock forward, so a foot never slips forward. Requirements carried over from v1:
-   - Two wheels per foot on a common axle, track as close to the foot width as possible.
-   - 8–12 mm wheel diameter, 3–6 mm bore miniature bearings (MR63, 683ZZ), needle-roller one-way clutches (HF0612); part numbers depend on the print space.
+   - Two wheels per axle, track as close to the foot width as possible. v1–v3: one axle per foot; **from v4: two axles per foot (front and rear), both one-way**, so neither end can roll forward and the sole stays parallel.
+   - 8–12 mm wheel diameter, 3–6 mm bore miniature bearings (MR63, 683ZZ), needle-roller one-way clutches (HF0612; the built versions use HF0306 on a 3 mm pin, which with a 1 mm wall sets the Ø 12 wheel and the 1.75 mm sole clearance); part numbers depend on the print space.
    - Rolling resistance is about 0.01–0.03; leave room for an O-ring or friction pad to reach an equivalent 0.05–0.15.
-   - Wheels add distal mass: keep each foot's wheel set under 6 g.
-   - **The wheels must be lifted whenever the foot is toe-raised**, otherwise they roll the pivot away.
+   - Wheels add distal mass: keep each foot's wheel set under 6 g per axle. v4's two clutched axles weigh 8.7 g per foot; a free (non-clutched) rear axle would save about 1 g.
+   - **The wheels must be lifted whenever the foot is toe-raised**, otherwise they roll the pivot away. From v4 the foot pivots about the front axle: the rear wheels lift first (3.5 mm at the 10° switch-over), and the front wheels must also be clear once the toe pad carries the load.
 5. Build every foot candidate that goes to phase 2 as a variant switched in `robot.yaml`; each must be able to produce a URDF.
 
 ### v1 foot (frozen, for reference)
@@ -323,7 +327,7 @@ cad/
 2. Write `kinematics.py` and `statics.py`: over the full gait cycle, compute reachability, required ankle angles, each joint's static torque, and the center-of-mass margins to the support polygon
 3. Sweep the dimensional parameters, find the feasible region, and write the feasibility report. The sweep also covers the electronics uncertainty: total mass ±50% (about 25–80 g) and the battery's fore-aft and vertical position in the pelvis. The report must list the **battery's allowed placement region**: anywhere inside it, every phase keeps a static margin ≥ 1 cm
 4. Wheel geometry: from the ankle height and foot size, set the wheel's fore-aft position, wheel diameter and toe pad height so the switch-over angle is about 10°, and confirm the wheels do not interfere with servos or linkages
-5. Pass criteria: a parameter set exists that satisfies the torque budget (static p99 ≤ 0.216 Nm), a slow-gait static margin ≥ 1 cm (from cad/v3: a fast-gait ZMP margin ≥ 1 cm and a static standing margin ≥ 1 cm), a sliding foot that reaches the floor throughout, a switch-over angle of 8–12°, and a battery placement region that is non-empty and fits inside the pelvis. If none exists, report which constraint blocks it; the user decides which one to relax
+5. Pass criteria: a parameter set exists that satisfies the torque budget (static p99 ≤ 0.216 Nm), a slow-gait static margin ≥ 1 cm (from cad/v3: a fast-gait ZMP margin ≥ 1 cm and a static standing margin ≥ 1 cm), a sliding foot that reaches the floor throughout, a switch-over angle of 8–12°, and a battery placement region that is non-empty and fits inside the pelvis (from cad/v4 also: mean body lean ≤ 4°, foot ≤ 0.38 × leg, sole plate never touching, see "Static stability"). If none exists, report which constraint blocks it; the user decides which one to relax
 
 **Phase 2: Code-based modeling**
 6. Create the `cad` conda environment and the version's skeleton; write the unit tests for unit conversion and mass computation first

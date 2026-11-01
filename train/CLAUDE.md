@@ -126,10 +126,11 @@ tau       = clip(tau_cmd, -tau_avail, +tau_avail)
 - **PhysX has no rolling resistance by default**, so an untreated wheel is frictionless and more optimistic than reality. Add joint damping plus a constant Coulomb friction torque on the axle to represent bearing friction, rolling resistance and the O-ring. Estimate the values for now; measure them on the real robot with an incline rolling test and write them back
 - **PhysX has no native one-way clutch**. Implement the wheel as a second custom actuator (`vN/lib/foot_wheel.py`) on the wheel axles, which receives no commands and computes the friction and clutch torques from the measured joint state. Check the wheel's angular velocity at every physics step: when it turns forward (the foot moving forward relative to the ground), apply a braking torque large enough to stop it; when it turns backward, apply none. This can be implemented as asymmetric damping, large in the forward direction and small in the backward direction
 - Calibrate the one-way direction's sign against a known case first: put a single foot on an incline and confirm it rolls backward and locks forward
+- **From cad/v4 each foot has two one-way axles** (`{side}_wheel_axle` front, `{side}_rear_wheel_axle` rear), each with its own clutch; the rolling-resistance damping shares the foot's load between the two axles, and the foot's wheel normal force is the sum over both axles. The sole plate (`{side}_foot_sole`, PETG μ 0.4) must never touch; count any contact of it as a failure, not as sliding
 
-**Unresolved risk**: at the moment weight transfers from the toe-raised foot to the flat foot, the flat foot is loaded. The one-way clutch blocks forward motion but not backward; if the body's center of mass pushes that foot backward at that moment, it will roll away. This is the first thing to verify in phase 3.
+**Weight-transfer roll-back** (the original "unresolved risk", measured): at the moment weight transfers onto the flat foot, the one-way clutch blocks forward motion but not backward. In train/v10 (cad/v4, flat-first swap) both feet stand flat on all their wheels during `transfer` and roll back 14–18 mm together; the pelvis surges to 40–80 mm/s and then decelerates at up to 0.9 m/s² into `raise`, which is where the measured ZMP margin drops to 1–3 mm (v10 README, "Results"). Report this roll-back and the pelvis speed at every swap.
 
-**Control**: the PTFE sole variant. Run the full acceptance suite on both foot types and decide which to adopt from the measured results; do not assume the wheels are better.
+**Control**: the PTFE sole variant (cad/v1 only). From cad/v3 the user requires wheels only, so later versions have no PTFE control; foot variants are compared between robots of the same cad version instead.
 
 ---
 
@@ -144,8 +145,17 @@ Phase variable φ ∈ [0,1), with a 0.5 phase offset between the legs:
 | 3. Weight transfer | Contact moves to the high-friction part | Goes from plantarflexed to dorsiflexed | Weight shifts from the toe-raised foot to the slid-back foot | Weight transfer complete; that ankle is back to flat |
 | 4. Role swap | Becomes plantarflexed, toe-raised | Becomes dorsiflexed, flat | The two feet swap roles | Back to phase 1 with the other leg |
 
+**From cad/v4 (flat-first role swap)** the half cycle follows the keyframes of the snapshot's `gait.yaml` `half_cycle` (A = support foot of this half, B = sliding foot; times as fractions of the half cycle, 2.0 s cycle):
+
+| Keyframe | t | A (support) | B (slider) | What happens |
+| --- | --- | --- | --- | --- |
+| `slide_start` → `slide_mid` → `slide_end` | 0 → 0.36 → 0.72 | On its toe pad (≈ 18° plantarflexed), gripping | Flat on front + rear wheels, sole parallel 1.75 mm above the floor, rolling back from +½ step to −½ step | Slide; hip and knee keep the hip height constant, the pelvis moves back at constant speed |
+| `transfer` | 0.83 | Comes down flat onto its wheels | Flat | Both feet flat on all wheels: the longest support; weight shifts onto B |
+| `raise` | 0.915 | Flat | Rocks forward about its front axle past the 10° switch-over | Rear wheels lift; B's toe pad takes the load |
+| `swap_end` | 1.0 | Flat (becomes the next slider) | On its toe pad (becomes the next support) | Roles swapped; the next half starts with the other leg |
+
 - Each joint's target angle is generated as a piecewise function or spline of φ, with parameters in the snapshot's `gait.yaml`
-- **From the train version built on cad/v3, the slow version need not be statically stable; the fast gait must be dynamically stable** (root CLAUDE.md "Stability criterion"): measured ZMP ≥ 1 cm inside the support polygon over the steady 2-second cycle, compared with cad's `out/dynamic_report.md`. Until then (train/v1–v8):
+- **From the train version built on cad/v3, the slow version need not be statically stable; the fast gait must be dynamically stable** (root CLAUDE.md "Stability criterion"): measured ZMP ≥ 1 cm inside the support polygon over the steady 2-second cycle, compared with cad's `out/dynamic_report.md` (cad/v3) or `out/phase1b_report.md` (from cad/v4). Until then (train/v1–v8):
 - **The slow version must be statically stable**: with a 4-second cycle, the center-of-mass projection stays inside the support polygon in every phase, with ≥ 1 cm margin both fore-aft and laterally. `cad/` already proved this offline in phase 1; in simulation, re-measure it from the actual contact points and compare with the offline report
 - Dynamic balance (IMU feedback, ankle center-of-pressure control) is allowed only once the gait is sped up
 - **Reset pose**: start from the standing pose in `gait.yaml` at the correct height, never from the midpoint of the joint ranges
@@ -167,7 +177,7 @@ The "General rules" in the root file (units, signs, look one layer down on no re
 
 **Control and learning**
 
-7. **First get the rule-based controller through a full, slow, statically stable cycle** (from cad/v3: a full fast cycle with the planned, dynamically stable CoM path of cad's `dynamic_report.md`); do not start with reinforcement learning. If the rule-based controller cannot pass, look for the structural cause first (e.g. center of pressure always in front of the center of mass) instead of masking it with reinforcement learning.
+7. **First get the rule-based controller through a full, slow, statically stable cycle** (from cad/v3: a full fast cycle with the planned, dynamically stable CoM path of cad's `dynamic_report.md`, from cad/v4 `phase1b_report.md`); do not start with reinforcement learning. If the rule-based controller cannot pass, look for the structural cause first (e.g. center of pressure always in front of the center of mass) instead of masking it with reinforcement learning.
 8. **The harness is for debugging only**, and every number must state whether a harness was used. The harness supplies torques the robot cannot produce itself, so success with a harness does not mean the robot can stand on its own.
 9. **Behavior cloning can teach the look of the gait, not balance**, especially when the demonstrator itself falls.
 10. **Every reward term must have slope.** A Gaussian's width must span the range the policy actually visits. Before training, print each term's per-step mean; any term that has the same value across conditions that should differ (e.g. exactly a constant like 2·e⁻¹) is broken.
@@ -176,7 +186,7 @@ The "General rules" in the root file (units, signs, look one layer down on no re
 **Gait control**
 
 12. **The foot's world pitch = pelvis + hip − knee + ankle**, so hip and knee errors pass straight through to the foot. Recompute the ankle target in real time from the **measured** hip and knee angles, not the planned ones.
-13. **When the foot is flat, its pitch is already fixed by the ground**, and position control only fights the constraint. What the flat foot's ankle should control is where the center of pressure lands. There are two approaches, to be compared and decided in phase 3: (a) in angle-servo mode, lower Kp during this period, or adjust the center of pressure with small angle offsets; (b) switch to constant-current mode and command torque directly (limited by the bus rate; see "Servo model").
+13. **When the foot is flat, its pitch is already fixed by the ground**, and position control only fights the constraint. What the flat foot's ankle should control is where the center of pressure lands. There are two approaches, to be compared and decided in phase 3: (a) in angle-servo mode, lower Kp during this period, or adjust the center of pressure with small angle offsets; (b) switch to constant-current mode and command torque directly (limited by the bus rate; see "Servo model"). **From cad/v4 the flat foot stands on two axles**, so the floor fixes its pitch even more firmly: a flat-foot ankle loop that adds the pelvis pitch (the `flatloop` ankle mode used up to train/v9) becomes positive feedback through the ground (train/v10: pelvis pitch 1.4° → 35° in 0.9 s, the robot tipped over backward). train/v10 uses `flat_ground`: the flat foot's ankle follows the measured hip and knee only (rule 12), with no pelvis-pitch term and no integrator.
 14. **Knee direction**: with a wrong joint axis, the knee bends forward (a bird's leg). `check_model.py` verifies that a positive angle is human-style knee flexion; if it fails, report it to `cad/` instead of flipping the sign on the simulation side.
 
 ---
@@ -189,7 +199,10 @@ The "General rules" in the root file (units, signs, look one layer down on no re
 | Distance per slide | > 90% of the target step length (60-second steady-state value) |
 | Left-right symmetry | Left/right cycle time difference < 10%, slide distance difference < 10% |
 | Static stability margin (slow version) | ≥ 1 cm in every phase, both fore-aft and lateral, compared against the cad version's `out/sizing_report.md` (until train/v8) |
-| ZMP margin (fast gait, from cad/v3) | ≥ 1 cm over the steady cycle, both fore-aft and lateral, compared against the cad version's `out/dynamic_report.md`; standing pose statically ≥ 1 cm |
+| ZMP margin (fast gait, from cad/v3) | ≥ 1 cm over the steady cycle, both fore-aft and lateral, compared against the cad version's `out/dynamic_report.md` (cad/v4: `out/phase1b_report.md`); standing pose statically ≥ 1 cm. Also report where in the cycle the minimum falls (from cad/v4 it is the role swap) |
+| Sole plate contact (from cad/v4) | The sole plate never within 0.5 mm of the floor (0 % of foot-steps); only rolling elements and the toe pad touch |
+| Sliding sole parallel (from cad/v4) | While sliding, \|foot pitch\| p99 < 1.5°, front and rear wheels both on the floor > 95 % of the slide |
+| Body posture (from cad/v4) | Mean body lean (pelvis ahead of the ankles' midpoint) ≤ 4°; pelvis pitch within ±3° |
 | Joint tracking error | < 5° |
 | Torque | Per joint: RMS ≤ 0.216 Nm, p99 ≤ 0.62 Nm, time saturated < 2% |
 | Joint speed | p99 < 70% × 438°/s (about 307°/s) |
