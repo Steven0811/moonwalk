@@ -16,7 +16,7 @@ import math
 from build123d import Pos, Rot
 
 from params import P, axles, foot_cfg, foot_geom, servo_bands
-from parts.common import Body, box, carve_joint, circle, cyl_x, lumped, poly, prism, rect, strip
+from parts.common import Body, box, carve_joint, circle, cyl_x, lumped, poly, prism, rect, ring_x, strip
 
 S = P.structure
 PR = P["print"]
@@ -200,19 +200,35 @@ def toe_pad(variant: str | None = None) -> Body:
 
 
 def wheel_set(variant: str | None = None) -> list[Body]:
-    """L_wheel link bodies (wheel frame: origin on the axle): two TPU wheels fixed to a 3 mm steel axle."""
+    """L_wheel link bodies (wheel frame: origin on the axle): two PETG hubs with NBR O-ring tyres, fixed to a 3 mm
+    steel axle by a grub screw each, and a shim between each hub and its bearing's inner ring (2026-11-05: the TPU
+    press-fit wheels could slip on the axle and had no axial location)."""
     FC = foot_cfg(variant)
     w = FC.wheel
     ws = S.wheel_set
-    hw = FC.width / 2
+    hb = F.heel_block.half_width
+    h, ty, sh = ws.hub, ws.tyre, ws.shim
+    rg = h.groove_d / 2
     out = []
     for s, nm in ((-1, "out"), (1, "in")):
-        x0, x1 = sorted((s * (hw - w.width), s * hw))
-        # nominal bore (the press fit itself is a print parameter, not modelled as overlap)
-        sh = cyl_x((0, 0), w.diameter / 2, x0, x1) - cyl_x((0, 0), w.axle_diameter / 2, x0 - 1, x1 + 1)
-        out.append(Body(f"wheel_{nm}", sh, "tpu_85a", printed=True, print_rot=(0, 90, 0)))
-    out.append(Body("axle", cyl_x((0, 0), w.axle_diameter / 2, -hw, hw), "purchased", mass=ws.axle_mass,
-                    mirror="rotate", note="3 mm hardened steel pin"))
+        xa, xb = s * (hb + ws.tyre_gap), s * (FC.width / 2)            # hub inner / outer face
+        x0, x1 = sorted((xa, xb))
+        xm = (x0 + x1) / 2
+        g0, g1 = xm - h.groove_w / 2, xm + h.groove_w / 2
+        hub = (cyl_x((0, 0), h.flange_d / 2, x0, g0) + cyl_x((0, 0), rg, g0, g1) + cyl_x((0, 0), h.flange_d / 2, g1, x1)
+               - cyl_x((0, 0), w.axle_diameter / 2, x0 - 1, x1 + 1))
+        hub = hub - Pos(xm, 0, rg / 2 + 0.5) * _cyl_z(PR.screw_m2_tap / 2, rg)   # grub-screw hole (radial, +z)
+        out.append(Body(f"wheel_{nm}", hub, "petg_structural", printed=True, print_rot=(0, 90, 0),
+                        note="PETG hub; M2 grub screw onto the axle, O-ring tyre in the groove"))
+        # O-ring on the groove: torus approximated by a ring of the cord's width (contact at r = groove + cord)
+        tyre = cyl_x((0, 0), rg + ty.cs, xm - ty.cs / 2, xm + ty.cs / 2) - cyl_x((0, 0), rg, xm - 2, xm + 2)
+        out.append(Body(f"wheel_tyre_{nm}", tyre, "purchased", mass=ty.mass, mirror="rotate", note=ty.name))
+        xs0, xs1 = sorted((s * hb, xa))
+        out.append(Body(f"axle_shim_{nm}", ring_x((0, 0), sh.D, sh.d, xs0, xs1), "purchased", mass=sh.mass,
+                        mirror="rotate", note=f"{sh.name} on the MR63 inner ring"))
+        out.append(lumped(f"wheel_grub_{nm}", ws.grub.mass, (xm, 0, rg - 1.0), note=ws.grub.name))
+    out.append(Body("axle", cyl_x((0, 0), w.axle_diameter / 2, -ws.axle_length / 2, ws.axle_length / 2), "purchased",
+                    mass=ws.axle_mass, mirror="rotate", note=f"Ø3 x {ws.axle_length:g} hardened steel pin"))
     return out
 
 
@@ -220,7 +236,8 @@ def foot_hardware(variant: str | None = None) -> list[Body]:
     fg = foot_geom(variant)
     f = S.fasteners
     from parts import hardware
-    out = [hardware.ankle_pin(), lumped("lever_insert", f.m2_insert, (-15, S.linkage.crank_length, 0))]
+    out = [hardware.ankle_pin(), *hardware.ankle_shims(),
+           lumped("lever_insert", f.m2_insert, (-15, S.linkage.crank_length, 0))]
     if fg.slider in ("wheel", "wheel2"):
         for k, ay in axles(variant):
             out += hardware.wheel_bearings(variant, ay, "" if k == "wheel" else "rear_")

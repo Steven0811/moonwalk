@@ -64,8 +64,9 @@ def collisions(kind: str, side: str | None, variant: str) -> list[Prim]:
         H = S.hip_module
         out.append(_box("base_link_body", -xs, xs, -G_.case[0] / 2, G_.case[0] / 2, H.bottom_z + s, S.pelvis.plate_z[0]))
         t = S.tray
-        out.append(_box("base_link_tray", -t.size_xy[0] / 2 + s, t.size_xy[0] / 2 - s, S.pelvis.plate_y[0] + s,
-                        S.pelvis.plate_y[1] - s, S.pelvis.plate_z[0], t.battery_rail.rail_z[1]))
+        c = P.electronics.controller                   # tray + controller stack (the battery box sits inside it)
+        out.append(_box("base_link_tray", -t.size_xy[0] / 2 + s, t.size_xy[0] / 2 - s, -t.size_xy[1] / 2 + s,
+                        t.size_xy[1] / 2 - s, S.pelvis.plate_z[0], c["position"][2] + c["size"][2] / 2 - s))
         b = P.electronics.battery
         (bx, by, bz), (sx, sy, sz) = b["position"], b["size"]
         out.append(_box("base_link_battery", bx - sx / 2, bx + sx / 2, by - sy / 2, by + sy / 2, bz - sz / 2, bz + sz / 2))

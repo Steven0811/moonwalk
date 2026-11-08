@@ -65,8 +65,8 @@ def hip_module(side="L") -> Body:
     # heat-set inserts for the pelvis screws (M2.5) in the top
     for dx in (-1, 1):
         for dy in (-1, 1):
-            shape = shape - Pos(xc + dx * (G.case[2] / 2 + 2.5), dy * 7.0, top - PR.insert_m2_depth / 2) * \
-                cyl_z(PR.insert_m25_hole / 2, PR.insert_m2_depth)
+            shape = shape - Pos(xc + dx * (G.case[2] / 2 + H.insert_offset), dy * 7.0, top - PR.insert_m25_depth / 2) * \
+                cyl_z(PR.insert_m25_hole / 2, PR.insert_m25_depth)
     return Body(f"hip_module_{side}", shape, "petg_structural", printed=True, print_rot=(0, 90, 0),
                 note="print on its side (X vertical): sagittal loads stay in-layer")
 
@@ -89,52 +89,67 @@ def pelvis_plate() -> Body:
     for sx_ in (-1, 1):
         for sy_ in (-1, 1):
             shape = shape - Pos(sx_ * mx, sy_ * my, (z0 + z1) / 2) * cyl_z(PR.insert_m25_hole / 2 - 0.4, z1 - z0 + 2)
-    # screw holes to the hip modules
+    # screw holes to the hip modules: M2.5 flat heads countersunk flush with the top (the tray floor lies on it)
+    from build123d import Cone
+    rc = PR.countersink_m25 / 2
     for side in ("L", "R"):
         xc = leg_plane_x(side)
         for dx in (-1, 1):
             for dy in (-1, 1):
-                shape = shape - Pos(xc + dx * (G.case[2] / 2 + 2.5), dy * 7.0, (z0 + z1) / 2) * \
-                    cyl_z(1.4, z1 - z0 + 2)
+                x, y = xc + dx * (G.case[2] / 2 + S.hip_module.insert_offset), dy * 7.0
+                shape = shape - Pos(x, y, (z0 + z1) / 2) * cyl_z(1.4, z1 - z0 + 2)
+                shape = shape - Pos(x, y, z1 - (rc - 1.4) / 2 + 0.005) * Cone(1.4, rc, rc - 1.4 + 0.01)
     return Body("pelvis_plate", shape, "petg_structural", printed=True, print_rot=(0, 0, 0),
                 note="print flat (Z up): the hip loads bend it about Y, stresses along X stay in-layer")
 
 
 def tray() -> Body:
-    """Electronics tray (reprinted when the electronics are chosen): floor with a hole grid, battery rail on
-    four posts with strap slots every 5 mm along the battery's fore-aft travel."""
+    """Electronics tray: floor with a hole grid (cable ties), two fore-aft strap bars that hold and guide the battery,
+    and four M3 holes for the controller standoffs (screws from below)."""
     t = S.tray
     z0, z1 = t.floor_z
     sx, sy = t.size_xy
     shape = box(-sx / 2, sx / 2, -sy / 2, sy / 2, z0, z1)
+    so = P.electronics.controller_mount.standoffs
+    sb = t.strap_bridges
+    keep = lambda x, y: (abs(abs(x) - so.xy[0]) > 4 or abs(abs(y) - so.xy[1]) > 4) and \
+        not (abs(abs(x) - sb.x) < sb.width / 2 + 2 and sb.y[0] - 2 <= y <= sb.y[1] + 2)
     n_x, n_y = int(sx // t.hole_pitch), int(sy // t.hole_pitch)
+    n_x, n_y = n_x - 1 + n_x % 2, n_y - 1 + n_y % 2      # odd counts: the grid keeps a hole on the centre lines
     for i in range(n_x):
         for j in range(n_y):
             x = (i - (n_x - 1) / 2) * t.hole_pitch
             y = (j - (n_y - 1) / 2) * t.hole_pitch
-            shape = shape - Pos(x, y, (z0 + z1) / 2) * cyl_z(t.hole_d / 2, z1 - z0 + 2)
-    r = t.battery_rail
-    rz0, rz1 = r.rail_z
-    rx = r.rail_x
-    for xa, xb in ((rx[0], rx[1]), (rx[2], rx[3])):
-        rail = box(xa, xb, -sy / 2, sy / 2, rz0, rz1)
-        for py in (-sy / 2 + r.post_half, sy / 2 - r.post_half):
-            rail = rail + box(xa, xb, py - r.post_half, py + r.post_half, z1, rz0)
-        travel = P.electronics.battery_rail.travel
-        y = travel[0]
-        while y <= travel[1] + 1e-6:
-            rail = rail - box(xa + 1.5, xb - 1.5, y - r.strap_slot[0] / 2, y + r.strap_slot[0] / 2, rz0 - 1, rz1 + 1)
-            y += 5.0
-        shape = shape + rail
+            if keep(x, y):
+                shape = shape - Pos(x, y, (z0 + z1) / 2) * cyl_z(t.hole_d / 2, z1 - z0 + 2)
+    for sx_ in (-1, 1):
+        xa, xb = sx_ * sb.x - sb.width / 2, sx_ * sb.x + sb.width / 2
+        zt = z1 + sb.gap + sb.bar
+        shape = shape + box(xa, xb, sb.y[0], sb.y[1], z1 + sb.gap, zt)
+        for ya, yb in ((sb.y[0], sb.y[0] + 3.0), (sb.y[1] - 3.0, sb.y[1])):
+            shape = shape + box(xa, xb, ya, yb, z1, zt)
+        for sy_ in (-1, 1):
+            shape = shape - Pos(sx_ * so.xy[0], sy_ * so.xy[1], (z0 + z1) / 2) * \
+                cyl_z(t.controller_hole_d / 2, z1 - z0 + 2)
     return Body("tray", shape, "petg_light", printed=True, print_rot=(0, 0, 0))
 
 
 def electronics() -> list[Body]:
     out = []
     for name, e in P.electronics.items():
-        if not isinstance(e, dict) or "size" not in e:
+        if not isinstance(e, dict) or e.get("enabled", True) is False:
             continue
-        if e.get("enabled", True) is False:
+        if "standoffs" in e:                             # controller standoffs: purchased cylinders on the tray
+            so = e["standoffs"]
+            z0 = S.tray.floor_z[1]
+            for sx_ in (-1, 1):
+                for sy_ in (-1, 1):
+                    out.append(Body(f"elec_{name}_{'LR'[sx_ > 0]}{'BF'[sy_ > 0]}",
+                                    Pos(sx_ * so["xy"][0], sy_ * so["xy"][1], z0 + so["length"] / 2) *
+                                    cyl_z(so["d"] / 2, so["length"]), "purchased", mass=e["mass"] / 4,
+                                    mirror="none", note="standoff + screws"))
+            continue
+        if "size" not in e:
             continue
         sx, sy, sz = e["size"]
         x, y, z = e["position"]

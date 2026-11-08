@@ -82,8 +82,8 @@ Target total mass ≤ 0.7 kg (estimates; weigh the parts once printed):
 | Item | Estimate |
 | --- | --- |
 | Servos × 6 | 126 g (× 8 = 168 g if hip roll is added) |
-| Battery (model not chosen; provisionally a ~450 mAh 2S LiPo) | ~30 g |
-| Controller board, bus adapter, IMU (models not chosen) | ~25 g |
+| Battery (chosen from cad/v4, user 2026-11-04: TATTU ACE 2S 450 mAh 75C, 61 × 16 × 15 mm) | 37 g |
+| Controller board (chosen from cad/v4: MANGO X4-RP2350B; drives the servo bus, IMU on board) + standoffs | ~30 g + 6 g (estimate; weigh) |
 | Printed structure | ~300 g |
 | Screws, bearings, wiring | ~80 g |
 | Foot wheel sets × 2 feet (wheels, axles, bearings, one-way clutches) | ~6–12 g |
@@ -95,7 +95,7 @@ Target total mass ≤ 0.7 kg (estimates; weigh the parts once printed):
 
 ### Electronics (models not chosen yet)
 
-The battery, controller board, bus adapter and IMU have not been chosen. Until they are, handle them with **adjustable placeholders**; do not delay modeling because of them:
+**From cad/v4 (user, 2026-11-04) the battery and the controller are chosen** (see the two rows above and cad/v4 `robot.yaml` `electronics:`); the board drives the servo bus and carries the IMU, so the bus adapter, IMU and power-switch placeholders are gone. The rules below still apply to anything not yet chosen. Until components were chosen, handle them with **adjustable placeholders**; do not delay modeling because of them:
 
 - **Parameterized**: the `electronics:` section of `robot.yaml` lists each component's size, mass and mounting position (in the pelvis frame). Use the largest candidate's size plus some margin; use estimated masses for now. Once models are chosen, only this section changes.
 - **Placeholder blocks**: each component is a block with mass in the model. Like servos and screws, it counts toward `base_link`'s mass, center of mass and inertia, and takes part in the interference sweep.

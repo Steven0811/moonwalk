@@ -189,7 +189,8 @@ variant_overrides:
 structure:
   arm_thickness: 3.5        # horn-mounted bracket plate (sits 1 mm over the horn in a locating recess)
   arm_half_width: 9.0       # hub radius = half width of every horn-mounted strip
-  horn_screws: 4            # M2 self-tapping screws into the horn (of 8 holes on the Ø12 PCD)
+  horn_screws: 4            # M2 self-tapping screws into the horn (of 8 holes on the Ø12 PCD, every 45°)
+  crank_horn_holes_deg: [45, 135, 225, 270]   # ankle crank: the 315° / 0° holes' heads would hit the rod near +30° (measured 2026-11-04)
   horn_screw_clear_radius: 3.0   # centre hole in horn-mounted plates: stock horn screw head (Ø5, +0.8 mm)
   hub_clearance: 0.6        # radial gap between a parent and a child hub / horn
   sweep_tip_clearance: 1.0  # radial gap at the tip of a swept strip
@@ -197,26 +198,29 @@ structure:
   pocket_wall: 1.8          # wall around servo pockets (front/back/top)
   hip_module:
     bottom_z: -5.0          # lowest point of the cradle walls (radius ≤ 14.9 < thigh top gap)
-    top_wall: 2.2
+    top_wall: 5.5           # 2026-11-04: was 2.2; the M2.5 inserts (4 deep) now sit fully above the servo pocket (1.5 mm floor)
+    insert_offset: 1.5      # pelvis-screw inserts at x = ±(case/2 + this) from the leg plane, y ±7 (2026-11-04: was 2.5; side wall 1.2 -> 2.2 mm)
     front_extent: 19.0      # y extent of the stop region in the arm band (hip +90° stop face length)
     back_extent: -15.0
   pelvis:
-    plate_z: [26.9, 29.9]   # pelvis plate above the hip modules
+    plate_z: [30.2, 33.2]   # pelvis plate above the hip modules (2026-11-04: +3.3 with the hip-module top wall)
     plate_y: [-22.0, 22.0]
     spine_half_width: 9.0   # central spine between the thighs' inner arms
     spine_bottom_z: -8.0
     hip_roll_reserve: [16.0, 40.0]   # |x| range kept free on the plate for a future roll-servo module
   tray:
-    floor_z: [29.9, 31.9]
-    size_xy: [88.0, 60.0]
+    floor_z: [33.2, 35.2]
+    size_xy: [90.0, 64.0]   # 2026-11-04: grown from 88 x 60 for the controller's M3 holes (±40, ±26.5), >= 3 mm edge
     hole_pitch: 8.0
     hole_d: 3.2
     mount_xy: [32.0, 16.0]  # tray -> pelvis plate: 4 x M2.5 through grid holes at (±x, ±y), nuts under the plate
-    battery_rail:
-      rail_z: [43.0, 45.0]
-      rail_x: [-21.0, -13.0, 13.0, 21.0]
-      post_half: 3.0
-      strap_slot: [2.5, 12.0]
+    controller_hole_d: 3.4  # M3 clearance: screws from below into the controller standoffs
+    strap_bridges:          # battery: hook-and-loop pad on the floor + a strap over it, threaded under two bars
+      x: 10.5               # bar centres at ±x (battery half width 8 + 1 mm play -> also its lateral guide), along Y
+      width: 3.0
+      y: [-20.0, 20.0]      # bar ends (posts 3 mm long at each end); strap anywhere between them
+      gap: 3.0              # strap passage height under the bar (the pelvis plate is right under the floor)
+      bar: 2.0              # bar thickness
   thigh:
     top_gap: 15.5           # body starts this far below the hip axis (hip-servo case sweeps to r = 13.8)
     upper_half_width: 9.0   # y half width down to the taper
@@ -232,8 +236,8 @@ structure:
     tongue_radius: 9.0
     keel: {half_width: 3.0, length: 14.0}    # ankle hard-stop key on the tongue
     cover_boss:             # bosses on the inner side holding the ankle-cover screws (M2 inserts along X)
-      y_out: 16.0           # bosses reach |y| = 16 (pocket walls end at 12)
-      insert_y: 13.0        # insert centre |y|
+      y_out: 17.4           # bosses reach |y| = 17.4 (pocket walls end at 12) (2026-11-05: was 16.0)
+      insert_y: 13.8        # insert centre |y| (2026-11-05: was 13.0; wall to the servo pocket 1.2 -> 2.0, outward 1.4 -> 2.0)
       half_h: 3.0           # boss half height along z
       depth: 5.0            # boss depth along -X from the cover face
       z_offset: 3.0         # boss centres this far inside the cover's top / bottom edges
@@ -241,14 +245,21 @@ structure:
     crank_length: 12.0      # = lever length (parallelogram, 1:1)
     lobe_radius: 4.5
     rod_thickness: 2.5
-    rod_gap: 0.3
+    rod_gap: 0.3            # = shim thickness: the crank-side shim fills it
     bearing: {name: MR52ZZ, d: 2.0, D: 5.0, B: 2.5, mass: 0.2}
-    pin: {name: M2x8 shoulder screw, d: 2.0, head: [3.8, 1.6], mass: 0.3}
+    # 2026-11-05: M2x6 socket head (DIN 912) into the M2 insert of the crank / lever; a shim on each side of the
+    # MR52 inner ring (under the head, and in the rod gap) so only the inner ring is clamped and the rod turns freely.
+    # Grip: shim 0.3 + bearing 2.5 + shim 0.3, then 2.9 mm into the 3.5 mm crank / lever (tip 0.6 inside its inner face)
+    pin: {name: M2x6 socket head screw, d: 2.0, length: 6.0, head: [3.8, 2.0], mass: 0.3}
+    shim: {name: "shim 2 x 3.5 x 0.3", d: 2.0, D: 3.5, t: 0.3, mass: 0.02}   # OD between the MR52 inner-ring land and the outer ring (estimate, measure)
     backlash_deg: 0.2       # estimate from the two bearing pin joints; servo backlash is separate
   ankle:
-    pin: {name: M3x30 screw, d: 3.0, head: [5.5, 3.0], mass: 1.8}
+    pin: {name: M3x35 screw, d: 3.0, head: [5.5, 3.0], mass: 2.0}   # grip 28.3 + nylock 4 + 1.5 past the nylon ring -> 35 (2026-11-04: was M3x30, 2.3 mm short)
     nut: {name: M3 nylock nut, D: 6.4, h: 4.0, mass: 0.5}
     bearing: {name: MR63ZZ, d: 3.0, D: 6.0, B: 2.5, mass: 0.3}
+    # 2026-11-05: a shim in each 0.3 mm gap between the tongue faces and the fork arms (fork_inner - tongue_half_width):
+    # the M3 pin clamps fork arms + shims + MR63 inner rings; the tongue turns on the outer rings only
+    shim: {name: "shim 3 x 4.5 x 0.3", d: 3.0, D: 4.5, t: 0.3, mass: 0.03}  # OD between the MR63 inner-ring land and the outer ring (estimate, measure)
   foot:
     fork_inner: 8.3         # fork arms at |x| = 8.3 … 11.3 around the shank tongue
     fork_thickness: 3.0
@@ -265,8 +276,15 @@ structure:
   wheel_set:
     clutch: {name: HF0306, d: 3.0, D: 6.5, B: 6.0, mass: 0.6}
     bearing: {name: MR63ZZ, d: 3.0, D: 6.0, B: 2.5, mass: 0.3}
-    axle_mass: 2.4
-    tyre_gap: 0.4
+    axle_length: 45.0     # Ø3 x 45 hardened dowel pin (user 2026-11-04; standard length): 0.5 mm past each wheel face
+    axle_mass: 2.5        # steel Ø3 x 45 = 318 mm³ x 7.85 g/cm³
+    tyre_gap: 0.3         # wheel hub inner face -> bearing face, filled by a shim on the MR63 inner ring (2026-11-05: was 0.4)
+    # 2026-11-05: the wheel is a PETG hub (grub screw onto the axle, so the clutch's lock reaches the ground) with an
+    # NBR O-ring tyre; the shims against the two bearing inner rings locate the axle axially. Replaces the TPU wheel.
+    shim: {name: "shim 3 x 4.5 x 0.3", d: 3.0, D: 4.5, t: 0.3, mass: 0.03}
+    hub: {groove_d: 8.0, groove_w: 2.2, flange_d: 10.4}   # flanges hold the O-ring; Ø10.4 stays clear of the floor
+    tyre: {name: "NBR O-ring 8 x 2", id: 8.0, cs: 2.0, mass: 0.13}   # 99 mm³ x 1.3 g/cm³ (estimate)
+    grub: {name: "M2x2 set screw (cup point)", mass: 0.04}            # radial, tapped Ø1.7 into the hub under the O-ring
   wiring: {base_link: 15.0, thigh: 3.0, shank: 2.0}
   leg_mass_per_mm: 0.15     # v4 phase 1: printed thigh / shank mass per mm of extra length (tube walls + wiring), estimate   # lumped extra wiring mass (g) beyond the servo leads
   fasteners:     # unit masses (g)
@@ -368,7 +386,7 @@ mass_estimate:
   foot_sole:   {mass: 25.1, com: [-1.5, 7.3, -17.9], note: "v1 foot_ptfe + longer toe; PTFE sole up to the ball"}
   # fw4 / fw9 / fw14 (2026-10-30): fwheel estimate with the toe 62 mm (+1.6 g at y ≈ 56) and the wheel set at its axle;
   # replaced by the solids' values once phase 2 runs.
-  # v4 fsw (two wheel axles, aluminium axles): v3 fwf foot solids (28.8–30.9 g incl. one wheel set 3.2 g) + a second
+  # v4 fsw (two wheel axles, hardened steel axles): v3 fwf foot solids (28.8–30.9 g incl. one wheel set 3.2 g) + a second
   # bearing / clutch block and wheel set; CoM y set per geometry in analysis/design.py; phase 2 measures
   foot_fsw: {mass: 33.0, com: [-1.0, 5.6, -16.0], note: "v4 estimate"}
   # v4 robots, from the phase-2 solids (out/model_report.md, 2026-11-01; base_link without the 50 g of electronics);
@@ -396,21 +414,28 @@ mass_estimate:
   budget_total_limit: 700.0
 
 # ---------------------------------------------------------------------------------------------
-# Electronics placeholders (models not chosen). Pelvis frame (= base_link frame), mm / g.
-# size = largest candidate + margin. 'position' is the block centre.
+# Electronics (chosen 2026-11-04, user). Pelvis frame (= base_link frame), mm / g. 'position' is the block centre.
+# Stack on the tray: battery flat on the floor between two strap bars (hook-and-loop + strap; slides fore-aft and
+# out to the front or back between the standoffs without removing screws); controller board on 4 x M3 x 25 standoffs above it.
 # ---------------------------------------------------------------------------------------------
 electronics:
-  battery:     {size: [32.0, 58.0, 16.0], mass: 30.0, position: [0.0, 0.0, 53.0], note: "~450 mAh 2S LiPo"}
-  controller:  {size: [26.0, 52.0, 10.0], mass: 12.0, position: [0.0, 0.0, 37.0], note: "e.g. ESP32-S3 dev board"}
-  bus_adapter: {size: [20.0, 26.0, 8.0],  mass: 6.0,  position: [-28.0, 0.0, 36.0]}
-  imu:         {size: [16.0, 20.0, 4.0],  mass: 2.0,  position: [28.0, 0.0, 34.0]}
-  regulator:   {enabled: false, size: [22.0, 34.0, 12.0], mass: 8.0, position: [32.0, 0.0, 43.0], note: "4.8 V, >7 A peak"}
-  power_switch: {size: [12.0, 6.0, 8.0], mass: 1.0, position: [0.0, -31.0, 36.0], note: "rear edge, reachable"}
+  battery:     {size: [16.0, 61.0, 15.0], mass: 37.0, position: [0.0, 0.0, 43.2],
+                note: "TATTU ACE 2S 450 mAh 7.4 V 75C (user 2026-11-04): 61 x 16 x 15 mm, 37 g (user); long side
+                       fore-aft (Y) between the strap bars; on a 0.5 mm hook-and-loop pad"}
+  controller:  {size: [90.0, 61.0, 1.6], mass: 30.0, position: [0.0, 0.0, 61.0],
+                note: "MANGO X4-RP2350B serial-servo board (RP2350B, RM2 Wi-Fi/BLE, serial-servo bus UART1, 5 V 6 A out,
+                       XT30 6-14 V in, power switch on board). Board 90 x 61 x 1.6 mm (user), PCB bottom z 60.2 on the
+                       standoffs. Holes 80 x 53 mm centre to centre, Ø3.45, one per corner (vendor drawing
+                       MangoX4-ROS2.pdf p. 6; 80 along the long side = X), taken as centred (inset 5 / 4 mm). Components
+                       not modelled; mass estimated, weigh. Replaces the bus_adapter, imu and power_switch placeholders"}
+  controller_mount: {mass: 6.0, position: [0.0, 0.0, 47.7],
+                     standoffs: {xy: [40.0, 26.5], d: 5.5, length: 25.0},
+                     note: "4 x M3 x 25 F-F nylon hex standoffs (~0.6 g) + 8 x M3 x 6 screws (~0.45 g); estimate"}
+  regulator:   {enabled: false, size: [22.0, 34.0, 12.0], mass: 8.0, position: [32.0, 0.0, 43.0],
+                note: "4.8 V, >7 A peak; not needed if the servos run from the battery through the board's bus port"}
   battery_rail:
     axis: y
-    travel: [-15.0, 15.0]   # battery centre may slide along the rail within this range (pelvis frame, mm)
-    travel_by_variant:      # 2026-10-30: fw14's phase-1B battery region is only Δy ∈ [-10, 0] mm -> shorter rail stops
-      fw14: [-10.0, 0.0]
+    travel: [-10.0, 10.0]   # battery centre range (61 mm long: overhangs the 64 mm tray by up to 8.5 mm)
   mass_uncertainty: 0.5     # ±50 % used by phase 1 and by train/ randomization
   position_uncertainty: 10.0
 
@@ -445,6 +470,8 @@ print:
   insert_m2_hole: 3.2            # heat-set insert M2 x 3 mm
   insert_m2_depth: 4.0
   insert_m25_hole: 3.6
+  insert_m25_depth: 4.0          # heat-set insert M2.5 x 4
+  countersink_m25: 5.2           # 90° countersink Ø for M2.5 flat-head screws (DIN 7991 head Ø5.0)
   screw_m2_clear: 2.3
   screw_m2_tap: 1.7              # self-tapping into the servo case / horn
   screw_head_d: 3.8

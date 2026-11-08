@@ -222,7 +222,7 @@ def report(results, props_by_variant, prints, t0):
                 cats["hardware/wiring"] += m
     w("### Mass budget (cad/CLAUDE.md) vs model\n")
     w("| Item | Budget | Model |\n|---|---|---|")
-    bud = {"servos": "126 g", "electronics": "~55 g (battery 30 + boards 25)", "printed": "~300 g",
+    bud = {"servos": "126 g", "electronics": "~73 g (battery 37 + MANGO X4 board ~30 + standoffs 6)", "printed": "~300 g",
            "hardware/wiring": "~80 g", "wheel set": "6–12 g"}
     for k, m in cats.items():
         w(f"| {k} | {bud[k]} | {m:.1f} g |")

@@ -121,16 +121,18 @@ def box(x0, x1, y0, y1, z0, z1) -> Solid:
     return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
 
 
-def horn_holes(hub, x0: float, x1: float, n: int | None = None, d: float | None = None) -> Shape:
-    """Screw holes through a horn-mounted plate on the horn's hole circle."""
+def horn_holes(hub, x0: float, x1: float, n: int | None = None, d: float | None = None,
+               angles_deg: list | None = None) -> Shape:
+    """Screw holes through a horn-mounted plate on the horn's hole circle (default: n holes at 45° + k 360°/n;
+    `angles_deg` picks other holes of the horn's eight)."""
     import math
     g = P.servo.geometry
     n = n or P.structure.horn_screws
     d = d or P["print"]["screw_m2_clear"]
     r = g.horn_hole_pcd / 2
+    angs = [math.radians(v) for v in angles_deg] if angles_deg else [2 * math.pi * (i + 0.5) / n for i in range(n)]
     out = None
-    for i in range(n):
-        a = 2 * math.pi * (i + 0.5) / n
+    for a in angs:
         c = cyl_x((hub[0] + r * math.cos(a), hub[1] + r * math.sin(a)), d / 2, x0, x1)
         out = c if out is None else out + c
     return out

@@ -10,3 +10,5 @@ results:
   phase1: "all five pass (out/phase1b_report.md): planned ZMP 10.5 mm fa, 19.9-23.3 mm lat; lean +0.5..+3.1 deg; standing flat 14.0-16.0 mm"
   phase2: "all checks pass, URDF written; mass r1 392.5, r2 397.0, r3 399.6, r4 396.1, r5 397.2 g"
   train_assets: "check_model ALL PASS (build/20261101-0328*_r1..r5)"
+  electronics_2026_11_04: "battery TATTU ACE 2S 450 mAh 37 g + MANGO X4-RP2350B (~30 g est.) on M3x25 standoffs; phase 1B all pass (r1 ZMP 10.5 / 21.2 mm); phase 2 all checks pass; r1 413.3 g, r3 420.4 g"
+  fasteners_2026_11_05: "audit fixes (hip inserts, countersunk M2.5, crank horn holes, M3x35, 45 mm axles) + shims on all bearing inner rings, M2x6 linkage screws, cover inserts 2.0 mm walls, PETG hub + O-ring wheels with grub screws; phase 2 all checks pass; r1 419.5 g, r3 426.5 g"

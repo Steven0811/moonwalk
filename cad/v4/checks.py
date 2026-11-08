@@ -371,11 +371,8 @@ def check_electronics(variant: str) -> Result:
     for e in elec:
         bb = e.shape.bounding_box()
         inside = (bb.min.Z >= t.floor_z[1] - 1e-6 and abs(bb.min.X) <= t.size_xy[0] / 2 + 1e-6
-                  and abs(bb.max.X) <= t.size_xy[0] / 2 + 1e-6)
-        if e.name in ("elec_battery",):
-            inside = bb.min.Z >= t.battery_rail.rail_z[1] - 1e-6
-        if e.name == "elec_power_switch":
-            inside = bb.min.Z >= t.floor_z[1] - 1e-6
+                  and abs(bb.max.X) <= t.size_xy[0] / 2 + 1e-6
+                  and abs(bb.min.Y) <= t.size_xy[1] / 2 + 1e-6 and abs(bb.max.Y) <= t.size_xy[1] / 2 + 1e-6)
         ok &= inside
         if not inside:
             rows.append(f"{e.name} outside the tray")

@@ -35,7 +35,7 @@ def ankle_bearings() -> list[Body]:
 
 
 def ankle_pin() -> Body:
-    """M3 x 30 screw through lever, fork arms and the two bearings, nylock nut on the inner side (foot frame)."""
+    """M3 screw (robot.yaml structure.ankle.pin) through lever, fork arms and the two bearings, nylock nut on the inner side (foot frame)."""
     a1 = servo_bands()["arm"][1]
     F = S.foot
     p, n = S.ankle.pin, S.ankle.nut
@@ -44,9 +44,18 @@ def ankle_pin() -> Body:
     return _steel("ankle_pin", shape, p.mass + n.mass, f"{p.name} + {n.name}")
 
 
+def ankle_shims() -> list[Body]:
+    """Two shims on the MR63 inner rings, in the gaps between the shank tongue faces and the fork arms (foot frame):
+    the pin clamps fork + shims + inner rings, the tongue turns on the outer rings."""
+    sh = S.ankle.shim
+    t = S.shank.tongue_half_width
+    return [_steel(f"ankle_shim_{nm}", ring_x((0, 0), sh.D, sh.d, x0, x1), sh.mass, sh.name)
+            for nm, (x0, x1) in (("out", (-t - sh.t, -t)), ("in", (t, t + sh.t)))]
+
+
 def linkage_hardware(q_deg: float = 0.0) -> list[Body]:
-    """MR52ZZ in both rod ends and the two M2 shoulder screws (crank pin, lever pin), posed like the rod
-    (shank frame)."""
+    """MR52ZZ in both rod ends, the two M2x6 screws (crank pin, lever pin) into the crank / lever inserts and a shim
+    on each side of each bearing's inner ring, posed like the rod (shank frame)."""
     k = S.linkage
     a0, a1 = servo_bands()["arm"]
     zs = S.shank.ankle_servo_shaft_z
@@ -58,8 +67,12 @@ def linkage_hardware(q_deg: float = 0.0) -> list[Body]:
     for nm, zc in (("crank", zs), ("lever", za)):
         out.append(_steel(f"rod_bearing_{nm}", off * ring_x((0, zc), k.bearing.D, k.bearing.d, x0, x1),
                           k.bearing.mass, k.bearing.name, press=(k.bearing.D, k.bearing.B)))
-        out.append(_steel(f"pin_{nm}", off * bolt_x((0, zc), k.pin.d, (x0, -a0), tuple(k.pin.head), -1),
+        xh = x0 - k.shim.t                                          # under-head face
+        out.append(_steel(f"pin_{nm}", off * bolt_x((0, zc), k.pin.d, (xh, xh + k.pin.length), tuple(k.pin.head), -1),
                           k.pin.mass, k.pin.name))
+        for side, (s0, s1) in (("head", (xh, x0)), ("gap", (x1, x1 + k.shim.t))):
+            out.append(_steel(f"rod_shim_{nm}_{side}", off * ring_x((0, zc), k.shim.D, k.shim.d, s0, s1),
+                              k.shim.mass, k.shim.name))
     return out
 
 

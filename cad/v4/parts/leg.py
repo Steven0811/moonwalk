@@ -225,7 +225,8 @@ def crank(q_deg: float = 0.0) -> Body:
     prof = circle((0, 0), S.arm_half_width) + circle((k.crank_length, 0), k.lobe_radius) + \
         poly((0, -k.lobe_radius), (k.crank_length, -k.lobe_radius), (k.crank_length, k.lobe_radius), (0, k.lobe_radius))
     sh = prism(prof, -a1, -a0)
-    sh = sh - _horn_recess((0, 0), -a0 - PR.horn_recess_depth, -1) - horn_holes((0, 0), -a1 - 1, -a0 + 1)
+    sh = sh - _horn_recess((0, 0), -a0 - PR.horn_recess_depth, -1) - \
+        horn_holes((0, 0), -a1 - 1, -a0 + 1, angles_deg=S.crank_horn_holes_deg)
     sh = sh - cyl_x((k.crank_length, 0), PR.insert_m2_hole / 2, -a1 - 1, -a0 + 1)
     from build123d import Rot
     sh = Pos(0, 0, zs) * Rot(q_deg, 0, 0) * sh
