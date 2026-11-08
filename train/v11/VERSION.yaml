@@ -1,0 +1,26 @@
+# train/v11 — status and provenance (train/CLAUDE.md "Version status")
+status: frozen
+parent: v10               # copied from v10 (frozen 2026-11-02 at 716e0c2) without runs/ and snapshot/; v10 final policies of r1 / r3 in runs/init/<s>/
+created: 2026-11-02
+frozen: 2026-11-08
+git_commit: null
+scope: "cad/v4 r1 and r3 (user 2026-11-02): longer step, faster cadence, larger dynamic (ZMP) margin; same control loop as v10"
+snapshot:
+  cad_version: v4
+  model_report_date: 2026-11-01
+  total_mass_g: {r1: 392.5, r3: 399.6}
+  robot_yaml_commit: 716e0c2   # cad/v4 config unchanged since 32eb69b; tempo.json from analysis/tempo.py (v11)
+  usd:                    # check_model: ALL PASS (Isaac Sim PhysX, dt 1 ms)
+    r1: snapshot/usd/20261101-032840_r1_392.5g
+    r3: snapshot/usd/20261101-032841_r3_399.6g
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v7 controller + rsl_rl PPO residual policy, per robot; step 40 mm, 2.0 s, O4n timing with the v4 role swap (support comes down flat before the slider rises), ease-in 6 s, preview 20 ms, gate 4.2-5.0 s"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+results:
+  conditions: "final s50c18zc model_7685.pt per robot; 1 env, 60 s, no harness, no viewer, Isaac Sim PhysX dt 1 ms, latency 5-10 ms, no randomization; robustness 64 envs 60 s full randomization; step 50 mm, cycle 1.8 s, L1h4"
+  r1: {slide_mm: 45.4, lr_diff_pct: 0.6, zmp_min_mm: 10.9, zmp_p1_mm: 11.7, robustness_standing: 1.0, torque_p99_max: 0.093}
+  r3: {slide_mm: 47.3, lr_diff_pct: 3.5, zmp_min_mm: 11.3, zmp_p1_mm: 12.2, robustness_standing: 1.0, torque_p99_max: 0.117}

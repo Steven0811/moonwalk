@@ -33,7 +33,7 @@ All simulation, gait validation and training run on **Isaac Lab**. Do not write 
 3. **Versions never import each other.** A version's code may only import modules from its own folder, Isaac Lab, Isaac Sim and third-party packages. No importing another `vN`, and no `sys.path` entries pointing at other versions; there is no shared `lib/` under `train/`.
 4. **Every version has its own config and model snapshot.** When a version is created, copy the cad version's `cad/vN/config/robot.yaml`, `gait.yaml` and the USD produced from it by `train/assets/` into `vN/snapshot/`. The version reads only its own snapshot, so later cad versions do not change its behavior. To use a new model or config, create a new version.
 5. **All paths are relative to the version folder.** Checkpoints, logs and videos go in `vN/runs/`; no hard-coded absolute paths into other versions.
-6. At the end of each training session, record a video showing the robot's current walking performance.
+6. At the end of each training session, record a video showing the robot's current walking performance. **From train/v11 (user, 2026-11-02) every version records it as an MP4 rendered in Isaac Lab**, for every robot it trains: `tools/play_rl.py --checkpoint <model.pt> --seconds 20 --mp4` (side camera, 1920×1080, 50 fps, H.264, real time; `--res W H` / `--fps` change it; the frames are streamed to the bundled `imageio-ffmpeg` encoder) → `runs/gait/<run>/walk_<variant>.mp4`. Do not make it by upscaling the GIF. The flag is `--mp4`, not `--video`: Isaac Lab's launcher reads `--video` (an `args.video` attribute) itself and then demands MoviePy. A GIF (`--gif`) may still be made as well, e.g. for documents.
 
 ### Creating a new version
 
