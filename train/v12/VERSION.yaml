@@ -1,0 +1,32 @@
+# train/v12 — status and provenance (train/CLAUDE.md "Version status")
+status: frozen
+parent: v11               # copied from v11 (frozen 2026-11-08 at 9f60eea) without runs/ and snapshot/; v11 final policies (s50c18zc model_7685.pt) of r1 / r3 in runs/init/<s>/
+created: 2026-11-08
+frozen: 2026-11-11
+git_commit: null
+scope: "cad/v4 r1 and r3 (user 2026-11-08): longer step than v11's 50 mm at the same 1.8 s cycle; snapshot of the updated cad/v4 (electronics chosen, fastener fixes)"
+snapshot:
+  cad_version: v4
+  model_report_date: 2026-11-05
+  total_mass_g: {r1: 419.5, r3: 426.5}
+  robot_yaml_commit: 0d615a5   # electronics chosen + fastener fixes; tempo.json replanned (steps 50-80 at 1.8 s)
+  usd:                    # check_model: ALL PASS (Isaac Sim PhysX, dt 1 ms)
+    r1: snapshot/usd/20261108-134001_r1_419.5g
+    r3: snapshot/usd/20261108-134006_r3_426.5g
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v7 controller + rsl_rl PPO residual policy, per robot (as v11)"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+results:   # 2026-11-08; 1 env, 60 s, no randomization (runs/gait/*_s70lean_r1, *_s70sh3_r3); robustness 64 envs seed 7 (runs/robustness/*_rob_<s>)
+  step_mm: 70
+  cycle_s: 1.8
+  r1: {policy: runs/rl/20261108-183019_s70lean_r1/model_9782.pt, pelvis_shift_mm: 4, slide_mm: 74.7, lr_diff_pct: 0.8, zmp_min_mm: 10.9, zmp_p1_mm: 11.7, lean_deg: 3.7, pelvis_pitch_deg: [-0.56, 2.62], torque_p99_Nm: 0.108, robustness_standing: 1.0, lateral_mm_per_m: 16.1, heading_drift_deg: 0.88, all_criteria: pass}
+  r3: {policy: runs/rl/20261108-193852_s70sh3_r3/model_10281.pt, pelvis_shift_mm: 3, slide_mm: 71.9, lr_diff_pct: 3.2, zmp_min_mm: 10.1, zmp_p1_mm: 11.9, lean_deg: 3.5, pelvis_pitch_deg: [-0.96, 1.20], torque_p99_Nm: 0.114, robustness_standing: 1.0, lateral_mm_per_m: 51.1, heading_drift_deg: 2.78, all_criteria: pass}
+  findings:
+    - "ankle dorsiflexion at the +30 deg range at 70 mm: rule-based plan 31.45 (r1) / 30.93 (r3) deg at slide end, target clipped at 30; measured max 29.87 / 30.0 deg. A longer step needs a wider ankle range from cad (new cad version)"
+    - "r3 lean did not respond to a 4x lean weight (14.2 -> 14.0 mm); fixed by pelvis shift +7 -> +3 mm"
+    - "rule-based controller alone at 70 mm falls in 2.1 s (support toe unloaded)"
+  doc: https://claude.ai/artifact/18x3nBjjZHPstNBX5yr5DR

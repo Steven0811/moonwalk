@@ -3,7 +3,7 @@ status: frozen
 parent: v10               # copied from v10 (frozen 2026-11-02 at 716e0c2) without runs/ and snapshot/; v10 final policies of r1 / r3 in runs/init/<s>/
 created: 2026-11-02
 frozen: 2026-11-08
-git_commit: null
+git_commit: 9f60eea
 scope: "cad/v4 r1 and r3 (user 2026-11-02): longer step, faster cadence, larger dynamic (ZMP) margin; same control loop as v10"
 snapshot:
   cad_version: v4
