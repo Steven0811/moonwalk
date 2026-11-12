@@ -137,3 +137,15 @@ Phase 1B rerun after the +3.3 mm: all five pass, r1 unchanged (ZMP 10.5 / 21.2 m
 | `links.py`, `assembly.py`, `urdf.py`, `checks.py`, `build.py` | rear wheel link / joint / collisions; switch-over check with the rear wheels; one part set per robot |
 | `analysis/kinematics.py`, `model.py` | `wheel2` foot; per-robot leg geometry and measured link masses |
 | `analysis/design.py`, `phase1b.py`, `write_gait.py` | v4 phase 1 (sweep, body lean, proportion), phase 1B per robot, gait.yaml writer |
+
+## Tempo plans for train/v13 (2026-11-11)
+
+`analysis/tempo.py --v13` (env `TEMPO_V13_ONLY="tims:cycles:steps"` to restrict): r1 plans with longer slides and
+shorter flat-first swaps (S1, S2, S3, H1, H2), trapezoidal slide speed (S2T, S2T1: keyframes `slide_acc`,
+`slide_dec`), and lower-hip variants h2 / h4 / h6, merged into `out/analysis/tempo.json`. At 70 mm / 2.0 s every
+feasible plan has a planned ZMP margin of 10.5 mm at slide_start; train/v13 measured 9.1–9.9 mm there and settled on
+S2Th4 at 65 mm.
+
+## Frozen (2026-11-12)
+
+Frozen by the user (with train/v13). Next design: cad/v5.

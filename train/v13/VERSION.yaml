@@ -1,0 +1,39 @@
+# train/v13 — status and provenance (train/CLAUDE.md "Version status")
+status: frozen
+parent: v12               # copied from v12 (frozen 2026-11-11 at 4d4247e) without runs/; v12 final r1 policy (s70lean model_9782.pt) in runs/init/r1/
+created: 2026-11-11
+frozen: 2026-11-12
+git_commit: null
+scope: "cad/v4 r1 only (user 2026-11-11): make the gait look like the human moonwalk in example-video.mp4"
+snapshot:
+  cad_version: v4
+  model_report_date: 2026-11-05
+  total_mass_g: {r1: 419.5}
+  robot_yaml_commit: 4d4247e   # = 0d615a5 + tempo replan (steps 50-80 at 1.8 s)
+  usd:                    # check_model: ALL PASS (Isaac Sim PhysX, dt 1 ms)
+    r1: snapshot/usd/20261108-134001_r1_419.5g
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v7 controller + rsl_rl PPO residual policy, per robot (as v11)"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+results:
+  date: 2026-11-11
+  r1:
+    final_policy: runs/rl/20261111-070442_s65lat3_r1/model_12178.pt
+    gait: {timing: S2Th4, step_mm: 65, cycle_s: 2.0, pelvis_shift_mm: 6}
+    run_1env_60s: runs/gait/wheel_20261111-073809_flat3_r1
+    robustness_64env_seed7: runs/robustness/rl_random_64env_20261111-074836_rob_final_r1
+    mp4: runs/gait/wheel_20261111-074836_mp4_final_r1/walk_wheel.mp4
+    slide_mm: 71.6
+    zmp_margin_min_mm: 10.4
+    zmp_time_below_10mm_pct: 0.0
+    lean_mean_deg: 2.7
+    joint_speed_p99_deg_s: 277
+    lateral_drift_mm_per_m: 10.2
+    heading_drift_deg: -0.50
+    robustness_standing_rate: 1.0
+    style: {slide_duty: 0.84, human: 1.0, v12: 0.64}
+  not_reached: "70 mm with ZMP >= 10 mm (min 9.1-9.9 mm; pelvis shift +6 out of reach) -> needs a longer leg (cad)"

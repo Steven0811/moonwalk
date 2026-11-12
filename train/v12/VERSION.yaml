@@ -3,7 +3,7 @@ status: frozen
 parent: v11               # copied from v11 (frozen 2026-11-08 at 9f60eea) without runs/ and snapshot/; v11 final policies (s50c18zc model_7685.pt) of r1 / r3 in runs/init/<s>/
 created: 2026-11-08
 frozen: 2026-11-11
-git_commit: null
+git_commit: 4d4247e
 scope: "cad/v4 r1 and r3 (user 2026-11-08): longer step than v11's 50 mm at the same 1.8 s cycle; snapshot of the updated cad/v4 (electronics chosen, fastener fixes)"
 snapshot:
   cad_version: v4

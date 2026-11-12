@@ -1,10 +1,10 @@
 # cad/v4 — status and provenance (cad/CLAUDE.md "Version management")
-status: open
+status: frozen
 parent: v3                # copied from cad/v3 (frozen 2026-11-01, d211aa2) without out/
 created: 2026-11-01
-frozen: null
+frozen: 2026-11-12
 git_commit: null
-used_by: [train/v10]
+used_by: [train/v10, train/v11, train/v12, train/v13]
 scope: "five new robots r1 … r5 and a new gait (user 2026-11-01): support foot on its toe, sliding foot with its whole sole parallel to the floor and as close to it as possible (one-way wheels under the front and the rear of the sole), feet in proportion, no forward lean"
 results:
   phase1: "all five pass (out/phase1b_report.md): planned ZMP 10.5 mm fa, 19.9-23.3 mm lat; lean +0.5..+3.1 deg; standing flat 14.0-16.0 mm"
@@ -12,3 +12,4 @@ results:
   train_assets: "check_model ALL PASS (build/20261101-0328*_r1..r5)"
   electronics_2026_11_04: "battery TATTU ACE 2S 450 mAh 37 g + MANGO X4-RP2350B (~30 g est.) on M3x25 standoffs; phase 1B all pass (r1 ZMP 10.5 / 21.2 mm); phase 2 all checks pass; r1 413.3 g, r3 420.4 g"
   fasteners_2026_11_05: "audit fixes (hip inserts, countersunk M2.5, crank horn holes, M3x35, 45 mm axles) + shims on all bearing inner rings, M2x6 linkage screws, cover inserts 2.0 mm walls, PETG hub + O-ring wheels with grub screws; phase 2 all checks pass; r1 419.5 g, r3 426.5 g"
+  tempo_v13_2026_11_11: "analysis/tempo.py --v13: r1 plans S1-S3, H1, H2, trapezoidal S2T / S2T1 (+h2/h4/h6) at steps 60-70, cycles 1.8-2.0 s; train/v13 final S2Th4 65 mm 2.0 s"

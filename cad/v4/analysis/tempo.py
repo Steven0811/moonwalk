@@ -1,4 +1,6 @@
 """v4 phase 1, tempo sweep for train/v11 (user 2026-11-02): longer step, faster cadence, larger dynamic margin on r1 / r3.
+2026-11-11, train/v13 (user: r1 only, look like the human moonwalk video): `--v13` adds r1 plans with longer slides /
+shorter swaps (S1, H1, H2) at steps 60–70 and cycles 1.8–2.0 s, merged into tempo.json.
 2026-11-08, train/v12 (user: longer step again): steps 50–80 mm at the v11 cadence (1.8 s), flat-first timings only,
 replanned on the current model (electronics chosen, fastener fixes: r1 419.5 g, r3 426.5 g). The v11 sweep (steps 40–65,
 cycles 2.0–1.4, toe-first timings too, old masses) is in git at 0d615a5 and in train/v11/snapshot/tempo.json.
@@ -49,12 +51,23 @@ TIMINGS = {
     "L1": ((0.34, 0.68, 0.84, 0.92), "ff"),     # longer transfer (both flat) before the raise
     "L2": ((0.32, 0.64, 0.82, 0.92), "ff"),     # longer still
     "S1": ((0.38, 0.76, 0.86, 0.93), "ff"),     # longer slide, shorter swap
+    # train/v13 (user 2026-11-11: look like the human moonwalk of example-video.mp4, where one foot slides ~90-100 %
+    # of each half cycle and the swap is a ~0.1-0.15 s hand-over): longer slides, shorter flat-first swaps
+    "S2": ((0.39, 0.78, 0.87, 0.935), "ff"),
+    "S3": ((0.40, 0.80, 0.88, 0.94), "ff"),
+    # train/v13: S2 with a trapezoidal slide: the slider reaches its cruise speed within the first `acc` of the slide
+    # and keeps it to the last `acc` (human video: fast within ~10 % of the slide, even, then a short stop), instead of
+    # the bell-shaped speed of three slide keyframes (zero at slide_start and slide_end, peak at slide_mid)
+    "S2T": ((0.39, 0.78, 0.87, 0.935), "ff", 0.15),
+    "S2T1": ((0.39, 0.78, 0.87, 0.935), "ff", 0.10),
+    "H1": ((0.42, 0.84, 0.91, 0.955), "ff"),
+    "H2": ((0.44, 0.88, 0.93, 0.965), "ff"),
     "TF1": ((0.36, 0.72, 0.83, 0.915), "tf"),
     "TF2": ((0.38, 0.76, 0.86, 0.93), "tf"),
 }
 
 
-def half_cycle(times, seq):
+def half_cycle(times, seq, acc=0.0):
     m, e, k1, k2 = times
     if seq == "ff":
         rows = [("transfer", k1, "flat", "flat"), ("raise", k2, "flat", "switch")]
@@ -63,6 +76,12 @@ def half_cycle(times, seq):
     kf = [dict(name="slide_start", t=0.0, A="toe", B="flat", B_y=0.5),
           dict(name="slide_mid", t=m, A="toe", B="flat", B_y=0.0),
           dict(name="slide_end", t=e, A="toe", B="flat", B_y=-0.5)]
+    if acc:
+        # trapezoid over the slide (0 .. e): cruise speed 1 / (1 - acc) of the mean; position at the end of the
+        # acceleration = acc / (2 (1 - acc)) of the travel (B_y runs +0.5 -> -0.5)
+        d = acc / (2 * (1 - acc))
+        kf[1:1] = [dict(name="slide_acc", t=acc * e, A="toe", B="flat", B_y=0.5 - d)]
+        kf[3:3] = [dict(name="slide_dec", t=(1 - acc) * e, A="toe", B="flat", B_y=-0.5 + d)]
     kf += [dict(name=n, t=t, A=a, B=b, B_y=-0.5) for n, t, a, b in rows]
     kf.append(dict(name="swap_end", t=1.0, A="flat", B="toe", B_y=-0.5))
     for k in kf[:-1]:
@@ -73,13 +92,13 @@ QD_LIMIT = 307.0                          # train/CLAUDE.md acceptance: joint sp
 
 
 def setup(var, step, cycle, timing):
-    timing = timing.split("h")[0] if timing[-1].isdigit() and "h" in timing else timing
+    timing = timing.rsplit("h", 1)[0] if timing[-1].isdigit() and "h" in timing else timing
     robot, gait = load()
     robot = apply_variant(robot, var)
     gait = copy.deepcopy(gait)
     gait["fast"]["step_length"] = step
     gait["fast"]["cycle_time"] = cycle
-    gait["half_cycle"][var] = half_cycle(*TIMINGS[timing])
+    gait["half_cycle"][var] = half_cycle(*TIMINGS[timing])            # (times, seq[, acc])
     return robot, gait
 
 
@@ -152,11 +171,33 @@ def case(args):
 
 LOW_H = (4, 8)                    # v11: lower-hip plans of the flat-first timings (room to move the pelvis forward)
 LOW_STEPS, LOW_CYCLES = STEPS, CYCLES          # v12 (v11: 50–60, 1.8 / 1.6)
+V13_STEPS, V13_CYCLES, V13_TIMINGS = (60.0, 65.0, 70.0), (1.8, 1.9, 2.0), ("L1", "S1", "S2", "S3", "H1", "H2", "S2T", "S2T1")
+V13_ONLY = os.environ.get("TEMPO_V13_ONLY")      # e.g. "S2T,S2T1:2.0:70" to replan a subset   # train/v13, r1 only
 
 
 def main():
     t0 = time.time()
-    if "--low" in sys.argv:
+    if "--v13" in sys.argv:
+        # train/v13: human-like timings for r1, merged into the existing tempo.json (other rows unchanged)
+        res = json.loads((OUT / "analysis" / "tempo.json").read_text())
+        steps, cycles, tims, lows = V13_STEPS, V13_CYCLES, V13_TIMINGS, (2, 4, 6)
+        if V13_ONLY:
+            a, b, c = V13_ONLY.split(":")
+            tims, cycles, steps = tuple(a.split(",")), tuple(float(x) for x in b.split(",")), tuple(float(x) for x in c.split(","))
+        jobs = list(itertools.product(("r1",), steps, cycles, tims))
+        keys = {(v, s, c, t) for v, s, c, t in jobs}
+        res = [r for r in res if (r["var"], r["step"], r["cycle"], r["timing"]) not in keys]
+        with Pool(min(24, os.cpu_count() or 4)) as P:
+            res += P.map(case, jobs)
+        # lower-hip variants of the long-slide timings (room to move the pelvis forward, as L1h4 in v11 / v12)
+        (OUT / "analysis" / "tempo.json").write_text(json.dumps(res))
+        low_t = tims if V13_ONLY else ("S1", "S2", "S2T", "S2T1")
+        low = list(itertools.product(("r1",), steps, cycles, low_t, lows))
+        lk = {(v, s, c, f"{t}h{lo}") for v, s, c, t, lo in low}
+        res = [r for r in res if (r["var"], r["step"], r["cycle"], r["timing"]) not in lk]
+        with Pool(min(24, os.cpu_count() or 4)) as P:
+            res += P.map(case, low)
+    elif "--low" in sys.argv:
         # v11: after the main sweep, add lower-hip plans (timing name + "h<mm>") to tempo.json and the report
         res = json.loads((OUT / "analysis" / "tempo.json").read_text())
         res = [r for r in res if not r["timing"][-2:-1] == "h" and not r["timing"][-3:-2] == "h"]
