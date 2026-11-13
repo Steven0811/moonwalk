@@ -1,0 +1,479 @@
+# Moonwalk Mini — robot description (single source of truth for cad/ and train/)
+#
+# Units (everywhere in this file unless a key says otherwise):
+#   length mm, mass g, angle deg, torque N·m, speed rad/s, density g/cm³
+# Coordinates: Z up, +Y forward, +X to the robot's RIGHT (right-handed: X = Y × Z).
+#   Left leg is at -X, right leg at +X. The right leg is the mirror of the left about the YZ plane.
+# Ownership (see root CLAUDE.md): geometry / materials / masses / collision / print -> cad/;
+#   servo, friction, joint ranges -> shared.
+
+hip_roll:
+  enabled: false            # single switch read by cad/ and train/; see "Conditions for adding hip roll"
+  range: [-20, 20]
+  # reserved space on each side of the pelvis for a future roll servo module (mm, pelvis frame)
+  reserved_module_pitch_mm: 0
+
+foot_variant: r1             # v4 builds five robots r1 … r5 (flat whole-sole wheel feet, user 2026-11-01);
+                             # this selects the one written as the default URDF
+
+# ---------------------------------------------------------------------------------------------
+# Geometry (mm). Values marked [phase1] are set by cad/analysis/sizing_report.py; see cad/out/sizing_report.md
+# ---------------------------------------------------------------------------------------------
+geometry:
+  thigh: 80.0               # [phase1] hip axis -> knee axis
+  shank: 72.0               # [phase1] knee axis -> ankle axis
+  ankle_height: 28.0        # [phase1] ankle axis -> ground with the foot flat
+  hip_spacing: 56.0         # [phase1] distance between the two hip-pitch axes' leg centre planes = stance width
+  foot:
+    toe_length: 42.0        # [phase1] ankle axis -> toe tip (along +Y)
+    heel_length: 26.0       # [phase1] ankle axis -> heel end (along -Y)
+    width: 44.0             # [phase1] overall width including wheels
+    toe_pad:
+      length: 15.0          # along the foot, measured from the toe tip backwards
+      face_angle: 18.0      # wedge: pad face rises toward the toe; face is level with the ground at this plantarflexion
+      thickness: 3.0        # TPU thickness normal to the face
+      switch_angle: 10.0    # [phase1] plantarflexion at which the pad's rear edge first touches (target 8–12)
+      # rear-edge recess above the ground plane (flat foot) is DERIVED from switch_angle and the pivot
+      # (wheel axle or PTFE sole front edge); it is computed in code, never typed here.
+    wheel:
+      diameter: 12.0        # [phase1] 12 mm: the HF0306 clutch (Ø6.5) needs ≥1 mm wall under the axle
+      axle_y: -18.0         # [phase1] axle position along the foot (negative = behind the ankle)
+      width: 4.0            # tyre width
+      axle_diameter: 3.0
+      protrusion: 1.0       # wheel bottom below the lowest foot-body surface with the foot flat
+      heel_clearance: 1.5   # heel collision box bottom above the ground (flat foot)
+    ptfe:
+      pad_gap: 6.0          # [phase1] sole front edge -> pad rear edge, along the foot
+      heel_split: 12.0      # heel collision box length (rear part of the PTFE sole)
+    # v2 foot concepts (cad/CLAUDE.md "Foot design"): the flat sliding foot slides mainly on its forefoot.
+    # Read by analysis/kinematics.foot_geom for variants fwheel / fpad / sole; the keys above stay v1's
+    # until the v2 phase-2 code is written. Starting values; analysis/concepts.py sweeps them.
+    concepts:
+      common:
+        toe_length: 50.0      # ankle axis -> toe tip (longer than v1's 42: the slider and the grip both sit in front)
+        heel_length: 26.0
+        width: 44.0
+        heel_clearance: 1.5   # heel above the ground with the foot flat, where the heel is not part of the slider
+        toe_pad:              # gripping wedge at the very tip, as v1
+          length: 12.0
+          face_angle: 18.0
+          thickness: 3.0
+          switch_angle: 10.0
+      fwheel:                 # concept F, one-way wheels under the ball
+        slider: wheel
+        diameter: 12.0
+        axle_y: 14.0
+        width: 4.0
+      fpad:                   # concept F, low-friction (PTFE) pad under the ball; the heel is clear
+        slider: patch
+        front: 24.0           # front edge y
+        length: 16.0          # pad from front - length to front
+      sole:                   # concept S, the whole flat sole slides (PTFE), from the heel to the front edge
+        slider: patch
+        front: 24.0
+      # 2026-10-30, user: build every wheeled direction of the concept report §7 (phase 2). Keys given here
+      # override `common`. Heel touching = a PTFE heel skid (part `heel_skid`); the static step of each is in
+      # gait.yaml step_length_by_variant.
+      fw4:                    # wheels just ahead of the ankle (best F-wheel geometry of the concept report)
+        slider: wheel
+        diameter: 12.0
+        axle_y: 4.0
+        width: 4.0
+        toe_length: 62.0
+        toe_pad: {length: 18.0}
+        heel_clearance: 0.0
+      fw9:                    # in between
+        slider: wheel
+        diameter: 12.0
+        axle_y: 9.0
+        width: 4.0
+        toe_length: 62.0
+        toe_pad: {length: 18.0}
+        heel_clearance: 0.0
+      fw14:                   # wheels under the ball of the foot (the forefoot target)
+        slider: wheel
+        diameter: 12.0
+        axle_y: 14.0
+        width: 4.0
+        toe_length: 62.0
+        toe_pad: {length: 18.0}
+        heel_clearance: 0.0
+      # v4 (user 2026-11-01): the support foot stands on its toe pad; the sliding foot keeps its WHOLE SOLE PARALLEL to
+      # the floor and as close to it as possible, rolling on one-way wheels under the front AND the rear of the sole
+      # (rolling elements may touch, the sole plate never). Concept `fsw`: two axles, Ø 12 wheels (the HF0306 clutch
+      # needs them), sole plate `sole_clearance` above the ground (the clutch block bottoms sit 1.75 mm up); the foot
+      # pivots about the front axle onto the toe pad (switch-over 10°). analysis/design.py sweeps the dotted keys.
+      fsw:
+        slider: wheel2
+        diameter: 12.0
+        axle_y: 8.0             # front axle (ahead of the ankle)
+        axle_y2: -12.0          # rear axle
+        width: 4.0              # wheel (tyre) width
+        sole_clearance: 1.75     # = the clutch seat with a 1 mm wall under it (HF0306 Ø 6.5 on the axle 6 mm up)
+        toe_length: 40.0
+        heel_length: 20.0
+        foot_width: 44.0
+        toe_pad: {length: 12.0}
+      # the five robots (phase 1, analysis/design.py -> out/design_report.md); robot-level geometry in variant_overrides
+      r1:                     # compact: v1–v3 legs, the shortest foot
+        slider: wheel2
+        diameter: 12.0
+        axle_y: 14.0
+        axle_y2: -15.0
+        width: 4.0
+        sole_clearance: 1.75
+        toe_length: 40.0
+        heel_length: 22.0
+        foot_width: 44.0
+        toe_pad: {length: 8.0, face_angle: 35.0}   # cad/v5: 18 -> 35° (human video heel lift ≈ 35°; analysis/human.py)
+      r2:                     # long thigh
+        slider: wheel2
+        diameter: 12.0
+        axle_y: 13.0
+        axle_y2: -15.0
+        width: 4.0
+        sole_clearance: 1.75
+        toe_length: 43.0
+        heel_length: 22.0
+        foot_width: 44.0
+        toe_pad: {length: 12.0}
+      r3:                     # long shank (the smoothest planned glide)
+        slider: wheel2
+        diameter: 12.0
+        axle_y: 16.0
+        axle_y2: -15.0
+        width: 4.0
+        sole_clearance: 1.75
+        toe_length: 46.0
+        heel_length: 22.0
+        foot_width: 44.0
+        toe_pad: {length: 12.0}
+      r4:                     # wide stance
+        slider: wheel2
+        diameter: 12.0
+        axle_y: 17.0
+        axle_y2: -15.0
+        width: 4.0
+        sole_clearance: 1.75
+        toe_length: 43.0
+        heel_length: 22.0
+        foot_width: 44.0
+        toe_pad: {length: 8.0}
+      r5:                     # long thigh, mid stance, short heel
+        slider: wheel2
+        diameter: 12.0
+        axle_y: 20.0
+        axle_y2: -11.0
+        width: 4.0
+        sole_clearance: 1.75
+        toe_length: 46.0
+        heel_length: 18.0
+        foot_width: 44.0
+        toe_pad: {length: 8.0}
+# v4: robot-level geometry per robot (phase 1): leg lengths, ankle height, stance width, ankle range. Applied by
+# params.activate (CAD) and analysis/model.apply_variant (phase 1).
+variant_overrides:
+  r1: {thigh: 80.0, shank: 72.0, ankle_height: 28.0, hip_spacing: 56.0, ankle_range: [-35.0, 35.0]}   # cad/v5: +30 -> +35 (room for train/'s residual; plans use <= +25)
+  r2: {thigh: 88.0, shank: 72.0, ankle_height: 28.0, hip_spacing: 56.0, ankle_range: [-35.0, 30.0]}
+  r3: {thigh: 80.0, shank: 80.0, ankle_height: 28.0, hip_spacing: 56.0, ankle_range: [-35.0, 30.0]}
+  r4: {thigh: 80.0, shank: 72.0, ankle_height: 28.0, hip_spacing: 74.0, ankle_range: [-35.0, 30.0]}
+  r5: {thigh: 88.0, shank: 72.0, ankle_height: 28.0, hip_spacing: 66.0, ankle_range: [-35.0, 30.0]}
+
+# ---------------------------------------------------------------------------------------------
+# Structure (cad/ only): printed-part dimensions. Lateral positions are distances from the leg's
+# centre plane (all servos are centred on it, output horn facing outward). Vertical positions are in
+# the owning link's frame (origin on its parent joint axis). See cad/parts/*.py.
+# Lateral bands (derived from servo.geometry, see cad/params.py servo_bands):
+#   case |x| ≤ 11.5 · horn 11.5–14.5 · arm (horn-mounted plates) 13.5–17.0
+# ---------------------------------------------------------------------------------------------
+structure:
+  arm_thickness: 3.5        # horn-mounted bracket plate (sits 1 mm over the horn in a locating recess)
+  arm_half_width: 9.0       # hub radius = half width of every horn-mounted strip
+  horn_screws: 4            # M2 self-tapping screws into the horn (of 8 holes on the Ø12 PCD, every 45°)
+  crank_horn_holes_deg: [45, 135, 225, 270]   # ankle crank: the 315° / 0° holes' heads would hit the rod near +30° (measured 2026-11-04)
+  horn_screw_clear_radius: 3.0   # centre hole in horn-mounted plates: stock horn screw head (Ø5, +0.8 mm)
+  hub_clearance: 0.6        # radial gap between a parent and a child hub / horn
+  sweep_tip_clearance: 1.0  # radial gap at the tip of a swept strip
+  side_plate: [11.7, 13.3]  # servo-case side plates (between case face and arm band, outside the horn)
+  pocket_wall: 1.8          # wall around servo pockets (front/back/top)
+  hip_module:
+    bottom_z: -5.0          # lowest point of the cradle walls (radius ≤ 14.9 < thigh top gap)
+    top_wall: 5.5           # 2026-11-04: was 2.2; the M2.5 inserts (4 deep) now sit fully above the servo pocket (1.5 mm floor)
+    insert_offset: 1.5      # pelvis-screw inserts at x = ±(case/2 + this) from the leg plane, y ±7 (2026-11-04: was 2.5; side wall 1.2 -> 2.2 mm)
+    front_extent: 19.0      # y extent of the stop region in the arm band (hip +90° stop face length)
+    back_extent: -15.0
+  pelvis:
+    plate_z: [30.2, 33.2]   # pelvis plate above the hip modules (2026-11-04: +3.3 with the hip-module top wall)
+    plate_y: [-22.0, 22.0]
+    spine_half_width: 9.0   # central spine between the thighs' inner arms
+    spine_bottom_z: -8.0
+    hip_roll_reserve: [16.0, 40.0]   # |x| range kept free on the plate for a future roll-servo module
+  tray:
+    floor_z: [33.2, 35.2]
+    size_xy: [90.0, 64.0]   # 2026-11-04: grown from 88 x 60 for the controller's M3 holes (±40, ±26.5), >= 3 mm edge
+    hole_pitch: 8.0
+    hole_d: 3.2
+    mount_xy: [32.0, 16.0]  # tray -> pelvis plate: 4 x M2.5 through grid holes at (±x, ±y), nuts under the plate
+    controller_hole_d: 3.4  # M3 clearance: screws from below into the controller standoffs
+    strap_bridges:          # battery: hook-and-loop pad on the floor + a strap over it, threaded under two bars
+      x: 10.5               # bar centres at ±x (battery half width 8 + 1 mm play -> also its lateral guide), along Y
+      width: 3.0
+      y: [-20.0, 20.0]      # bar ends (posts 3 mm long at each end); strap anywhere between them
+      gap: 3.0              # strap passage height under the bar (the pelvis plate is right under the floor)
+      bar: 2.0              # bar thickness
+  thigh:
+    top_gap: 15.5           # body starts this far below the hip axis (hip-servo case sweeps to r = 13.8)
+    upper_half_width: 9.0   # y half width down to the taper
+    lower_half_width: 12.4  # around the knee servo
+    taper_above_knee: [34.0, 27.0]   # v4: taper z relative to the knee axis (v1–v3: -46 / -53 with the 80 mm thigh)
+    wall: 2.0               # tube wall (cable channel inside)
+    kneecap: {y: [9.0, 15.0], below: 20.0}   # knee hyper-extension stop flange (arm bands)
+  shank:
+    arm_bottom: -26.0       # horn arms (knee) end here and join the body
+    body_top: -24.0         # clears the thigh sweep at 120° knee flexion
+    ankle_servo_shaft_z: -37.0
+    tongue_half_width: 8.0
+    tongue_radius: 9.0
+    keel: {half_width: 3.0, length: 14.0}    # ankle hard-stop key on the tongue
+    cover_boss:             # bosses on the inner side holding the ankle-cover screws (M2 inserts along X)
+      y_out: 17.4           # bosses reach |y| = 17.4 (pocket walls end at 12) (2026-11-05: was 16.0)
+      insert_y: 13.8        # insert centre |y| (2026-11-05: was 13.0; wall to the servo pocket 1.2 -> 2.0, outward 1.4 -> 2.0)
+      half_h: 3.0           # boss half height along z
+      depth: 5.0            # boss depth along -X from the cover face
+      z_offset: 3.0         # boss centres this far inside the cover's top / bottom edges
+  linkage:
+    crank_length: 12.0      # = lever length (parallelogram, 1:1)
+    lobe_radius: 4.5
+    rod_thickness: 2.5
+    rod_gap: 0.3            # = shim thickness: the crank-side shim fills it
+    bearing: {name: MR52ZZ, d: 2.0, D: 5.0, B: 2.5, mass: 0.2}
+    # 2026-11-05: M2x6 socket head (DIN 912) into the M2 insert of the crank / lever; a shim on each side of the
+    # MR52 inner ring (under the head, and in the rod gap) so only the inner ring is clamped and the rod turns freely.
+    # Grip: shim 0.3 + bearing 2.5 + shim 0.3, then 2.9 mm into the 3.5 mm crank / lever (tip 0.6 inside its inner face)
+    pin: {name: M2x6 socket head screw, d: 2.0, length: 6.0, head: [3.8, 2.0], mass: 0.3}
+    shim: {name: "shim 2 x 3.5 x 0.3", d: 2.0, D: 3.5, t: 0.3, mass: 0.02}   # OD between the MR52 inner-ring land and the outer ring (estimate, measure)
+    backlash_deg: 0.2       # estimate from the two bearing pin joints; servo backlash is separate
+  ankle:
+    pin: {name: M3x35 screw, d: 3.0, head: [5.5, 3.0], mass: 2.0}   # grip 28.3 + nylock 4 + 1.5 past the nylon ring -> 35 (2026-11-04: was M3x30, 2.3 mm short)
+    nut: {name: M3 nylock nut, D: 6.4, h: 4.0, mass: 0.5}
+    bearing: {name: MR63ZZ, d: 3.0, D: 6.0, B: 2.5, mass: 0.3}
+    # 2026-11-05: a shim in each 0.3 mm gap between the tongue faces and the fork arms (fork_inner - tongue_half_width):
+    # the M3 pin clamps fork arms + shims + MR63 inner rings; the tongue turns on the outer rings only
+    shim: {name: "shim 3 x 4.5 x 0.3", d: 3.0, D: 4.5, t: 0.3, mass: 0.03}  # OD between the MR63 inner-ring land and the outer ring (estimate, measure)
+  foot:
+    fork_inner: 8.3         # fork arms at |x| = 8.3 … 11.3 around the shank tongue
+    fork_thickness: 3.0
+    hub_radius: 7.0
+    plate_thickness: 4.0
+    underside_clearance: 1.0     # wheel variant: underside above the switch-posture ground line
+    stop_top: -4.0               # ankle stop blocks (central band) reach up to here
+    heel_block: {y: [-26.0, -10.0], half_width: 17.6}   # v1; v2 wheel feet use wheel_block (centred on the axle)
+    wheel_block: {half_length: 8.0}   # bearing / clutch block around the axle (half width = heel_block.half_width)
+    heel_skid: {length: 10.0, thickness: 2.0}   # PTFE-taped skid under the heel when the heel touches (heel_clearance 0)
+    pad_seat_thickness: 3.0
+    pad_nub: {d: 3.0, h: 1.5}
+    friction_pad_tab: {thickness: 2.0, hole: 1.7}
+  wheel_set:
+    clutch: {name: HF0306, d: 3.0, D: 6.5, B: 6.0, mass: 0.6}
+    bearing: {name: MR63ZZ, d: 3.0, D: 6.0, B: 2.5, mass: 0.3}
+    axle_length: 45.0     # Ø3 x 45 hardened dowel pin (user 2026-11-04; standard length): 0.5 mm past each wheel face
+    axle_mass: 2.5        # steel Ø3 x 45 = 318 mm³ x 7.85 g/cm³
+    tyre_gap: 0.3         # wheel hub inner face -> bearing face, filled by a shim on the MR63 inner ring (2026-11-05: was 0.4)
+    # 2026-11-05: the wheel is a PETG hub (grub screw onto the axle, so the clutch's lock reaches the ground) with an
+    # NBR O-ring tyre; the shims against the two bearing inner rings locate the axle axially. Replaces the TPU wheel.
+    shim: {name: "shim 3 x 4.5 x 0.3", d: 3.0, D: 4.5, t: 0.3, mass: 0.03}
+    hub: {groove_d: 8.0, groove_w: 2.2, flange_d: 10.4}   # flanges hold the O-ring; Ø10.4 stays clear of the floor
+    tyre: {name: "NBR O-ring 8 x 2", id: 8.0, cs: 2.0, mass: 0.13}   # 99 mm³ x 1.3 g/cm³ (estimate)
+    grub: {name: "M2x2 set screw (cup point)", mass: 0.04}            # radial, tapped Ø1.7 into the hub under the O-ring
+  wiring: {base_link: 15.0, thigh: 3.0, shank: 2.0}
+  leg_mass_per_mm: 0.15     # v4 phase 1: printed thigh / shank mass per mm of extra length (tube walls + wiring), estimate   # lumped extra wiring mass (g) beyond the servo leads
+  fasteners:     # unit masses (g)
+    m2_screw: 0.25
+    m2_insert: 0.15
+    m25_screw: 0.35
+    m25_nut: 0.3
+
+# ---------------------------------------------------------------------------------------------
+# Joints (shared). Axis is given for the LEFT leg in the parent link frame; the right leg's axis is
+# derived by mirroring (pitch axes along X keep their sign; roll axes along Y flip).
+# Positive directions: hip + = leg swings forward; knee + = flexion (heel back); ankle - = plantarflexion.
+# ---------------------------------------------------------------------------------------------
+joints:
+  hip_pitch:   {axis: [1, 0, 0],  range: [-30, 90]}
+  knee_pitch:  {axis: [-1, 0, 0], range: [0, 120]}
+  ankle_pitch: {axis: [1, 0, 0],  range: [-35, 30]}
+  wheel_axle:  {axis: [1, 0, 0],  continuous: true, passive: true}
+  hip_roll:    {axis: [0, 1, 0],  range: [-20, 20]}   # only generated if hip_roll.enabled
+
+# ---------------------------------------------------------------------------------------------
+# Servo: Feetech HD-1910-C001 (official values @ 4.8 V)
+# ---------------------------------------------------------------------------------------------
+servo:
+  model: HD-1910-C001
+  vendor_step: cad/vendor/feetech_hd1910/HD-1910-C001.stp
+  mass: 21.0
+  stall_torque: 0.88        # N·m
+  rated_torque: 0.216       # N·m (sustained-load ceiling)
+  sim_torque_p99_limit: 0.62
+  no_load_speed: 7.64       # rad/s (438 deg/s)
+  resolution_deg: 0.087890625
+  backlash_deg: 0.5
+  latency_ms: [5, 10]       # estimate; to be measured
+  kp_servo: 4.0             # N·m/rad, estimate; identify on the bench
+  kd_servo: 0.04            # N·m·s/rad, estimate
+  armature: 0.0004          # kg·m², rotor inertia reflected through 1:320 (estimate)
+  horn_screw_head: [0.8, 0.4]   # protrusion of the stock horn screws beyond the output / idle horn faces (vendor model)
+  # Measured from the vendor STEP by cad/parts/servo.py (checked by cad/checks.py; mm, servo frame:
+  # origin = output shaft axis ∩ output-horn mounting face, +Z along the output shaft,
+  # +Y from the shaft toward the far (long) end of the case)
+  geometry:
+    case: [20.0, 34.0, 23.0]        # X, Y, Z extent of the case body
+    case_center: [0.0, 7.5, -14.5]  # centre of the case body in the servo frame
+    horn_diameter: 16.0
+    horn_thickness: 3.0
+    horn_face_to_case: 3.0          # output horn face is this far above the case top face
+    idle_horn_face_z: -29.0         # rear (idle) horn outer face
+    horn_hole_pcd: 12.0
+    horn_hole_diameter: 1.6
+    horn_hole_count: 8
+    mount_holes: [[-8.0, -7.5], [8.0, -7.5], [-8.0, 22.5], [8.0, 22.5]]   # XY on both case faces
+    mount_hole_diameter: 1.6
+    mount_hole_depth: 3.5
+    cable_exit: [[-10.0, 8.75, -18.45], [10.0, 8.75, -18.45]]           # connector openings on the ±X faces
+
+# ---------------------------------------------------------------------------------------------
+# Friction (shared; estimates until measured with the incline method). Combine mode in PhysX: min.
+# ---------------------------------------------------------------------------------------------
+friction:
+  toe_pad: 0.75             # TPU 85A
+  ptfe_sole: 0.10           # PTFE tape (0.05–0.15)
+  wheel_tyre: 0.9           # lateral grip of the printed/TPU tyre
+  structure: 0.4            # printed PETG body (heel backstop etc.)
+  floor: 0.9
+  wheel_rolling_resistance: 0.02   # equivalent coefficient (0.01–0.03); O-ring brake can raise it to 0.05–0.15
+  wheel_axle_coulomb: 0.0005       # N·m, estimate
+  wheel_axle_damping: 0.00002      # N·m·s/rad, estimate
+  slide_design_value: 0.15  # worst-case equivalent slide friction used in the phase-1 torque budget
+
+# ---------------------------------------------------------------------------------------------
+# Materials: effective densities (g/cm³). Printed values are estimates until the slicer/scale says otherwise.
+# Purchased parts carry a mass and get density = mass / simplified volume in code.
+# ---------------------------------------------------------------------------------------------
+materials:
+  petg_structural: {density: 0.80, note: "PETG, 4 walls 0.45 mm, 30% gyroid (estimate)"}
+  petg_light:      {density: 0.60, note: "PETG, 3 walls, 15% gyroid — trays/covers"}
+  tpu_85a:         {density: 0.90, note: "TPU 85A toe pad, 3 walls, 40% infill"}
+  ptfe_tape:       {density: 2.20}
+  steel:           {density: 7.85}
+
+# ---------------------------------------------------------------------------------------------
+# Phase-1 mass model (estimates; phase 2 replaces these with values computed from the solids).
+# CoM in the link frame (origin on the joint axis to the parent, zero pose orientation).
+# Electronics are listed separately below.
+# ---------------------------------------------------------------------------------------------
+mass_estimate:
+  # 2026-10-01: replaced the initial guesses (pelvis 201 / thigh 59 / shank 59 / foot 30 / 25 g, total 548 g)
+  # with the values computed from the phase-2 solids (cad/out/model_report.md), then re-ran phase 1.
+  base_link: {mass: 98.9, com: [0.0, 0.0, 17.9], note: "pelvis plate, 2 hip modules, 2 hip servos, tray, screws, wiring; electronics excluded"}
+  thigh:     {mass: 44.1, com: [0.0, 0.4, -57.3], note: "printed 17 + knee servo 21 + screws/wiring"}
+  shank:     {mass: 44.1, com: [-1.0, 0.5, -43.0], note: "printed 13 + ankle servo 21 + linkage + bearings + screws"}
+  foot_wheel: {mass: 28.0, com: [-1.1, -0.2, -15.7], note: "foot + toe pad + wheel set (L_foot + L_wheel)"}
+  foot_ptfe:  {mass: 24.0, com: [-1.5, 5.5, -17.9]}
+  # v2 concepts (2026-10-25, estimates from the v1 feet until the v2 solids exist): toe 8 mm longer (+1.1 g at
+  # y ≈ 46); fwheel moves the ~5.5 g wheel set from y = -18 to +14.
+  foot_fwheel: {mass: 29.1, com: [-1.1, 7.6, -15.7], note: "v1 foot_wheel + longer toe, wheel set moved under the ball"}
+  foot_fpad:   {mass: 25.1, com: [-1.5, 7.3, -17.9], note: "v1 foot_ptfe + longer toe; PTFE only under the ball"}
+  foot_sole:   {mass: 25.1, com: [-1.5, 7.3, -17.9], note: "v1 foot_ptfe + longer toe; PTFE sole up to the ball"}
+  # fw4 / fw9 / fw14 (2026-10-30): fwheel estimate with the toe 62 mm (+1.6 g at y ≈ 56) and the wheel set at its axle;
+  # replaced by the solids' values once phase 2 runs.
+  # v4 fsw (two wheel axles, hardened steel axles): v3 fwf foot solids (28.8–30.9 g incl. one wheel set 3.2 g) + a second
+  # bearing / clutch block and wheel set; CoM y set per geometry in analysis/design.py; phase 2 measures
+  foot_fsw: {mass: 33.0, com: [-1.0, 5.6, -16.0], note: "v4 estimate"}
+  # v4 robots, from the phase-2 solids (out/model_report.md, 2026-11-01; base_link without the 50 g of electronics);
+  # analysis/model.apply_variant uses <link>_<robot> when present
+  base_link_r1: {mass: 98.9, com: [-0.1, -0.3, 18.3]}
+  thigh_r1: {mass: 44.1, com: [-0.0, 0.4, -57.3]}
+  shank_r1: {mass: 44.1, com: [-0.4, 0.5, -43.0]}
+  foot_r1: {mass: 33.6, com: [-0.9, 3.2, -17.4], note: "phase-2 solids: L_foot + both wheel links"}
+  base_link_r2: {mass: 98.9, com: [-0.1, -0.3, 18.3]}
+  thigh_r2: {mass: 45.6, com: [-0.0, 0.4, -62.9]}
+  shank_r2: {mass: 44.1, com: [-0.4, 0.5, -43.0]}
+  foot_r2: {mass: 34.3, com: [-0.9, 3.9, -17.4], note: "phase-2 solids: L_foot + both wheel links"}
+  base_link_r3: {mass: 98.9, com: [-0.1, -0.3, 18.3]}
+  thigh_r3: {mass: 44.1, com: [-0.0, 0.4, -57.3]}
+  shank_r3: {mass: 46.1, com: [-0.4, 0.5, -44.9]}
+  foot_r3: {mass: 35.2, com: [-0.9, 5.2, -17.4], note: "phase-2 solids: L_foot + both wheel links"}
+  base_link_r4: {mass: 100.8, com: [0.1, -0.3, 18.4]}
+  thigh_r4: {mass: 44.1, com: [-0.0, 0.4, -57.3]}
+  shank_r4: {mass: 44.1, com: [-0.4, 0.5, -43.0]}
+  foot_r4: {mass: 34.4, com: [-0.9, 4.4, -17.4], note: "phase-2 solids: L_foot + both wheel links"}
+  base_link_r5: {mass: 99.9, com: [0.1, -0.3, 18.4]}
+  thigh_r5: {mass: 45.6, com: [-0.0, 0.4, -62.9]}
+  shank_r5: {mass: 44.1, com: [-0.4, 0.5, -43.0]}
+  foot_r5: {mass: 33.9, com: [-0.8, 7.3, -17.4], note: "phase-2 solids: L_foot + both wheel links"}
+  budget_total_limit: 700.0
+
+# ---------------------------------------------------------------------------------------------
+# Electronics (chosen 2026-11-04, user). Pelvis frame (= base_link frame), mm / g. 'position' is the block centre.
+# Stack on the tray: battery flat on the floor between two strap bars (hook-and-loop + strap; slides fore-aft and
+# out to the front or back between the standoffs without removing screws); controller board on 4 x M3 x 25 standoffs above it.
+# ---------------------------------------------------------------------------------------------
+electronics:
+  battery:     {size: [16.0, 61.0, 15.0], mass: 37.0, position: [0.0, 0.0, 43.2],
+                note: "TATTU ACE 2S 450 mAh 7.4 V 75C (user 2026-11-04): 61 x 16 x 15 mm, 37 g (user); long side
+                       fore-aft (Y) between the strap bars; on a 0.5 mm hook-and-loop pad"}
+  controller:  {size: [90.0, 61.0, 1.6], mass: 30.0, position: [0.0, 0.0, 61.0],
+                note: "MANGO X4-RP2350B serial-servo board (RP2350B, RM2 Wi-Fi/BLE, serial-servo bus UART1, 5 V 6 A out,
+                       XT30 6-14 V in, power switch on board). Board 90 x 61 x 1.6 mm (user), PCB bottom z 60.2 on the
+                       standoffs. Holes 80 x 53 mm centre to centre, Ø3.45, one per corner (vendor drawing
+                       MangoX4-ROS2.pdf p. 6; 80 along the long side = X), taken as centred (inset 5 / 4 mm). Components
+                       not modelled; mass estimated, weigh. Replaces the bus_adapter, imu and power_switch placeholders"}
+  controller_mount: {mass: 6.0, position: [0.0, 0.0, 47.7],
+                     standoffs: {xy: [40.0, 26.5], d: 5.5, length: 25.0},
+                     note: "4 x M3 x 25 F-F nylon hex standoffs (~0.6 g) + 8 x M3 x 6 screws (~0.45 g); estimate"}
+  regulator:   {enabled: false, size: [22.0, 34.0, 12.0], mass: 8.0, position: [32.0, 0.0, 43.0],
+                note: "4.8 V, >7 A peak; not needed if the servos run from the battery through the board's bus port"}
+  battery_rail:
+    axis: y
+    travel: [-10.0, 10.0]   # battery centre range (61 mm long: overhangs the 64 mm tray by up to 8.5 mm)
+  mass_uncertainty: 0.5     # ±50 % used by phase 1 and by train/ randomization
+  position_uncertainty: 10.0
+
+# ---------------------------------------------------------------------------------------------
+# Collision primitives (cad/ generates them from the geometry above; names are bound to physics
+# materials by train/assets/postprocess_usd.py — tell train/ if this scheme changes)
+# ---------------------------------------------------------------------------------------------
+collision:
+  shrink: 1.0               # leg collision boxes are this much smaller than the outer shape on each side
+  names:                    # {side} -> L | R
+    toe_pad: "{side}_foot_toe_pad"
+    sole: "{side}_foot_sole"
+    heel: "{side}_foot_heel"
+    wheel: "{side}_wheel_{lr}"      # lr -> in | out
+    rear_wheel: "{side}_rear_wheel_{lr}"   # v4: wheels on the rear axle
+    body: "{side}_{link}_body"
+
+# ---------------------------------------------------------------------------------------------
+# Printing (values to be replaced from the tolerance test piece)
+# ---------------------------------------------------------------------------------------------
+print:
+  bed_size: [220.0, 220.0, 250.0]
+  nozzle: 0.4
+  layer: 0.2
+  wall: 2.4                 # default structural wall
+  wall_thin: 1.6
+  fillet: 1.0
+  servo_pocket_clearance: 0.20   # per side, on the case
+  horn_recess_clearance: 0.15    # radial, on the horn locating recess
+  horn_recess_depth: 1.0
+  bearing_press: -0.05           # bore = bearing OD + this (negative = interference)
+  insert_m2_hole: 3.2            # heat-set insert M2 x 3 mm
+  insert_m2_depth: 4.0
+  insert_m25_hole: 3.6
+  insert_m25_depth: 4.0          # heat-set insert M2.5 x 4
+  countersink_m25: 5.2           # 90° countersink Ø for M2.5 flat-head screws (DIN 7991 head Ø5.0)
+  screw_m2_clear: 2.3
+  screw_m2_tap: 1.7              # self-tapping into the servo case / horn
+  screw_head_d: 3.8
+  screw_head_h: 1.6
+  shaft_clear: 0.25              # radial, for 3 mm steel pins in printed holes

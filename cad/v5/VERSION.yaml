@@ -1,0 +1,14 @@
+# cad/v5 — status and provenance (cad/CLAUDE.md "Version management")
+status: frozen
+parent: v4                # copied from cad/v4 (frozen 2026-11-12, 5a1e2bd) without out/
+created: 2026-11-12
+frozen: 2026-11-13
+git_commit: null
+used_by: [train/v14]
+scope: "r1 only, toward the human moonwalk of example-video.mp4 (user 2026-11-12): 35° toe pad (heel lift), split heel lift in the swap, ankle +35°, plans with a 12 mm ZMP margin, longer steps"
+results:
+  phase1: "analysis/human.py sweep (face 18-35° x step 70-100 x timing): S2TL / S3TL pass at every step with face >= 24°; phase 1B r1 (step 80, 2.0 s, S3TL): ZMP 12.0 / 18.4 mm, lean +0.2°, knee back 16.5°, τ p99 0.118 / 0.078 / 0.071 N·m, standing 14.5 mm, pass"
+  tempo: "analysis/tempo.py: r1 steps 70-100 x cycles 1.8-2.0 x S2T / S2TL / S3TL / H1TL -> out/analysis/tempo.json; nominal S3TL 80 mm 2.0 s planned peak q̇ 185 / 301 / 238 °/s"
+  phase2: "all checks pass (ankle hard stops at -35 / +35°, interference sweep 108 poses); r1 419.8 g, standing CoM 125.6 mm"
+  train_assets: "check_model ALL PASS (build/20261112-171314_r1_419.8g)"
+  train_v14: "final r1 policy (80 mm, 2.0 s, S3TL): measured ZMP 10.6 mm, slide 81.3 mm, heel lift 33°, drift 8.2 mm/m; robustness 100 %"

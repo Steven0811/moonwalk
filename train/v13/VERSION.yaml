@@ -3,7 +3,7 @@ status: frozen
 parent: v12               # copied from v12 (frozen 2026-11-11 at 4d4247e) without runs/; v12 final r1 policy (s70lean model_9782.pt) in runs/init/r1/
 created: 2026-11-11
 frozen: 2026-11-12
-git_commit: null
+git_commit: 5a1e2bd
 scope: "cad/v4 r1 only (user 2026-11-11): make the gait look like the human moonwalk in example-video.mp4"
 snapshot:
   cad_version: v4

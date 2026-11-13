@@ -1,0 +1,38 @@
+# train/v14 — status and provenance (train/CLAUDE.md "Version status")
+status: frozen
+parent: v13               # copied from v13 (frozen 2026-11-12 at 5a1e2bd) without runs/ and snapshot/; v13 final r1 policy (s65lat3 model_12178.pt) in runs/init/r1/
+created: 2026-11-12
+frozen: 2026-11-13
+git_commit: null
+scope: "cad/v5 r1 (user 2026-11-12): every feasible change toward the human moonwalk of example-video.mp4"
+snapshot:
+  cad_version: v5
+  model_report_date: 2026-11-12
+  total_mass_g: {r1: 419.8}
+  robot_yaml_commit: null   # cad/v5 committed together with this freeze (see git_commit)
+  usd:                    # check_model: ALL PASS (Isaac Sim PhysX, dt 1 ms)
+    r1: snapshot/usd/20261112-171314_r1_419.8g
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v7 controller + rsl_rl PPO residual policy (as v11-v13)"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+results:
+  final_policy: runs/rl/20261113-102451_S3TL80h10_r1/model_23971.pt   # S3TL 80 mm 2.0 s, pelvis shift -1, w_margin 200, w_lateral 10 Huber
+  conditions: "1 env, 60 s, no harness, no viewer, Isaac Sim PhysX dt 1 ms, latency 5-10 ms, no randomization, cad/v5 r1 wheel (front + rear one-way axles)"
+  standing_60s: pass
+  slide_mm: 81.3            # target 80; L/R difference 8.1 %
+  zmp_margin_min_mm: 10.6   # p1 11.4, 0 % of the time < 10 mm; static (CoM) 4.8 / 21.3 mm reported only
+  support_slip_mm: {forward: 0.65, backward: 0.16}   # rolling-free point (v14 validate.py)
+  sole_pitch_p99_deg: 0.44
+  body_lean_mean_deg: 0.2
+  pelvis_pitch_deg: [-2.78, 3.59]   # FAIL at 7.1 s (ramp-in); after 8 s -2.74 .. +1.06
+  tracking_max_deg: 5.16            # FAIL at 5.3 s (ramp-in); after 8 s 4.19
+  joint_speed_p99_deg_s: 260
+  torque_p99_worst_nm: 0.141        # L_hip
+  lateral_drift_mm_per_m: 8.2       # heading +0.55° over 60 s
+  robustness: "64 envs, 60 s, full randomization, seed 7: standing 100 %, 0 falls, backward 2230-2847 mm, static margin median / worst 2.9 / -48.6 mm"
+  style_vs_human: "heel lift 33° (human ≈ 35), duty 0.78 (≈ 1.0), slide 0.54 leg (1.22), pelvis speed CoV 0.52 (0.49)"
+  mp4: runs/gait/wheel_20261113-125732_mp4_h10_r1/walk_wheel.mp4
