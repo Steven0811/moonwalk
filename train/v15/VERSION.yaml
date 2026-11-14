@@ -1,0 +1,26 @@
+# train/v15 — status and provenance (train/CLAUDE.md "Version status")
+status: frozen
+parent: v14               # copied from v14 (frozen 2026-11-13 at 607e292) without runs/ and snapshot/; start policy = v13 final r1 (s65lat3 model_12178.pt, cad/v4 r1) in runs/init/r1/
+created: 2026-11-13
+frozen: 2026-11-13
+git_commit: null
+scope: "cad/v6 r1 (= cad/v4 r1 + battery tray for 2S packs of 20-100 g, user 2026-11-13): the train/v13 gait with the battery not chosen"
+snapshot:
+  cad_version: v6
+  model_report_date: 2026-11-13
+  total_mass_g: {r1: 443.0}   # 60 g battery placeholder
+  robot_yaml_commit: null     # cad/v6 not committed yet (working tree 2026-11-13)
+  usd:                        # check_model: ALL PASS (Isaac Sim PhysX, dt 1 ms)
+    r1: snapshot/usd/20261113-153110_r1_443.0g
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v7 controller + rsl_rl PPO residual policy (as v11-v14)"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+results:
+  accepted: false
+  summary: "no policy reaches ZMP >= 10 mm (60 s, 1 env, 60 g battery): v13 as is 9.9, b65m50 9.8, b65m100 9.6, s7p1 9.7, s7p2 7.2, lf11p10 8.9, lf11p15 9.2 mm; every dip at the role swap (t_cyc 0.96 s); b65m100 played at pelvis shift 7 gives 10.9 mm but pelvis pitch 3.14 deg"
+  reason: "cad/v6's heavier / higher electronics stack leaves less than the 0.5 mm of tracking slack the 10.5 mm plan allows at the swap"
+  next: "user 2026-11-13: cad/v7 (cad/v4 r1 without strap bars) + train/v16 with the v13 policy"

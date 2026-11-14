@@ -1,0 +1,14 @@
+# cad/v6 — status and provenance (cad/CLAUDE.md "Version management")
+status: frozen
+parent: v4                # copied from cad/v4 (frozen 2026-11-12, 5a1e2bd) without out/; r1 only (cad/v5 frozen 2026-11-13, 607e292, is not the parent)
+created: 2026-11-13
+frozen: 2026-11-13
+git_commit: null
+used_by: [train/v15]
+scope: "cad/v4 r1 with a new battery tray (user 2026-11-13): the battery is not chosen; the tray takes most 2S packs up to 74 x 40 x 23 mm, 20-100 g (e.g. 2S LiPo 300-1500 mAh, 2S1P 18650), long side across, held by hook-and-loop straps, no holder"
+results:
+  phase1: "analysis/phase1b.py (nominal 40 mm, O4n): pass; ZMP 10.5 / 21.2 mm, m* 11.9 mm, lean +1.3°, τ p99 0.099 / 0.059 / 0.066 N·m; battery region Δy [-50, +60] mm at 20 / 60 / 100 g (m* 11.9 unchanged); standing 14.5 / 48.0 mm at every battery mass, CoM 122.3 / 131.6 / 139.3 mm"
+  battery_v13_gait: "analysis/battery.py (train/v13 gait S2Th4 65 mm 2.0 s): 20 of 24 pass; ZMP 10.5 mm (m* 12.1) everywhere, τ p99 <= 0.111 N·m; fails = lean 4.0-4.4° with >= 60 g at Δy -7 (rear): heavy packs go at Δy >= 0"
+  phase2: "all checks pass (interference sweep 107 poses, battery envelope over rail ±7 mm no overlap, hard stops, symmetry); r1 443.0 g with the 60 g placeholder, standing CoM 131.7 mm"
+  train_assets: "check_model ALL PASS (build/20261113-153110_r1_443.0g)"
+  train_v15: "not accepted: the v13 policy and six fine-tunes reach ZMP min 7.2-9.9 mm (< 10) at the role swap; user froze it 2026-11-13 and went to cad/v7"
