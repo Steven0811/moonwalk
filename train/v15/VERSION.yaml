@@ -3,7 +3,7 @@ status: frozen
 parent: v14               # copied from v14 (frozen 2026-11-13 at 607e292) without runs/ and snapshot/; start policy = v13 final r1 (s65lat3 model_12178.pt, cad/v4 r1) in runs/init/r1/
 created: 2026-11-13
 frozen: 2026-11-13
-git_commit: null
+git_commit: 2937f02
 scope: "cad/v6 r1 (= cad/v4 r1 + battery tray for 2S packs of 20-100 g, user 2026-11-13): the train/v13 gait with the battery not chosen"
 snapshot:
   cad_version: v6

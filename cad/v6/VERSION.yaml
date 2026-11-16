@@ -3,7 +3,7 @@ status: frozen
 parent: v4                # copied from cad/v4 (frozen 2026-11-12, 5a1e2bd) without out/; r1 only (cad/v5 frozen 2026-11-13, 607e292, is not the parent)
 created: 2026-11-13
 frozen: 2026-11-13
-git_commit: null
+git_commit: 2937f02
 used_by: [train/v15]
 scope: "cad/v4 r1 with a new battery tray (user 2026-11-13): the battery is not chosen; the tray takes most 2S packs up to 74 x 40 x 23 mm, 20-100 g (e.g. 2S LiPo 300-1500 mAh, 2S1P 18650), long side across, held by hook-and-loop straps, no holder"
 results:
