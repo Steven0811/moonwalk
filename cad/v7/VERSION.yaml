@@ -1,10 +1,10 @@
 # cad/v7 — status and provenance (cad/CLAUDE.md "Version management")
-status: open
+status: frozen
 parent: v4                # copied from cad/v4 (frozen 2026-11-12, 5a1e2bd) without out/; r1 only (cad/v5, cad/v6 are not the parent)
 created: 2026-11-13
-frozen: null
+frozen: 2026-12-15
 git_commit: null
-used_by: [train/v16]
+used_by: [train/v16, train/v17]
 scope: "cad/v4 r1 with the two battery strap bars removed from the tray (user 2026-11-13); everything else is cad/v4 r1, so the train/v13 policy stays valid. The battery is stuck to the bare floor with hook-and-loop or foam tape"
 results:
   phase1: "analysis/phase1b.py: identical to cad/v4's out/analysis/phase1.json (415.5 g, H 176.0, ZMP 10.5 / 21.2 mm, m* 11.9; phase 1 uses the mass budget, the bars are not in it)"
@@ -17,3 +17,5 @@ results:
   petg_toe_2026_11_15: "user: only PETG; toe wedge printed with the foot, 1 mm anti-slip layer stuck on its face (structure.foot.toe_grip); switch-over 10.00 deg unchanged; all checks pass; r1 417.8 g; USD build/20261115-004606_r1_417.8g check_model ALL PASS; toe friction 0.75 assumes the layer"
   print_tolerances_2026_11_15: "user: round holes print 0.5 mm small -> print.hole_comp 0.5 on every round hole in printed parts except the horn recesses; tolerance piece: servo pocket 0.10 per side (was 0.20), horn recess Ø16.3 = 0.15 kept, cut without hole_comp; all checks pass; r1 416.5 g; USD build/20261115-015512_r1_416.5g check_model ALL PASS"
   pocket_axial_2026_11_15: "user: hip-module pocket too small; servo_pocket_clearance_axial 0.30 per side along the shaft (printed vertical, bridged ceiling), others 0.10; all checks pass; r1 415.8 g; pockets 20.2 x 23.6 mm; USD build/20261115-141007_r1_415.8g check_model ALL PASS"
+  print_fixes_2026_11_24_to_12_08: "user, from the first assembly: heat-set insert holes -0.5 mm (M2 2.7, M2.5 3.1; tray bolt hole own screw_m25_clear 2.8), bearing / clutch seats -0.5 mm (bearing_press -0.55), faces 0.5 mm below every horn-mounted plate (structure.arm_face_below_horn 1.5: hip module, thigh at the knee, shank under the crank + crank hub), hip-module front column (output side) and thigh knee columns / face removed where the plates rubbed, wheel bore -0.3 mm (glue_clear -0.05, 0.1 mm press on the axle); every step: build.py all checks pass; final r1 415.4 g"
+  assembled: "user 2026-12-15: robot assembled from these parts; not re-imported into train/ (train/v16, v17 use the 2026-11-15 snapshot, 415.8 g)"

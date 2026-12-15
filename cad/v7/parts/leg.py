@@ -14,7 +14,7 @@ from params import P, servo_bands
 from parts import servo
 from parts.common import hr
 from parts.common import (Body, box, carve_joint, circle, cyl_x, horn_holes, lumped, poly, prism, rect,
-                          servo_frame, strip)
+                          servo_frame, strip, swept_strip)
 
 S = P.structure
 PR = P["print"]
@@ -111,8 +111,26 @@ def thigh() -> Body:
     # knee hard stops: shank arms swept over the knee range (knee axis is -X: a = -q)
     lo, hi = P.joints.knee_pitch.range
     sh = S.shank
-    body = carve_joint(body, (0, zk), hw, -sh.arm_bottom, -hi, -lo, [(-a1 - 0.5, -a0), (a0, a1 + 0.5)])
+    # user 2026-12-02: cut 0.5 mm deeper than the shank arms' inner face (S.arm_face_below_horn below the horn face)
+    af = b["horn_face"] - S.arm_face_below_horn
+    body = carve_joint(body, (0, zk), hw, -sh.arm_bottom, -hi, -lo, [(-a1 - 0.5, -af), (af, a1 + 0.5)])
     body = body - _servo_screws(zk, True) - _cable_channels(knee_servo_loc())
+    # user 2026-12-03 (marked on a screenshot): on the cable (idle-horn, +x) side, the free-standing column behind
+    # the horn slot (y < 0) (between the servo-pocket face and the recessed face at 13.0, below the cable channel) is removed;
+    # it faced the shank arm at 0.5 mm. Selected as the solid(s) of that band reaching below the knee axis.
+    x_pk = G.case[2] / 2 + PR.servo_pocket_clearance_axial
+    reg = body & box(x_pk, af, -(yu + yl + 1), 0.0, case_bot - 6, zk + 20)   # back column (y < 0)
+    for so in reg.solids():
+        bb = so.bounding_box()
+        if bb.min.Z < zk - 5:
+            body = body - box(bb.min.X - 0.01, bb.max.X + 0.01, bb.min.Y - 0.01, bb.max.Y + 0.01,
+                              bb.min.Z - 0.01, bb.max.Z + 0.01)
+    # user 2026-12-03 (marked on a screenshot): on the output-horn (-x) side, the face behind the horn slot (y < 0) under
+    # the shank-arm sweep (the 1.2 mm wall between the servo-pocket face and the recessed face at 13.0, from the bottom
+    # up to the sweep edge) is removed back to the pocket face. Limited to the sweep: the stop faces stay.
+    sw = swept_strip((0, zk), hw, -sh.arm_bottom + S.sweep_tip_clearance, -hi, -lo) + circle((0, zk), hw + S.hub_clearance)
+    body = body - (prism(sw, -af - 0.01, -x_pk) & box(-af - 0.02, -x_pk + 0.01, -(yu + yl + 1), 0.0,
+                                                       case_bot - 6, zk + 40))
     return Body("thigh", body, "petg_structural", printed=True, print_rot=(0, 90, 0),
                 note="print on its side (X vertical)")
 
@@ -174,8 +192,12 @@ def _shank_split_cached(ankle_range: tuple, L2: float):
     # up into the cap); crank direction at ankle q is (cos q, sin q) = the 'down' strip rotated by 90° + q
     k = S.linkage
     lo, hi = ankle_range
+    # user 2026-12-02: down to S.arm_face_below_horn below the horn face (0.5 mm clear of the crank's inner face), and
+    # the crank hub (r = arm_half_width) too: it ran 0.2 mm from the side plate (13.3) outside the lobe sweep
+    af = b["horn_face"] - S.arm_face_below_horn
     body = carve_joint(body, (0, zs), k.lobe_radius, k.crank_length + k.lobe_radius, 90.0 + lo, 90.0 + hi,
-                       [(-a1 - 0.5, -a0 + 0.5)])               # strip to the lobe's far edge
+                       [(-a1 - 0.5, -af)])                     # strip to the lobe's far edge
+    body = body - cyl_x((0, zs), S.arm_half_width + S.hub_clearance, -a1 - 0.5, -af)
     # the inner side wall is a separate cover: the servo goes in from the inner side, outer horn first
     x_face = G.case[2] / 2 + PR.servo_pocket_clearance_axial
     cut = box(x_face, xw + 0.01, -yw - 0.01, yw + 0.01, bot - 0.01, sh.arm_bottom)

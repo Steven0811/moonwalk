@@ -1,0 +1,116 @@
+{
+ "source": {
+  "train_version": "v17",
+  "cad_version": "v7 (r1)",
+  "checkpoint": "runs/rl/20261117-152552_Q1/model_14675.pt",
+  "exported": "2026-12-15 10:48",
+  "tool": "train/v17/tools/export_handoff.py",
+  "sim_conditions": "1 env, nominal, servo latency 7.0 ms fixed, no observation noise, Isaac Sim 6.1 PhysX dt 1 ms, control 100 Hz"
+ },
+ "joint_order": [
+  "L_hip_pitch",
+  "L_knee_pitch",
+  "L_ankle_pitch",
+  "R_hip_pitch",
+  "R_knee_pitch",
+  "R_ankle_pitch"
+ ],
+ "dt": 0.01,
+ "t_startup": 2.0,
+ "cycle_s": 2.0,
+ "table_ticks": 7301,
+ "preview_ticks": 2,
+ "gate_s": [
+  4.2,
+  5.0
+ ],
+ "action_scale_rad": [
+  0.06981316953897476,
+  0.06981316953897476,
+  0.06981316953897476,
+  0.06981316953897476,
+  0.06981316953897476,
+  0.06981316953897476
+ ],
+ "q_lo_rad": [
+  -0.5235990285873413,
+  0.0,
+  -0.6108649969100952,
+  -0.5235990285873413,
+  0.0,
+  -0.6108649969100952
+ ],
+ "q_hi_rad": [
+  1.5708000659942627,
+  2.094399929046631,
+  0.5235990285873413,
+  1.5708000659942627,
+  2.094399929046631,
+  0.5235990285873413
+ ],
+ "q_stand_rad": [
+  0.269160658121109,
+  0.4376482367515564,
+  0.16848759353160858,
+  0.269160658121109,
+  0.4376482367515564,
+  0.16848759353160858
+ ],
+ "flat_ground": true,
+ "ki": 0.0,
+ "psi_w": 0.0,
+ "flat_on_rad": 0.017453292519943295,
+ "flat_off_rad": 0.06981317007977318,
+ "i_limit_rad": 0.05235987755982989,
+ "sag_ff_rad": -0.010471975511965976,
+ "load_on_rad": 0.17453292519943295,
+ "load_full_rad": 0.24434609527920614,
+ "obs_layout": [
+  [
+   "sin_phase",
+   1
+  ],
+  [
+   "cos_phase",
+   1
+  ],
+  [
+   "startup_progress",
+   1
+  ],
+  [
+   "q",
+   6
+  ],
+  [
+   "0.1*qd",
+   6
+  ],
+  [
+   "base",
+   6
+  ],
+  [
+   "act_prev_clipped",
+   6
+  ],
+  [
+   "projected_gravity_body",
+   3
+  ],
+  [
+   "angvel_body",
+   3
+  ],
+  [
+   "I_over_3deg",
+   2
+  ]
+ ],
+ "normalizer": "(obs - obs_mean) / (obs_std + 0.01)",
+ "activation": "elu",
+ "action_clip": 1.0,
+ "steps_logged": 7000,
+ "fell": false,
+ "backward_mm_end": 2778.463221155107
+}

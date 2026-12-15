@@ -8,7 +8,7 @@ from build123d import Pos
 
 from params import P, leg_plane_x, servo_bands
 from parts import servo
-from parts.common import (Body, box, carve_joint, cyl_x, lumped, rect, servo_frame)
+from parts.common import (Body, box, carve_joint, circle, cyl_x, lumped, prism, rect, servo_frame, swept_strip)
 from parts.common import hr as hole_r
 
 S = P.structure
@@ -45,8 +45,21 @@ def hip_module(side="L") -> Body:
                         H.bottom_z - 1, 0.0)
     # hip hard stops: thigh arm (hub r = hw, strip down to the thigh) swept over the hip range
     lo, hi = P.joints.hip_pitch.range
-    bands = [(xc - a1 - 0.5, xc - a0), (xc + a0, xc + a1 + 0.5)]
+    # user 2026-12-02: the sweep reaches arm_face_below_horn below the horn face (half the horn), i.e. 0.5 mm deeper
+    # than the arm's inner face, so the cradle faces under the arm are no longer flush with it (they rubbed)
+    af = b["horn_face"] - S.arm_face_below_horn
+    bands = [(xc - a1 - 0.5, xc - af), (xc + af, xc + a1 + 0.5)]
     shape = carve_joint(shape, (0.0, 0.0), S.arm_half_width, 60.0, lo, hi, bands)
+    # user 2026-12-03: on the output-horn side (-x of the leg plane) the column in front of the horn slot, under the
+    # thigh arm (the 1.2 mm wall between the servo pocket and the recessed face at 13.0), is removed back to the pocket
+    # face: it rubbed the thigh arm even at 0.5 mm. Limited to the arm sweep, so the stop faces are not touched.
+    hr0 = G.horn_diameter / 2 + S.hub_clearance
+    sw = swept_strip((0.0, 0.0), S.arm_half_width, 60.0 + S.sweep_tip_clearance, lo, hi) + \
+        circle((0.0, 0.0), S.arm_half_width + S.hub_clearance)
+    x_pk = G.case[2] / 2 + ca                                 # servo pocket face (along the shaft)
+    col = prism(sw, xc - af - 0.01, xc - x_pk) & box(xc - af - 0.02, xc - x_pk + 0.01, hr0 - 0.01,
+                                                         H.front_extent + 1, H.bottom_z - 1, top)
+    shape = shape - col
     # horn clearance through the horn bands, and slots for the horns while the servo slides in from below
     hr = G.horn_diameter / 2 + S.hub_clearance
     shape = shape - cyl_x((0, 0), hole_r(hr), xc - a0, xc + a0)
@@ -88,7 +101,7 @@ def pelvis_plate() -> Body:
     mx, my = S.tray.mount_xy
     for sx_ in (-1, 1):
         for sy_ in (-1, 1):
-            shape = shape - Pos(sx_ * mx, sy_ * my, (z0 + z1) / 2) * cyl_z(hole_r(PR.insert_m25_hole / 2 - 0.4), z1 - z0 + 2)
+            shape = shape - Pos(sx_ * mx, sy_ * my, (z0 + z1) / 2) * cyl_z(hole_r(PR.screw_m25_clear / 2), z1 - z0 + 2)
     # screw holes to the hip modules: M2.5 flat heads countersunk flush with the top (the tray floor lies on it)
     from build123d import Cone
     rc = PR.countersink_m25 / 2

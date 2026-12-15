@@ -1,0 +1,159 @@
+{
+ "env_cfg": {
+  "episode_length_s": 26.0,
+  "variant": "wheel",
+  "randomize_electronics": true,
+  "latency_ms": [
+   0.0,
+   15.0
+  ],
+  "cycle_s": 2.0,
+  "ramp_s": 6.0,
+  "action_scale_deg": [
+   4.0,
+   4.0,
+   4.0,
+   4.0,
+   4.0,
+   4.0
+  ],
+  "gate_s": [
+   4.2,
+   5.0
+  ],
+  "hold_max_s": 2.0,
+  "timing": "S2Th4",
+  "step_mm": 65.0,
+  "sag_ff_deg": -0.6,
+  "preview_ms": 20.0,
+  "flat_ground": true,
+  "pelvis_shift_mm": 6.0,
+  "obs_noise": true,
+  "reward": {
+   "v_target_mm_s": 32.5,
+   "v_sigma_mm_s": 26.0,
+   "v_min_mm_s": 13.0,
+   "v_filter_s": 0.05,
+   "margin_min_mm": 13.0,
+   "margin_kind": "zmp_c",
+   "zmp_filter_s": 0.025,
+   "w_track": 1.0,
+   "w_stall": 3.0,
+   "w_pitch_rate": 0.3,
+   "w_margin": 100.0,
+   "w_slip": 0.5,
+   "w_action": 0.1,
+   "w_rate": 0.5,
+   "w_torque": 0.05,
+   "w_lateral": 3.0,
+   "lateral_huber": false,
+   "w_jspeed": 0.0,
+   "jspeed_free_deg_s": 260.0,
+   "w_sole": 0.5,
+   "w_lean": 2.0,
+   "lean_free_mm": 9.0,
+   "w_pitch": 1.0,
+   "w_sym": 10.0,
+   "sym_free_mm": 1.5,
+   "w_vslide": 0.0,
+   "vslide_free_mm_s": 10.0,
+   "vslide_scale_mm_s": 20.0,
+   "w_bob": 1.0,
+   "bob_scale_mm": 1.5,
+   "w_posc": 3.0,
+   "posc_scale_deg": 0.6,
+   "w_vjit": 0.0,
+   "vjit_scale_mm_s": 5.0,
+   "sway_ema_s": 2.0,
+   "vjit_slow_s": 0.15,
+   "sway_on_s": 2.0,
+   "w_alive": 0.5,
+   "sq_cap": 5.0,
+   "fall_penalty": 50.0
+  }
+ },
+ "agent_cfg": {
+  "seed": 11,
+  "device": "cuda:0",
+  "num_steps_per_env": 32,
+  "init_at_random_ep_len": false,
+  "max_iterations": 400,
+  "empirical_normalization": {},
+  "obs_groups": {
+   "actor": [
+    "policy"
+   ],
+   "critic": [
+    "critic"
+   ]
+  },
+  "clip_actions": 1.0,
+  "check_for_nan": true,
+  "save_interval": 50,
+  "experiment_name": "moonwalk_v5_residual",
+  "run_name": "",
+  "logger": "tensorboard",
+  "neptune_project": "isaaclab",
+  "wandb_project": "isaaclab",
+  "resume": false,
+  "load_run": ".*",
+  "load_checkpoint": "model_.*.pt",
+  "class_name": "OnPolicyRunner",
+  "actor": {
+   "class_name": "MLPModel",
+   "hidden_dims": [
+    256,
+    128,
+    64
+   ],
+   "activation": "elu",
+   "obs_normalization": true,
+   "distribution_cfg": {
+    "class_name": "GaussianDistribution",
+    "init_std": 0.25,
+    "std_type": "scalar"
+   }
+  },
+  "critic": {
+   "class_name": "MLPModel",
+   "hidden_dims": [
+    512,
+    256,
+    128
+   ],
+   "activation": "elu",
+   "obs_normalization": true,
+   "distribution_cfg": null
+  },
+  "algorithm": {
+   "class_name": "PPO",
+   "num_learning_epochs": 5,
+   "num_mini_batches": 4,
+   "learning_rate": 0.0003,
+   "schedule": "adaptive",
+   "gamma": 0.99,
+   "lam": 0.95,
+   "entropy_coef": 0.002,
+   "desired_kl": 0.01,
+   "max_grad_norm": 1.0,
+   "optimizer": "adam",
+   "value_loss_coef": 1.0,
+   "use_clipped_value_loss": true,
+   "clip_param": 0.2,
+   "normalize_advantage_per_mini_batch": false,
+   "share_cnn_encoders": false,
+   "use_mixed_precision": false,
+   "rnd_cfg": null,
+   "symmetry_cfg": null
+  },
+  "torch_compile_mode": null,
+  "policy": {}
+ },
+ "num_envs": 2048,
+ "randomization": "robustness ranges (friction \u00b130 %, mass \u00b115 %, electronics \u00b150 %/\u00b11 cm, latency 0-15 ms, backlash 0-1\u00b0, rolling resistance \u00b150 %)",
+ "rsl_rl": "5.5.1",
+ "reset_std": null,
+ "physics": "isaacsim_physx dt 1 ms, control 100 Hz",
+ "resume": "runs/rl/20261117-121526_P2/model_14276.pt",
+ "structure": "r1"
+}

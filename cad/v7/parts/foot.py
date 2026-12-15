@@ -220,7 +220,7 @@ def wheel_set(variant: str | None = None) -> list[Body]:
         x0, x1 = sorted((xa, xb))
         whl = cyl_x((0, 0), w.diameter / 2, x0, x1) - cyl_x((0, 0), hr(w.axle_diameter / 2 + ws.wheel.glue_clear), x0 - 1, x1 + 1)
         out.append(Body(f"wheel_{nm}", whl, "petg_structural", printed=True, print_rot=(0, 90, 0),
-                        note="one-piece PETG wheel, glued to the axle (bore Ø3.2: glue gap)"))
+                        note="one-piece PETG wheel, pressed + glued on the axle (bore Ø2.9, user 2026-12-08)"))
         xs0, xs1 = sorted((s * hb, xa))
         out.append(Body(f"axle_shim_{nm}", ring_x((0, 0), sh.D, sh.d, xs0, xs1), "purchased", mass=sh.mass,
                         mirror="rotate", note=f"{sh.name} between the wheel and the block end"))

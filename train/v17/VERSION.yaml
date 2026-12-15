@@ -1,0 +1,37 @@
+# train/v17 — status and provenance (train/CLAUDE.md "Version status")
+status: frozen
+parent: v16               # copied from v16 (frozen 2026-11-17 at ad81ece) without runs/; same cad/v7 snapshot; start policy = v13 final r1 (model_12178.pt) in runs/init/r1/
+created: 2026-11-17
+frozen: 2026-12-15
+git_commit: null
+scope: "cad/v7 r1 (user 2026-11-17): less pelvis sway, and a walk as close as possible to example.mp4"
+snapshot:
+  cad_version: v7
+  model_report_date: 2026-11-15   # = train/v16 snapshot (copied)
+  total_mass_g: {r1: 415.8}
+  robot_yaml_commit: ad81ece
+  usd:                        # check_model: ALL PASS (Isaac Sim PhysX, dt 1 ms)
+    r1: snapshot/usd/20261115-141007_r1_415.8g
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+controller: "v7 controller + rsl_rl PPO residual policy (as v11-v14)"
+rl:
+  library: rsl-rl-lib 5.5.1 (Isaac Lab 3.0 isaaclab_rl wrapper)
+results:
+  policy: runs/rl/20261117-152552_Q1/model_14675.pt
+  zmp_min_mm_latency_5_10: [10.02, 11.17, 11.10, 10.87, 11.35, 11.17]
+  robust_64env: 64/64 standing, backward mean 2446 mm (runs/robustness/rl_random_64env_20261117-174447_rob64Q1_r1)
+  mp4: runs/gait/wheel_20261117-174447_mp4Q1_r1/walk_wheel.mp4
+  pelvis_pitch_p2p_deg: 0.70-0.89 (v13 policy 2.0)
+  z_bob_mm: 3.33 (v13 policy 4.15)
+  lateral_drift_mm_per_m: 38-83 (v13 policy 2-30)
+  conditions: "60 s, 1 env, nominal, fixed servo latency 5-10 ms, no harness, Isaac Sim PhysX dt 1 ms, rsl-rl-lib 5.5.1"
+  accepted: "user froze v17 on 2026-12-15 with Q1 as the final policy (robot assembled; next: real robot, firmware/handoff/)"
+handoff:
+  tool: tools/export_handoff.py
+  output: firmware/handoff/data (ref_table.npz, params.json, actor.npz, reference_log.npz, targets_100hz.csv, q1_model_14675.pt)
+  run: "Q1, 70 s (2 s start-up + 68 s), 1 env, nominal, latency 7 ms, no noise: no fall, 2778 mm backward"
+  numpy_port_check: "firmware/handoff/reference/moonwalk_ref.py replays the run: max |numpy - sim| targets 3.7e-6 deg, actor output 3.6e-7"
+  note: "snapshot is cad/v7 as of 2026-11-15 (415.8 g); the later cad/v7 print fixes (holes, recesses, columns, wheel bore) change the model by < 0.5 g and were not re-imported"

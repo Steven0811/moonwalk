@@ -3,7 +3,7 @@ status: frozen
 parent: v15               # copied from v15 (frozen 2026-11-13 at 2937f02) without runs/ and snapshot/; start policy = v13 final r1 (s65lat3 model_12178.pt, cad/v4 r1) in runs/init/r1/
 created: 2026-11-14
 frozen: 2026-11-17
-git_commit: null
+git_commit: ad81ece
 scope: "cad/v7 r1 (= cad/v4 r1 without the tray's strap bars, user 2026-11-13): the train/v13 policy on the bar-less tray"
 snapshot:
   cad_version: v7

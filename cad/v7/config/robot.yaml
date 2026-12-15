@@ -194,6 +194,10 @@ structure:
   horn_screw_clear_radius: 3.0   # centre hole in horn-mounted plates: stock horn screw head (Ø5, +0.8 mm)
   hub_clearance: 0.6        # radial gap between a parent and a child hub / horn
   sweep_tip_clearance: 1.0  # radial gap at the tip of a swept strip
+  arm_face_below_horn: 1.5  # user 2026-12-02: wherever a horn-mounted plate (thigh arms at the hip, shank arms at the knee,
+                            # ankle crank) sweeps past its parent, the parent's faces sit this far below the horn face (half
+                            # the 3 mm horn): x = ±(14.5 - 1.5) = ±13.0, 0.5 mm clear of the plate's inner face at 13.5.
+                            # Was flush (hip, knee) or 0.2 mm (side plate 13.3 at the crank hub): the plates rubbed
   side_plate: [11.7, 13.3]  # servo-case side plates (between case face and arm band, outside the horn)
   pocket_wall: 1.8          # wall around servo pockets (front/back/top)
   cable_access: {margin: 1.0, length: 12.0}   # cad/v7: window over each servo socket, straight out along the shaft (plug pushed in before the next link is mounted): socket + margin per side, length from the case face
@@ -287,7 +291,8 @@ structure:
     shim: {name: "shim 3 x 4.5 x 0.3", d: 3.0, D: 4.5, t: 0.3, mass: 0.03}
     # cad/v7 (user 2026-11-14): one-piece PETG wheel glued to the axle (was a PETG hub + NBR O-ring + M2 grub screw).
     # The two glued wheels lock the axle to the wheels (the clutch's lock reaches the floor) and locate it axially.
-    wheel: {glue_clear: 0.1}   # radial glue gap on the Ø3 axle (bore Ø3.2); ream to fit if the print shrinks the hole
+    wheel: {glue_clear: -0.05}   # radial gap on the Ø3 axle. user 2026-12-08: bore 0.3 mm smaller, Ø3.2 -> Ø2.9 (cut Ø3.4 with
+                                 # hole_comp; printed ≈ Ø2.9 at this printer's −0.5 mm: 0.1 mm interference on the Ø3 axle, press + glue)
   wiring: {base_link: 15.0, thigh: 3.0, shank: 2.0}
   leg_mass_per_mm: 0.15     # v4 phase 1: printed thigh / shank mass per mm of extra length (tube walls + wiring), estimate   # lumped extra wiring mass (g) beyond the servo leads
   fasteners:     # unit masses (g)
@@ -474,13 +479,15 @@ print:
   horn_recess_clearance: 0.15    # radial, on the horn locating recess (user 2026-11-15, tolerance piece: the Ø16.3 recess fits = this value;
                                  # cut at this size WITHOUT hole_comp: the tolerance piece calibrates the printed size directly)
   horn_recess_depth: 1.0
-  bearing_press: -0.05           # bore = bearing OD + this (negative = interference)
-  insert_m2_hole: 3.2            # heat-set insert M2 x 3 mm
+  bearing_press: -0.55           # bore = bearing OD + this (negative = interference); user 2026-11-24: -0.05 -> -0.55 (every bearing / clutch
+                                 # seat 0.5 mm smaller; hole_comp 0.5 is still added, so the cut is OD - 0.05)
+  insert_m2_hole: 2.7            # heat-set insert M2 x 3 mm (user 2026-11-24: 3.2 -> 2.7, 0.5 mm smaller; hole_comp is still added on top)
   insert_m2_depth: 4.0
-  insert_m25_hole: 3.6
+  insert_m25_hole: 3.1           # heat-set insert M2.5 (user 2026-11-24: 3.6 -> 3.1, 0.5 mm smaller; hole_comp is still added on top)
   insert_m25_depth: 4.0          # heat-set insert M2.5 x 4
   countersink_m25: 5.2           # 90° countersink Ø for M2.5 flat-head screws (DIN 7991 head Ø5.0)
   screw_m2_clear: 2.3
+  screw_m25_clear: 2.8           # M2.5 through-hole (pelvis-plate tray bolts); was derived as insert_m25_hole - 0.8 = 2.8 before 2026-11-24
   screw_m2_tap: 1.7              # self-tapping into the servo case / horn
   screw_head_d: 3.8
   screw_head_h: 1.6
