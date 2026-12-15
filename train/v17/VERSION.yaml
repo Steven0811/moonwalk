@@ -3,7 +3,7 @@ status: frozen
 parent: v16               # copied from v16 (frozen 2026-11-17 at ad81ece) without runs/; same cad/v7 snapshot; start policy = v13 final r1 (model_12178.pt) in runs/init/r1/
 created: 2026-11-17
 frozen: 2026-12-15
-git_commit: null
+git_commit: a9a5b6b
 scope: "cad/v7 r1 (user 2026-11-17): less pelvis sway, and a walk as close as possible to example.mp4"
 snapshot:
   cad_version: v7
