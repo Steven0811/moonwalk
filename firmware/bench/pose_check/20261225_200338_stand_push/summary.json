@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-25T20:03:38",
+  "label": "stand",
+  "outcome": "done",
+  "conditions": {
+    "push_test": true,
+    "imu_dropout_loops": 0,
+    "supply": "bench PSU via buck module",
+    "loop_hz": 49.8,
+    "imu_mount": {
+      "level_g": [
+        0.0298,
+        0.08206,
+        0.99618
+      ],
+      "pitch_axis": [
+        0.99792,
+        0.05454,
+        -0.03434
+      ],
+      "date": "2026-12-25T16:24:33; level moved to the zero-pose play-band centre: -0.97 deg, then -2.26 deg (mean of the push tests 16:47-17:06), total -3.23 deg",
+      "chip": "MPU-6500 / clone"
+    },
+    "servo_pid": "factory",
+    "conventions": "lean + = pelvis leaning forward (IMU); foot pitch + = toe up, = -lean + hip - knee + ankle (measured); err = goal - reading"
+  },
+  "result": {
+    "lean_deg": {
+      "mean": -1.912,
+      "min": -5.161,
+      "max": -0.684,
+      "range": 4.477
+    },
+    "side_deg": {
+      "mean": -0.09,
+      "min": -0.48,
+      "max": 0.563,
+      "range": 1.044
+    },
+    "foot_pitch_deg": {
+      "L": {
+        "mean": 0.584,
+        "min": -0.645,
+        "max": 3.667,
+        "range": 4.312
+      },
+      "R": {
+        "mean": 1.259,
+        "min": 0.157,
+        "max": 4.282,
+        "range": 4.126
+      }
+    },
+    "joints": {
+      "R_hip_pitch": {
+        "goal_deg": {
+          "mean": 15.381,
+          "min": 15.381,
+          "max": 15.381,
+          "range": 0.0
+        },
+        "pos_deg": {
+          "mean": 15.103,
+          "min": 14.854,
+          "max": 15.205,
+          "range": 0.352
+        },
+        "err_deg": {
+          "mean": 0.277,
+          "min": 0.176,
+          "max": 0.527,
+          "range": 0.352
+        },
+        "load": {
+          "mean": 29.254,
+          "min": 20,
+          "max": 52,
+          "range": 32
+        },
+        "current": {
+          "mean": 39.081,
+          "min": 29,
+          "max": 59,
+          "range": 30
+        },
+        "temp": {
+          "mean": 25.233,
+          "min": 25,
+          "max": 26,
+          "range": 1
+        }
+      },
+      "R_knee_pitch": {
+        "goal_deg": {
+          "mean": 25.049,
+          "min": 25.049,
+          "max": 25.049,
+          "range": 0.0
+        },
+        "pos_deg": {
+          "mean": 24.818,
+          "min": 24.697,
+          "max": 24.873,
+          "range": 0.176
+        },
+        "err_deg": {
+          "mean": 0.23,
+          "min": 0.176,
+          "max": 0.352,
+          "range": 0.176
+        },
+        "load": {
+          "mean": -24.962,
+          "min": -36,
+          "max": -15,
+          "range": 21
+        },
+        "current": {
+          "mean": 16832.199,
+          "min": 0,
+          "max": 32780,
+          "range": 32780
+        },
+        "temp": {
+          "mean": 26.0,
+          "min": 26,
+          "max": 26,
+          "range": 0
+        }
+      },
+      "R_ankle_pitch": {
+        "goal_deg": {
+          "mean": 9.668,
+          "min": 9.668,
+          "max": 9.668,
+          "range": 0.0
+        },
+        "pos_deg": {
+          "mean": 9.062,
+          "min": 8.965,
+          "max": 9.141,
+          "range": 0.176
+        },
+        "err_deg": {
+          "mean": 0.606,
+          "min": 0.527,
+          "max": 0.703,
+          "range": 0.176
+        },
+        "load": {
+          "mean": 59.168,
+          "min": 52,
+          "max": 68,
+          "range": 16
+        },
+        "current": {
+          "mean": 67.052,
+          "min": 59,
+          "max": 76,
+          "range": 17
+        },
+        "temp": {
+          "mean": 26.0,
+          "min": 26,
+          "max": 26,
+          "range": 0
+        }
+      },
+      "L_hip_pitch": {
+        "goal_deg": {
+          "mean": 15.381,
+          "min": 15.381,
+          "max": 15.381,
+          "range": 0.0
+        },
+        "pos_deg": {
+          "mean": 15.298,
+          "min": 15.205,
+          "max": 15.381,
+          "range": 0.176
+        },
+        "err_deg": {
+          "mean": 0.083,
+          "min": 0.0,
+          "max": 0.176,
+          "range": 0.176
+        },
+        "load": {
+          "mean": -2.197,
+          "min": -25,
+          "max": 17,
+          "range": 42
+        },
+        "current": {
+          "mean": 16.647,
+          "min": 4,
+          "max": 28,
+          "range": 24
+        },
+        "temp": {
+          "mean": 25.0,
+          "min": 25,
+          "max": 25,
+          "range": 0
+        }
+      },
+      "L_knee_pitch": {
+        "goal_deg": {
+          "mean": 25.049,
+          "min": 25.049,
+          "max": 25.049,
+          "range": 0.0
+        },
+        "pos_deg": {
+          "mean": 24.914,
+          "min": 24.697,
+          "max": 24.961,
+          "range": 0.264
+        },
+        "err_deg": {
+          "mean": 0.135,
+          "min": 0.088,
+          "max": 0.352,
+          "range": 0.264
+        },
+        "load": {
+          "mean": 8.18,
+          "min": 0,
+          "max": 36,
+          "range": 36
+        },
+        "current": {
+          "mean": 24.82,
+          "min": 17,
+          "max": 48,
+          "range": 31
+        },
+        "temp": {
+          "mean": 26.0,
+          "min": 26,
+          "max": 26,
+          "range": 0
+        }
+      },
+      "L_ankle_pitch": {
+        "goal_deg": {
+          "mean": 9.668,
+          "min": 9.668,
+          "max": 9.668,
+          "range": 0.0
+        },
+        "pos_deg": {
+          "mean": 8.288,
+          "min": 8.086,
+          "max": 8.438,
+          "range": 0.352
+        },
+        "err_deg": {
+          "mean": 1.38,
+          "min": 1.23,
+          "max": 1.582,
+          "range": 0.352
+        },
+        "load": {
+          "mean": -129.634,
+          "min": -148,
+          "max": -111,
+          "range": 37
+        },
+        "current": {
+          "mean": 8092.672,
+          "min": 0,
+          "max": 32787,
+          "range": 32787
+        },
+        "temp": {
+          "mean": 26.426,
+          "min": 26,
+          "max": 27,
+          "range": 1
+        }
+      }
+    },
+    "n_rows": 997,
+    "duration_s": 20.011,
+    "push_slopes": {
+      "foot_L_per_lean": -0.964,
+      "foot_R_per_lean": -0.969,
+      "R_hip_pitch_pos_per_lean": 0.013,
+      "R_knee_pitch_pos_per_lean": -0.011,
+      "R_ankle_pitch_pos_per_lean": 0.006,
+      "L_hip_pitch_pos_per_lean": 0.02,
+      "L_knee_pitch_pos_per_lean": -0.029,
+      "L_ankle_pitch_pos_per_lean": -0.014
+    }
+  }
+}

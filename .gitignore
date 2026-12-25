@@ -15,3 +15,14 @@ train/assets/build/
 
 .vscode/
 cad/v*/out/analysis/*.gif
+
+# firmware/: PlatformIO build output
+firmware/**/.pio/
+
+# firmware/: vendor datasheets stay local (third-party documents)
+firmware/docs/*.pdf
+# firmware/bench/: raw logs of the earlier rule-based / slow-gait / stand tests stay local (summaries are kept)
+firmware/bench/gait_hung/**/*.csv
+firmware/bench/slow_gait/**/*.csv
+firmware/bench/ready_pose/**/*.csv
+firmware/bench/stand_hold/**/*.csv

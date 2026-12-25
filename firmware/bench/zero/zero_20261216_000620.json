@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-16T00:06:20",
+  "pose": "zero pose (legs straight, soles flat on a board), torque off, held by hand",
+  "sample_s": 1.0,
+  "joints": {
+    "R_hip_pitch": {
+      "id": 1,
+      "raw_zero": 1867.7,
+      "samples": [
+        1867.0,
+        1868.0,
+        1868.0
+      ],
+      "spread_counts": 1.0,
+      "spread_deg": 0.09
+    },
+    "R_knee_pitch": {
+      "id": 2,
+      "raw_zero": 1884.0,
+      "samples": [
+        1884.0,
+        1884.0,
+        1884.0
+      ],
+      "spread_counts": 0.0,
+      "spread_deg": 0.0
+    },
+    "R_ankle_pitch": {
+      "id": 3,
+      "raw_zero": 2012.0,
+      "samples": [
+        2012.0,
+        2012.0,
+        2012.0
+      ],
+      "spread_counts": 0.0,
+      "spread_deg": 0.0
+    },
+    "L_hip_pitch": {
+      "id": 4,
+      "raw_zero": 2203.0,
+      "samples": [
+        2203.0,
+        2203.0,
+        2203.0
+      ],
+      "spread_counts": 0.0,
+      "spread_deg": 0.0
+    },
+    "L_knee_pitch": {
+      "id": 5,
+      "raw_zero": 2220.1,
+      "samples": [
+        2220.2,
+        2220.0,
+        2220.0
+      ],
+      "spread_counts": 0.2,
+      "spread_deg": 0.02
+    },
+    "L_ankle_pitch": {
+      "id": 6,
+      "raw_zero": 1944.0,
+      "samples": [
+        1944.0,
+        1944.0,
+        1944.0
+      ],
+      "spread_counts": 0.0,
+      "spread_deg": 0.0
+    }
+  },
+  "warnings": [
+    "R_hip_pitch raw_zero 1868 is more than 82 counts from 2048",
+    "R_knee_pitch raw_zero 1884 is more than 82 counts from 2048",
+    "L_hip_pitch raw_zero 2203 is more than 82 counts from 2048",
+    "L_knee_pitch raw_zero 2220 is more than 82 counts from 2048",
+    "L_ankle_pitch raw_zero 1944 is more than 82 counts from 2048"
+  ],
+  "raw_samples": [
+    {
+      "1": {
+        "mean": 1867.0,
+        "min": 1867,
+        "max": 1867,
+        "n": 51
+      },
+      "2": {
+        "mean": 1884.0,
+        "min": 1884,
+        "max": 1884,
+        "n": 51
+      },
+      "3": {
+        "mean": 2012.0,
+        "min": 2012,
+        "max": 2012,
+        "n": 51
+      },
+      "4": {
+        "mean": 2203.0,
+        "min": 2203,
+        "max": 2203,
+        "n": 51
+      },
+      "5": {
+        "mean": 2220.176470588235,
+        "min": 2220,
+        "max": 2221,
+        "n": 51
+      },
+      "6": {
+        "mean": 1944.0,
+        "min": 1944,
+        "max": 1944,
+        "n": 51
+      }
+    },
+    {
+      "1": {
+        "mean": 1868.0,
+        "min": 1868,
+        "max": 1868,
+        "n": 51
+      },
+      "2": {
+        "mean": 1884.0,
+        "min": 1884,
+        "max": 1884,
+        "n": 51
+      },
+      "3": {
+        "mean": 2012.0,
+        "min": 2012,
+        "max": 2012,
+        "n": 51
+      },
+      "4": {
+        "mean": 2203.0,
+        "min": 2203,
+        "max": 2203,
+        "n": 51
+      },
+      "5": {
+        "mean": 2220.0,
+        "min": 2220,
+        "max": 2220,
+        "n": 51
+      },
+      "6": {
+        "mean": 1944.0,
+        "min": 1944,
+        "max": 1944,
+        "n": 51
+      }
+    },
+    {
+      "1": {
+        "mean": 1868.0,
+        "min": 1868,
+        "max": 1868,
+        "n": 51
+      },
+      "2": {
+        "mean": 1884.0,
+        "min": 1884,
+        "max": 1884,
+        "n": 51
+      },
+      "3": {
+        "mean": 2012.0,
+        "min": 2012,
+        "max": 2012,
+        "n": 51
+      },
+      "4": {
+        "mean": 2203.0,
+        "min": 2203,
+        "max": 2203,
+        "n": 51
+      },
+      "5": {
+        "mean": 2220.0,
+        "min": 2220,
+        "max": 2220,
+        "n": 51
+      },
+      "6": {
+        "mean": 1944.0,
+        "min": 1944,
+        "max": 1944,
+        "n": 51
+      }
+    }
+  ]
+}

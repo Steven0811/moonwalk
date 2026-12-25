@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-22T21:48:38",
+  "step": "2 R up",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "D": 35.0,
+    "theta": 12.0,
+    "H": 172.0,
+    "min_margin_mm": 8.96,
+    "ranges": {
+      "hip": [
+        -3.5,
+        27.0
+      ],
+      "knee": [
+        23.5,
+        44.8
+      ],
+      "ankle": [
+        1.7,
+        27.3
+      ]
+    },
+    "max_tau_nm": 0.088
+  },
+  "result": {
+    "step": "2 R up",
+    "outcome": "done",
+    "ran_s": 20.0097,
+    "duration_s": 20.0,
+    "peak_joint_dps": 2.19,
+    "planned_min_margin_mm": 8.96,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 0.687,
+        "max_temp_C": 27
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 1.078,
+        "max_temp_C": 27
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 1.319,
+        "max_temp_C": 27
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 0.809,
+        "max_temp_C": 28
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 1.02,
+        "max_temp_C": 27
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 0.791,
+        "max_temp_C": 27
+      }
+    },
+    "max_imu_tilt_change_deg": 2.46
+  }
+}

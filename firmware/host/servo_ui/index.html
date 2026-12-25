@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonwalk servos</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1d2330; --muted: #6b7385; --line: #e3e6ec;
+    --ok: #1f9d55; --warn: #c98a00; --bad: #d93025; --accent: #2f6fde; --off: #9aa1ae;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171c; --card: #1c2027; --ink: #e8ebf0; --muted: #9098a8; --line: #2b313b; --off: #5d6471; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+           padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .meta { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--off); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  .spacer { flex: 1; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px;
+           padding: 5px 10px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  #stop { background: var(--bad); color: #fff; border: none; font-weight: 700; padding: 9px 22px; font-size: 15px; letter-spacing: .5px; }
+  input[type=number] { font: inherit; width: 70px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px;
+                       background: var(--bg); color: var(--ink); }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; padding: 16px 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .card.offline { opacity: .55; }
+  .top { display: flex; align-items: baseline; gap: 8px; }
+  .name { font-weight: 600; }
+  .id { color: var(--muted); }
+  .pill { margin-left: auto; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--line); color: var(--muted); }
+  .pill.on { background: var(--accent); color: #fff; }
+  .pill.bad { background: var(--bad); color: #fff; }
+  .angle { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 6px 0 0; }
+  .angle small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin: 10px 0; }
+  .grid div { font-variant-numeric: tabular-nums; }
+  .grid span { display: block; font-size: 11px; color: var(--muted); }
+  .warn { color: var(--warn); font-weight: 600; } .hot { color: var(--bad); font-weight: 700; }
+  input[type=range] { width: 100%; margin: 6px 0; accent-color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  #step1 { margin: 16px 20px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px 12px; }
+  #step1 summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+  .task { border-top: 1px solid var(--line); padding: 10px 0; }
+  .task h3 { font-size: 13px; margin: 0 0 4px; }
+  .task p { margin: 2px 0 6px; color: var(--muted); font-size: 12px; }
+  table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  th, td { padding: 3px 10px 3px 0; text-align: right; } th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; }
+  .pass { color: var(--ok); font-weight: 700; } .fail { color: var(--bad); font-weight: 700; }
+  .signrow { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  button.sel { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #imu { margin: 16px 20px 0; }
+  #imu .grid { grid-template-columns: repeat(4, 1fr); }
+  .axis { font-variant-numeric: tabular-nums; }
+  #events { margin: 0 20px 20px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            font: 12px/1.5 ui-monospace, monospace; max-height: 160px; overflow: auto; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Moonwalk servos</h1>
+  <span class="meta"><span id="conn" class="dot"></span><span id="connText">connecting…</span></span>
+  <span class="meta" id="loop"></span>
+  <span class="meta">max speed <input type="number" id="maxSpeed" min="1" max="200" step="5"> °/s</span>
+  <button id="allOn">All torque ON (hold)</button>
+  <button id="goZero" title="ramps all joints to 0 deg at <= 30 deg/s; knees stop at their 2 deg soft limit">All → zero pose</button>
+  <span class="spacer"></span>
+  <button id="stop" title="Space">STOP — all torque off (Space)</button>
+</header>
+<details id="step1" open>
+  <summary>Step 1 — bring-up and calibration (robot hung, feet off the floor)</summary>
+  <div class="task">
+    <h3>1-2 EEPROM backup (read only, nothing moves)</h3>
+    <p>Reads registers 0–70 of every servo twice and saves them to firmware/bench/servo_eeprom_original.yaml (never overwritten).</p>
+    <div class="row"><button id="eeBtn">Back up EEPROM</button><span class="meta" id="eeStatus"></span></div>
+  </div>
+  <div class="task">
+    <h3>1-3 Zero pose</h3>
+    <p>STOP first (all torque off). Hold the robot with both legs straight and both soles flat on a board, then record.
+       Let go, set it up again, record again — at least 3 samples, then save.</p>
+    <div class="row">
+      <button id="zSample">Record zero sample (1 s)</button>
+      <span class="meta" id="zCount"></span>
+      <button id="zSave">Save raw_zero to calibration.yaml</button>
+      <button id="zClear">Clear samples</button>
+    </div>
+    <div id="zTable"></div>
+  </div>
+  <div class="task">
+    <h3>1-4 Signs</h3>
+    <p>One joint at a time: bend the leg by hand to a middle pose (knee ~30°, nothing at a limit — never from the zero pose),
+       Torque ON, press +5°, watch the direction, then set the sign on that card. Torque OFF before changing a sign.
+       Positive: hip = leg forward, knee = bends (heel back), ankle = toe up.</p>
+  </div>
+  <div class="task">
+    <h3>1-5 Standing pose, hold 30 s</h3>
+    <p id="standInfo"></p>
+    <div class="row"><label>speed <select id="standSpeed"><option value="1">1× (30°/s)</option><option value="0.5">0.5× (15°/s)</option><option value="0.25">0.25× (7.5°/s)</option><option value="0.1">0.1× (3°/s)</option></select></label><button id="standBtn">Start stand test</button><span class="meta" id="standStatus"></span></div>
+    <div id="standTable"></div>
+  </div>
+</details>
+<section id="ready" class="card">
+  <div class="top"><span class="name">Moonwalk-ready pose — slow, statically stable</span><span class="pill" id="rdPill">—</span></div>
+  <p class="note">From the standing pose (run the stand test first): (A) both feet flat, the back foot rolls backward on its
+    wheels while the pelvis lowers; (B) the toe foot rocks forward about its front axle onto the toe pad. The pelvis
+    fore-aft position is planned so the CoM stays deep inside the support area (cad/v7 r1 static model). Hip and knee follow
+    the plan, the ankles are computed from the measured hip and knee. Aborts and holds on STOP / torque off / missing servo /
+    IMU tilt change &gt; 20°. Try it hung first, then on the floor with a hand ready.</p>
+  <div class="row">
+    <label>toe foot <select id="rdToe"><option value="L">L</option><option value="R">R</option></select></label>
+    <label>back foot slides <input type="number" id="rdBack" value="30" min="5" max="40" step="5"> mm</label>
+    <label>toe angle <input type="number" id="rdTheta" value="14" min="4" max="16" step="1"> °</label>
+    <label>hip height <input type="number" id="rdHip" value="174" min="168" max="176" step="1"> mm</label>
+    <label>duration <input type="number" id="rdDur" value="30" min="8" max="180" step="5"> s</label>
+  </div>
+  <div class="row">
+    <button id="rdPreview">Preview plan</button>
+    <button id="rdGo">Go to ready pose</button>
+    <button id="rdBackBtn">Back to standing pose</button>
+  </div>
+  <div class="grid">
+    <div><span>state</span><b id="rdState">—</b></div>
+    <div><span>plan</span><b id="rdPlan">—</b></div>
+    <div><span>now</span><b id="rdNow">—</b></div>
+    <div><span>last run</span><b id="rdLast">—</b></div>
+  </div>
+</section>
+<section id="slow" class="card">
+  <div class="top"><span class="name">Slow moonwalk — stage by stage, statically stable</span><span class="pill" id="slPill">—</span></div>
+  <p class="note">Start from the standing pose (stand test). Each cycle: (1) toe foot down flat → (2) back foot up onto its toe →
+    (3) front foot rolls back past it, then the same with the feet swapped; the robot moves 2 × step back per cycle.
+    “Next stage” runs one stage and holds. The weakest moment is stage 2 just after the back heel lifts (before the toe pad
+    touches). Undo works for stages 1 and 2 only (a slide cannot roll forward). Leave to standing from a ready pose (after
+    stage 3 or 6). Space = STOP (torque off — hold the robot).</p>
+  <div class="row">
+    <label>step <input type="number" id="slD" value="35" min="20" max="40" step="5"> mm</label>
+    <label>toe <input type="number" id="slTh" value="12" min="10" max="14" step="1"> °</label>
+    <label>hip <input type="number" id="slH" value="172" min="170" max="176" step="1"> mm</label>
+    <label>per stage <input type="number" id="slT" value="20" min="8" max="180" step="2"> s</label>
+    <label>pause <input type="number" id="slP" value="2" min="0" max="30" step="1"> s</label>
+    <label>toe support model <select id="slModel"><option value="both">robust (pad and front axle)</option><option value="pad">toe pad (cad)</option><option value="axle">front axle only</option></select></label>
+    <button id="slPlan">Plan</button>
+  </div>
+  <div class="row">
+    <button id="slEnter">Standing → ready</button>
+    <button id="slNext">Next stage</button>
+    <label>run <input type="number" id="slN" value="3" min="1" max="60" step="1"> stages</label><button id="slRun">Run</button>
+    <button id="slStopAuto">Stop after this stage</button>
+    <button id="slUndo">Undo last stage</button>
+    <button id="slExit">Ready → standing</button>
+  </div>
+  <div class="row">
+    <b>Continuous:</b>
+    <label>cycles <input type="number" id="slCyc" value="2" min="0.5" max="50" step="0.5"></label>
+    <label>speed through joins <select id="slJn"><option value="0">0 (stop at each join)</option><option value="0.25">0.25</option><option value="0.5" selected>0.5</option><option value="0.75">0.75</option><option value="1">1 (constant)</option></select></label>
+    <button id="slCont">Run continuous</button>
+    <span class="note">uses “per stage” as the time of each stage; from a ready pose; ends at a ready pose (1 cycle = 6 stages, 0.5 = 3);
+      “Stop after this stage” = stop at the next ready pose</span>
+  </div>
+  <div class="grid">
+    <div><span>position</span><b id="slPos">—</b></div>
+    <div><span>now</span><b id="slNow">—</b></div>
+    <div><span>last stage</span><b id="slLast">—</b></div>
+  </div>
+  <div id="slTable"></div>
+</section>
+<section id="sag" class="card">
+  <div class="top"><span class="name">Pose check — goal vs servo reading vs IMU (sag / backlash)</span><span class="pill" id="sgPill">—</span></div>
+  <p class="note">IMU mount, once: (1) robot in the <b>zero pose on a flat table</b>, still → “Level”; (2) hold it by hand tilted
+    <b>forward</b> (top toward the front) by 10–20°, still → “Forward axis”. Saved in calibration.yaml.
+    Then in any pose on the floor: <b>foot pitch</b> = pelvis pitch (IMU) + hip − knee + ankle (servo readings), toe up +.
+    A foot that is really flat should read 0°: the difference is zero error + flex the servos cannot see.
+    <b>err</b> = goal − servo reading (the servo's own sag). “Push test” = record while you push the pelvis gently forward and back.</p>
+  <div class="row">
+    <button id="sgLevel">Level (zero pose, flat)</button>
+    <button id="sgAxis">Forward axis (tilted forward)</button>
+    <span id="sgMount" class="note">—</span>
+  </div>
+  <div class="row">
+    <label>label <input id="sgLabel" value="stand" size="14"></label>
+    <button id="sgRec">Record still 5 s</button>
+    <button id="sgPush">Push test 20 s</button>
+    <button id="sgCancel">Stop recording</button>
+  </div>
+  <div class="grid">
+    <div><span>pelvis lean (IMU, fwd +)</span><b id="sgLean">—</b></div>
+    <div><span>side tilt</span><b id="sgSide">—</b></div>
+    <div><span>L foot pitch (toe up +)</span><b id="sgFL">—</b></div>
+    <div><span>R foot pitch (toe up +)</span><b id="sgFR">—</b></div>
+  </div>
+  <div id="sgJoints"></div>
+  <div id="sgLast"></div>
+</section>
+<section id="bench" class="card">
+  <div class="top"><span class="name">Step 3 bench — step response and Kp (supply 4.8 V)</span><span class="pill" id="bnPill">idle</span></div>
+  <p class="note"><b>Step response</b> — ROBOT HUNG, feet in the air, all servos torque on and holding (e.g. the standing pose).
+    The chosen servo jumps by the step and back, N times each way; after each command it is read as fast as possible for
+    0.5 s (the UI pauses for that). Other servos keep their goal.</p>
+  <div class="row">
+    <label>servo <select id="bnId"></select></label>
+    <label>direction <select id="bnDir"><option value="1">joint +</option><option value="-1">joint −</option></select></label>
+    <label>step (counts) <input id="bnAmp" type="number" value="200" min="20" max="400" step="10"></label>
+    <label>reps each way <input id="bnReps" type="number" value="30" min="1" max="60"></label>
+    <button id="bnStart">Start step response</button>
+    <button id="bnAbort">Abort</button>
+  </div>
+  <div id="bnStep"></div>
+  <p class="note"><b>Kp from sag</b> — the robot's own weight is the load: in each pose the servo sags by
+    <i>sag = reading − goal = G / Kp</i>, G = gravity load from the model (cad/v7 r1 + measured electronics).
+    <b>Hung</b> sequence: robot hung, feet free; one leg at a time lifts (hip up to +85°, knee up to 90°): loads hips and knees.
+    <b>Standing</b> sequence: start from the standing pose on the table, soles flat; squats knee 10–55° with the pelvis
+    shifted ±: loads knees and ankles (ankle loads are small, ≤ 0.03 N·m). Each pose: move ≤ 30°/s, settle 2 s, capture 2 s.</p>
+  <div class="row">
+    <button id="kpHung">Run hung sequence</button>
+    <button id="kpStand">Run standing sequence</button>
+    <button id="kpAbort">Abort</button>
+    <span class="meta">|</span>
+    <label>manual <select id="kpMode"><option value="hung">hung</option><option value="standing">standing</option></select></label>
+    <label>label <input id="kpLabel" value="pose" size="10"></label>
+    <button id="kpCap">Capture this pose</button>
+    <button id="kpDrop">Drop last</button>
+    <button id="kpClear">Clear all</button>
+    <button id="kpFit">Fit &amp; save</button>
+  </div>
+  <div id="kpCaps"></div>
+  <div id="kpFitRes"></div>
+</section>
+<section id="gait" class="card">
+  <div class="top"><span class="name">Hung gait: rule-based / step 4 playback — ROBOT HUNG, feet in the air</span><span class="pill" id="gaitPill">idle</span></div>
+  <p class="note">train/v17 rule-based controller only (no policy). Ramps to the standing pose at ≤ 30°/s, settles 1 s,
+    then plays the gait with the loop at 100 Hz: hip and knee from the reference table, ankle from the measured hip and knee.
+    The first 8 s of gait time are the start-up (2 s) and the cycle clock easing in; after that the 2.0 s cycle is steady
+    (at 0.25× one cycle takes 8 s). Targets are clamped to the soft limits (ankle reaches 30° in the plan, clamped to 28°).
+    Aborts and holds on STOP / torque off / ≥ 60 °C / missing servo / target jump. Space = STOP (torque off — the legs go limp).<br>
+    <b>Step 4 playback</b> (source = targets_100hz.csv): the simulated Q1 run (rule-based + policy, 70 s) played open loop, row by row
+    (0.25× = each row held 4 loops; full table = 280 / 140 / 70 s). HANDOFF order: 0.25× → 0.5× → 1×; pass at 1×: steady p99 &lt; 5°, no servo ≥ 60 °C.
+    Run time 0 = the whole table.</p>
+  <div class="row">
+    <label>source <select id="gaitSrc"><option value="playback">step 4: targets_100hz.csv (open loop)</option><option value="rule">rule-based (train/v17)</option></select></label>
+    <label>speed <select id="gaitSpeed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select></label>
+    <label>run for <input type="number" id="gaitDur" value="0" min="0" max="600" step="5"> s</label>
+    <button id="gaitStart">Start gait</button>
+    <button id="gaitStop">Stop gait (back to standing pose)</button>
+  </div>
+  <div class="grid">
+    <div><span>status</span><b id="gaitMsg">—</b></div>
+    <div><span>cycle phase / which foot is on its toe</span><b id="gaitPhase">—</b></div>
+    <div><span>clamped loops</span><b id="gaitClamp">—</b></div>
+  </div>
+  <div id="gaitTable"></div>
+</section>
+<section id="imu" class="card">
+  <div class="top"><span class="name">IMU (auto-detect: MPU-6050/6500 or BMI270, I2C0 GP20/GP21)</span><span class="pill" id="imuPill">—</span></div>
+  <div class="grid">
+    <div><span>acc x / y / z (g)</span><b class="axis" id="imuAcc">—</b></div>
+    <div><span>|acc| (g)</span><b id="imuNorm">—</b></div>
+    <div><span>gyro x / y / z (°/s, bias removed)</span><b class="axis" id="imuGyr">—</b></div>
+    <div><span>gyro bias (°/s)</span><b class="axis" id="imuBias">—</b></div>
+    <div><span>tilt about IMU x / y (°, from gravity)</span><b class="axis" id="imuTilt">—</b></div>
+    <div><span>temperature</span><b id="imuTemp">—</b></div>
+    <div><span>read rate</span><b id="imuRate">—</b></div>
+    <div><span>status</span><b id="imuStatus">—</b></div>
+  </div>
+  <div class="row">
+    <button id="imuInit">Re-init IMU (detect again)</button>
+    <button id="imuZero">Zero gyro (keep still 1 s)</button>
+  </div>
+  <div class="note">Axes are the IMU's own silkscreen axes, not yet mapped to the pelvis frame (+X right, +Y forward, +Z up).
+    Tilt is valid only when the robot is not accelerating.</div>
+  <div class="top" style="margin-top:10px"><span class="name">Accelerometer six-face calibration</span><span class="pill" id="accPill">—</span></div>
+  <p class="note">Torque off. <b>Any orientation (recommended when holding it by hand)</b>: hold the IMU still in a pose, press
+    “Capture pose” (1.5 s); repeat in ≥ 9 clearly different poses so that each axis has been pointing roughly up once and
+    roughly down once (no need to be vertical). <b>Or six faces</b>: the named axis (arrow on the IMU board) up, within ~5°.
+    Face captures count as poses too. Then “Compute &amp; save”, then redo the pose-check Level + Forward axis.</p>
+  <div class="row"><button id="accFree">Capture pose (any orientation)</button><span id="accCover" class="note"></span></div>
+  <div class="row" id="accBtns"></div>
+  <div class="row">
+    <button id="accCompute">Compute &amp; save</button>
+    <button id="accClear">Clear captures</button>
+    <button id="accOff">Use raw readings (until restart)</button>
+  </div>
+  <div id="accInfo" class="note"></div>
+</section>
+<main id="cards"></main>
+<div id="events"></div>
+
+<script>
+const DEG = 360 / 4096;
+const STATUS_BITS = ["voltage", "encoder", "temperature", "current", "bit4", "load", "bit6", "bit7"];
+let last = null, dragging = {}, lastSend = {};
+
+const post = (cmd) => fetch("/api/cmd", { method: "POST", body: JSON.stringify(cmd) });
+
+// counts <-> displayed degrees: joint angle once calibrated, else raw servo angle (0-360)
+const toDeg = (s, c) => s.calibrated ? s.sign * (c - s.raw_zero) * DEG : c * DEG;
+const toCounts = (s, d) => s.calibrated ? s.raw_zero + d / (s.sign * DEG) : d / DEG;
+const dirCounts = (s, d) => (s.calibrated ? s.sign : 1) * d / DEG;
+
+function card(s) {
+  const el = document.createElement("section");
+  el.className = "card";
+  el.id = "c" + s.id;
+  el.innerHTML = `
+    <div class="top"><span class="name">${s.name}</span><span class="id">ID ${s.id}</span><span class="pill" data-k="pill"></span></div>
+    <div class="angle" data-k="angle"></div>
+    <div class="grid">
+      <div><span>target</span><b data-k="target"></b></div>
+      <div><span>speed</span><b data-k="speed"></b></div>
+      <div><span>temperature</span><b data-k="temp"></b></div>
+      <div><span>voltage</span><b data-k="volt"></b></div>
+      <div><span>load (unverified)</span><b data-k="load"></b></div>
+      <div><span>current (raw, unverified)</span><b data-k="cur"></b></div>
+      <div><span>servo goal</span><b data-k="goal"></b></div>
+      <div><span>P / D</span><b data-k="pd"></b></div>
+      <div><span>status</span><b data-k="status"></b></div>
+    </div>
+    <input type="range" step="1" data-k="slider">
+    <div class="row">
+      <button data-k="torque"></button>
+      <button data-n="-5">−5°</button><button data-n="-1">−1°</button>
+      <button data-n="1">+1°</button><button data-n="5">+5°</button>
+      <button data-k="hold">Hold here</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <input type="number" step="0.5" data-k="goTo"><button data-k="go">Go to °</button>
+    </div>
+    <div class="note" data-k="note"></div>
+    <div class="row signrow">
+      <span class="meta">sign</span>
+      <button data-sign="1">+1</button><button data-sign="-1">−1</button><button data-sign="null">unset</button>
+      <span class="meta" data-k="calinfo"></span>
+    </div>
+    <div class="note" data-k="poshint"></div>`;
+  const q = (k) => el.querySelector(`[data-k=${k}]`);
+  const cur = () => last.servos.find((x) => x.id === s.id);
+  q("torque").onclick = () => post({ action: "torque", id: s.id, on: !cur().state.torque });
+  q("hold").onclick = () => post({ action: "hold", id: s.id });
+  el.querySelectorAll("[data-n]").forEach((b) =>
+    b.onclick = () => post({ action: "nudge", id: s.id, counts: dirCounts(cur(), +b.dataset.n) }));
+  q("go").onclick = () => {
+    const v = parseFloat(q("goTo").value);
+    if (!isNaN(v)) post({ action: "target", id: s.id, counts: toCounts(cur(), v) });
+  };
+  el.querySelectorAll("[data-sign]").forEach((b) =>
+    b.onclick = () => post({ action: "set_sign", id: s.id, sign: JSON.parse(b.dataset.sign) }));
+  const sl = q("slider");
+  sl.onpointerdown = () => dragging[s.id] = true;
+  sl.onpointerup = () => setTimeout(() => dragging[s.id] = false, 300);
+  sl.oninput = () => {
+    const now = performance.now();
+    if (now - (lastSend[s.id] || 0) < 50) return;
+    lastSend[s.id] = now;
+    post({ action: "target", id: s.id, counts: +sl.value });
+  };
+  sl.onchange = () => post({ action: "target", id: s.id, counts: +sl.value });
+  return el;
+}
+
+function render(d) {
+  const main = document.getElementById("cards");
+  for (const s of d.servos) {
+    let el = document.getElementById("c" + s.id);
+    if (!el) { el = card(s); main.appendChild(el); }
+    const q = (k) => el.querySelector(`[data-k=${k}]`);
+    const st = s.state, ok = st && st.ok;
+    el.classList.toggle("offline", !ok);
+    const pill = q("pill");
+    if (!ok) { pill.textContent = "no reply"; pill.className = "pill bad"; }
+    else if (st.torque) { pill.textContent = s.driven ? "torque ON · driven" : "torque ON (not driven here)"; pill.className = "pill on"; }
+    else { pill.textContent = "torque off"; pill.className = "pill"; }
+    if (!st || st.pos === undefined) continue;
+    const unit = s.calibrated ? "° joint" : "° raw";
+    q("angle").innerHTML = `${toDeg(s, st.pos).toFixed(1)}<small>${unit} · ${st.pos} counts</small>`;
+    q("target").textContent = s.target == null ? "—" : `${toDeg(s, s.target).toFixed(1)}°`;
+    q("speed").textContent = `${(st.speed * DEG).toFixed(0)} °/s`;
+    const t = q("temp");
+    t.textContent = `${st.temp} °C`;
+    t.className = st.temp >= d.temp_cutoff_c ? "hot" : st.temp >= 50 ? "warn" : "";
+    q("volt").textContent = `${st.voltage.toFixed(1)} V`;
+    q("load").textContent = st.load_unverified;
+    q("cur").textContent = st.current_unverified;
+    q("goal").textContent = st.goal;
+    q("pd").textContent = `${st.p} / ${st.d}`;
+    const bits = STATUS_BITS.filter((_, i) => st.status & (1 << i));
+    const sEl = q("status");
+    sEl.textContent = bits.length ? bits.join(", ") : "OK";
+    sEl.className = bits.length ? "hot" : "";
+    q("torque").textContent = st.torque ? "Torque OFF" : "Torque ON (hold)";
+    const sl = q("slider");
+    sl.min = Math.round(s.limit_counts[0]); sl.max = Math.round(s.limit_counts[1]);
+    sl.disabled = !s.driven;
+    if (!dragging[s.id]) sl.value = s.driven && s.target != null ? s.target : st.pos;
+    el.querySelectorAll("[data-n], [data-k=hold], [data-k=go]").forEach((b) => b.disabled = !s.driven);
+    el.querySelectorAll("[data-sign]").forEach((b) => {
+      b.classList.toggle("sel", JSON.parse(b.dataset.sign) === s.sign);
+      b.disabled = s.driven;
+    });
+    q("calinfo").textContent = `raw_zero ${s.raw_zero == null ? "—" : s.raw_zero}` +
+      (s.stand_deg != null ? ` · stand ${s.stand_deg.toFixed(1)}°` : "");
+    q("poshint").textContent = (s.calibrated ? "+ buttons move joint-positive: " : "+ buttons = raw counts up. Joint-positive is: ") +
+      (s.name.includes("hip") ? "leg swings forward" : s.name.includes("knee") ? "knee bends (heel moves back)" : "toe up");
+    q("note").textContent = s.calibrated
+      ? `soft limits ${s.soft_limit_deg[0]}° … ${s.soft_limit_deg[1]}° (calibration.yaml)`
+      : "not calibrated: raw servo angle, no joint limits — move in small steps";
+  }
+  renderStep1(d);
+  renderImu(d.imu);
+  renderAccCal(d);
+  const gz = document.getElementById("goZero");
+  gz.disabled = !d.servos.every((s) => s.calibrated) || (d.test && ["moving", "holding"].includes(d.test.phase));
+  gz.textContent = d.pose_move ? `moving to ${d.pose_move}…` : "All → zero pose";
+  document.getElementById("conn").className = "dot " + (d.connected ? "ok" : "bad");
+  document.getElementById("connText").textContent = d.connected ? "bus OK" : "no bus data";
+  document.getElementById("loop").textContent = `loop ${d.loop_hz.toFixed(0)} Hz · bus errors ${d.bus_errors}`;
+  const ms = document.getElementById("maxSpeed");
+  if (document.activeElement !== ms) ms.value = d.max_speed_dps;
+  document.getElementById("events").innerHTML = d.events.map((e) => `${e.t}  ${e.msg}`).join("<br>") || "no events";
+}
+
+function renderImu(m) {
+  const $ = (id) => document.getElementById(id);
+  const f = (v, n = 3) => v.map((x) => (x >= 0 ? "+" : "") + x.toFixed(n)).join("  ");
+  const pill = $("imuPill");
+  pill.textContent = m.ok ? (m.zeroing ? "zeroing gyro…" : "running") : "not running";
+  pill.className = "pill " + (m.ok ? "on" : "bad");
+  $("imuStatus").textContent = m.ok ? `OK: ${m.info ? `${m.info.chip} (id ${m.info.chip_id}, ${m.info.addr || ""})` : ""}` : (m.error || "—");
+  $("imuStatus").className = m.ok ? "" : "hot";
+  $("imuRate").textContent = `${m.rate_hz.toFixed(0)} Hz · errors ${m.errors}`;
+  $("imuBias").textContent = f(m.gyro_bias_dps, 2);
+  $("imuTemp").textContent = m.temp == null ? "—" : `${m.temp.toFixed(1)} °C`;
+  const d = m.data;
+  if (!d) return;
+  $("imuAcc").textContent = f(d.acc_g);
+  $("imuNorm").textContent = d.acc_norm_g.toFixed(3);
+  $("imuGyr").textContent = f(d.gyr_corr_dps, 2);
+  $("imuTilt").textContent = `${d.tilt_x_deg.toFixed(1)}  ${d.tilt_y_deg.toFixed(1)}`;
+}
+
+function renderAccCal(d) {
+  const $ = (id) => document.getElementById(id), A = d.acc_cal;
+  if (!A) return;
+  const box = $("accBtns");
+  if (!box.children.length) A.faces_all.forEach((k) => {
+    const b = document.createElement("button"); b.id = "acc" + k; b.onclick = () => post({ action: "acc_face", face: k });
+    box.appendChild(b);
+  });
+  A.faces_all.forEach((k) => {
+    const b = $("acc" + k), v = A.faces[k];
+    b.textContent = `IMU ${k} up` + (v ? ` ✓` : "") + (A.capturing === k ? " …" : "");
+    b.disabled = !!A.capturing || !d.imu.ok;
+  });
+  const n = Object.keys(A.faces).length, pts = Object.values(A.faces).concat(A.free);
+  const cov = [0, 1, 2].map((i) => [pts.some((p) => p[i] > 0.5), pts.some((p) => p[i] < -0.5)]);
+  const covOk = cov.every((c) => c[0] && c[1]);
+  $("accCover").textContent = `${pts.length} poses · axis up/down seen: ` + ["x", "y", "z"].map((a, i) =>
+    `${a} ${cov[i][0] ? "+✓" : "+✗"} ${cov[i][1] ? "−✓" : "−✗"}`).join(" · ") + (pts.length >= A.fit_min && covOk ? " · fit possible" : "");
+  $("accFree").disabled = !!A.capturing || !d.imu.ok;
+  $("accFree").textContent = "Capture pose (any orientation)" + (A.capturing === "free" ? " …" : "");
+  $("accCompute").disabled = !((pts.length >= A.fit_min && covOk) || n === 6) || !!A.capturing;
+  $("accPill").textContent = A.capturing ? `capturing ${A.capturing}` : A.active ? "applied" : A.cal ? `saved for ${A.cal.chip} (not this IMU / off)` : "not calibrated";
+  $("accPill").className = "pill" + (A.capturing ? " on" : A.active ? " on" : " bad");
+  const C = A.cal, f = (v, n = 4) => v.map((x) => (x >= 0 ? "+" : "") + x.toFixed(n)).join("  ");
+  $("accInfo").innerHTML = `${n}/6 faces, ${A.free.length} free poses` + (C ? `<br>saved ${C.date || ""} (${C.chip}, ${C.method || "six faces"}): offset ${f(C.offset_g)} g · scale ${f(C.scale)}` +
+    (C.residual_g != null ? ` · worst | |g| − 1 | after correction ${(C.residual_g * 1000).toFixed(1)} mg` : "") : "") +
+    (d.imu.data && d.imu.data.acc_raw_g ? `<br>raw now ${f(d.imu.data.acc_raw_g, 3)} g → used ${f(d.imu.data.acc_g, 3)} g (|g| ${d.imu.data.acc_norm_g.toFixed(3)})` : "");
+}
+document.getElementById("accFree").onclick = () => post({ action: "acc_face", face: "free" });
+document.getElementById("accCompute").onclick = () => post({ action: "acc_compute" });
+document.getElementById("accClear").onclick = () => post({ action: "acc_clear" });
+document.getElementById("accOff").onclick = () => post({ action: "acc_off" });
+document.getElementById("imuInit").onclick = () => post({ action: "imu_init" });
+document.getElementById("imuZero").onclick = () => post({ action: "imu_zero_gyro" });
+
+function renderReady(d) {
+  const $ = (id) => document.getElementById(id), R = d.ready;
+  if (!R) return;
+  const moving = !!R.current;
+  $("rdPill").textContent = R.state; $("rdPill").className = "pill" + (moving ? " on" : R.state === "aborted" ? " bad" : "");
+  $("rdGo").disabled = moving; $("rdBackBtn").disabled = moving || !R.plan; $("rdPreview").disabled = moving;
+  const P = R.preview || R.plan;
+  $("rdPlan").textContent = R.preview_error ? "no plan: " + R.preview_error : !P ? "press Preview plan" :
+    `toe ${P.toe}, back ${P.back_mm} mm, toe ${P.theta_deg}° (pad touches at ${P.switch_deg}°), hip ${P.stand_hip_mm}→${P.hip_mm} mm · ` +
+    `min static margin ${P.min_margin_mm.toFixed(1)} mm · joints hip ${P.joint_range_deg.hip.join("…")}°, ` +
+    `knee ${P.joint_range_deg.knee.join("…")}°, ankle ${P.joint_range_deg.ankle.join("…")}°`;
+  const C = R.current;
+  $("rdNow").textContent = !C ? "—" : `${C.label}: ${(C.progress * 100).toFixed(0)} % of ${C.T.toFixed(0)} s (peak ${C.peak_dps}°/s) · ` +
+    `back ${C.back_mm.toFixed(1)} mm, toe ${C.theta_deg.toFixed(1)}° · planned margin ${C.margin_mm.toFixed(1)} mm · ` +
+    `IMU tilt change ${C.tilt_change_deg == null ? "—" : C.tilt_change_deg.toFixed(1) + "°"}`;
+  const L = R.last;
+  $("rdLast").textContent = !L ? "—" : `${L.outcome}, ${L.ran_s.toFixed(1)} s, max tilt change ${L.max_imu_tilt_change_deg ?? "—"}° → ${L.path}`;
+}
+function rdParams() {
+  const v = (id) => +document.getElementById(id).value;
+  return { toe: document.getElementById("rdToe").value, back_mm: v("rdBack"), theta_deg: v("rdTheta"), hip_mm: v("rdHip"), duration_s: v("rdDur") };
+}
+document.getElementById("rdPreview").onclick = () => post({ action: "ready_preview", ...rdParams() });
+document.getElementById("rdGo").onclick = () => post({ action: "ready_go", ...rdParams() });
+document.getElementById("rdBackBtn").onclick = () => post({ action: "ready_back", duration_s: +document.getElementById("rdDur").value });
+
+function renderSlow(d) {
+  const $ = (id) => document.getElementById(id), S = d.slow;
+  if (!S) return;
+  const moving = !!S.current, P = S.plan, pos = S.pos;
+  $("slPill").textContent = S.state; $("slPill").className = "pill" + (moving ? " on" : S.state === "aborted" ? " bad" : "");
+  $("slPlan").disabled = moving;
+  $("slEnter").disabled = moving || !P || pos != null;
+  $("slNext").disabled = $("slRun").disabled = moving || !P || pos == null;
+  $("slUndo").disabled = moving || pos == null || !S.n_done || (P && P.stages[(pos + 5) % 6].slide);
+  $("slExit").disabled = moving || !(pos === 0 || pos === 3);
+  $("slStopAuto").disabled = !(S.auto > 0 || S.waiting_s != null || (S.current && S.current.cont && !S.current.cont.stopping));
+  $("slCont").disabled = moving || !P || !(pos === 0 || pos === 3);
+  $("slPos").textContent = pos == null ? (S.state === "aborted" ? "unknown (aborted) — recover by hand, then stand test" : "not in the gait") :
+    `next: stage ${P.stages[pos].name}` + (pos === 0 ? " (at L-toe ready pose)" : pos === 3 ? " (at R-toe ready pose)" : "") +
+    ` · ${S.n_done} stages done` + (S.auto ? ` · ${S.auto} more queued` : "") +
+    (S.waiting_s != null ? ` · next in ${S.waiting_s.toFixed(1)} s` : "");
+  const C = S.current;
+  $("slNow").textContent = !C ? "—" : `${C.label}: ${(C.progress * 100).toFixed(0)} % of ${C.T.toFixed(0)} s (peak ${C.peak_dps}°/s) · ` +
+    (C.cont ? `stage ${C.cont.stage} (${C.cont.k}/${C.cont.n_end}${C.cont.stopping ? ", stopping at the next ready pose" : ""}) · ` : "") +
+    `planned margin ${C.margin_mm.toFixed(1)} mm · IMU tilt change ${C.tilt_change_deg == null ? "—" : C.tilt_change_deg.toFixed(1) + "°"}`;
+  const L = S.last;
+  $("slLast").textContent = !L ? "—" : `${L.step}: ${L.outcome}, ${L.ran_s.toFixed(1)} s, max tilt change ${L.max_imu_tilt_change_deg ?? "—"}° → ${L.path}`;
+  let t = S.preview_error ? `<p class="fail">plan failed: ${S.preview_error}</p>` : "";
+  if (P) {
+    t += `<p>${P.toe_model} · step ${P.D} mm, toe ${P.theta}°, hip ${P.H} mm · min static margin ${P.min_margin_mm.toFixed(1)} mm · ` +
+      `max torque ≈ ${P.max_tau_nm} N·m (rated 0.216) · knee ${P.ranges.knee.join("…")}°, ankle ${P.ranges.ankle.join("…")}° · ` +
+      `${P.back_per_cycle_mm} mm back per cycle</p><table><tr><th>stage</th>` + P.stages.map((s, i) =>
+        `<th style="${i === pos ? "outline:2px solid var(--accent)" : ""}">${s.name}</th>`).join("") + "</tr>" +
+      "<tr><td>min margin mm</td>" + P.stages.map((s) => `<td>${s.min_margin_mm.toFixed(1)}</td>`).join("") + "</tr>" +
+      "<tr><td>max torque N·m</td>" + P.stages.map((s) => `<td>${s.max_tau_nm}</td>`).join("") + "</tr></table>";
+  }
+  $("slTable").innerHTML = t;
+}
+const slv = (id) => +document.getElementById(id).value;
+function renderSag(d) {
+  const $ = (id) => document.getElementById(id), S = d.sag;
+  if (!S) return;
+  const f = (v, n = 2) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(n) + "°";
+  const M = S.mount, ok = !!(M && M.level_g && M.pitch_axis);
+  $("sgPill").textContent = S.rec ? `recording ${S.rec.t_s.toFixed(0)}/${S.rec.duration_s} s` : S.averaging ? `averaging (${S.averaging})` : ok ? "ready" : (M && M.level_g) ? "level ✓ — now tilt forward → Forward axis" : "step 1: Level";
+  $("sgPill").className = "pill" + (S.rec || S.averaging ? " on" : ok ? "" : " bad");
+  $("sgMount").textContent = !M ? "IMU mount: not set" : `IMU mount: level ${M.level_g ? "✓" : "✗"}, axis ${M.pitch_axis ? "✓" : "✗"}` + (M.date ? ` (${M.date})` : "");
+  $("sgLevel").disabled = $("sgAxis").disabled = !!(S.averaging || S.rec);
+  $("sgRec").disabled = $("sgPush").disabled = !!S.rec;
+  $("sgCancel").disabled = !S.rec;
+  const L = S.live;
+  $("sgLean").textContent = f(L.lean_deg); $("sgSide").textContent = f(L.side_deg);
+  $("sgFL").textContent = f(L.foot_pitch_deg.L); $("sgFR").textContent = f(L.foot_pitch_deg.R);
+  const names = Object.keys(L.joints);
+  $("sgJoints").innerHTML = !names.length ? "" : "<table><tr><th></th>" + names.map((n) => `<th>${n}</th>`).join("") + "</tr>" +
+    [["goal", "goal_deg"], ["reading", "pos_deg"], ["err = goal − reading", "err_deg"]].map(([t, k]) =>
+      `<tr><td>${t}</td>` + names.map((n) => `<td>${f(L.joints[n][k])}</td>`).join("") + "</tr>").join("") +
+    "<tr><td>load (unverified)</td>" + names.map((n) => `<td>${L.joints[n].load ?? "—"}</td>`).join("") + "</tr></table>";
+  const R = S.last;
+  if (!R) { $("sgLast").innerHTML = ""; return; }
+  const st = (s) => !s ? "—" : `${f(s.mean)} (range ${s.range.toFixed(2)}°)`;
+  let t = `<p>last: <b>${R.label}</b>${R.push ? " (push test)" : ""}, ${R.outcome}, ${R.duration_s.toFixed(1)} s → ${R.path}<br>` +
+    `pelvis lean ${st(R.lean_deg)} · L foot ${st(R.foot_pitch_deg.L)} · R foot ${st(R.foot_pitch_deg.R)}</p>`;
+  t += "<table><tr><th></th>" + Object.keys(R.joints).map((n) => `<th>${n}</th>`).join("") + "</tr>" +
+    "<tr><td>mean err</td>" + Object.values(R.joints).map((j) => `<td>${j.err_deg ? f(j.err_deg.mean) : "—"}</td>`).join("") + "</tr>" +
+    "<tr><td>reading range</td>" + Object.values(R.joints).map((j) => `<td>${j.pos_deg ? j.pos_deg.range.toFixed(2) + "°" : "—"}</td>`).join("") + "</tr>";
+  if (R.push_slopes) t += "<tr><td>reading / lean</td>" + Object.keys(R.joints).map((n) => `<td>${R.push_slopes[n + "_pos_per_lean"] ?? "—"}</td>`).join("") + "</tr>";
+  t += "</table>";
+  if (R.push_slopes) t += `<p>push test: foot pitch per degree of pelvis lean — L ${R.push_slopes.foot_L_per_lean ?? "—"}, R ${R.push_slopes.foot_R_per_lean ?? "—"} (0 = everything the IMU saw shows up in the servo readings; −1 = none of it)</p>`;
+  $("sgLast").innerHTML = t;
+}
+document.getElementById("sgLevel").onclick = () => post({ action: "sag_level" });
+document.getElementById("sgAxis").onclick = () => post({ action: "sag_axis" });
+document.getElementById("sgRec").onclick = () => post({ action: "sag_record", label: document.getElementById("sgLabel").value, duration_s: 5 });
+document.getElementById("sgPush").onclick = () => post({ action: "sag_record", label: document.getElementById("sgLabel").value, duration_s: 20, push: true });
+document.getElementById("sgCancel").onclick = () => post({ action: "sag_cancel" });
+document.getElementById("slPlan").onclick = () => post({ action: "slow_plan", D: slv("slD"), theta: slv("slTh"), H: slv("slH"), stage_s: slv("slT"), pause_s: slv("slP"), toe_model: document.getElementById("slModel").value });
+document.getElementById("slCont").onclick = () => post({ action: "slow_cont", cycles: slv("slCyc"), stage_s: slv("slT"), junction: +document.getElementById("slJn").value });
+document.getElementById("slEnter").onclick = () => post({ action: "slow_enter" });
+document.getElementById("slNext").onclick = () => post({ action: "slow_next", count: 1 });
+document.getElementById("slRun").onclick = () => post({ action: "slow_next", count: slv("slN") });
+document.getElementById("slStopAuto").onclick = () => post({ action: "slow_stop" });
+document.getElementById("slUndo").onclick = () => post({ action: "slow_undo" });
+document.getElementById("slExit").onclick = () => post({ action: "slow_exit" });
+
+function renderBench(d) {
+  const $ = (id) => document.getElementById(id), T = d.steptest, K = d.kp;
+  if (!T || !K) return;
+  const sel = $("bnId");
+  if (!sel.options.length && d.servos.length) {
+    sel.innerHTML = d.servos.map((s) => `<option value="${s.id}">ID ${s.id} ${s.name}</option>`).join("") + '<option value="all">all 6, one after another</option>';
+  }
+  const busy = !!(T.running || K.seq || K.capturing);
+  $("bnPill").textContent = T.running ? `step ${T.running.name} ${T.running.k}/${T.running.n}` + (T.running.queue.length ? ` (+${T.running.queue.length} servos)` : "") :
+    K.seq ? `Kp ${K.seq.mode} ${K.seq.i + 1}/${K.seq.n}: ${K.seq.label} (${K.seq.phase})` : K.capturing ? `capturing ${K.capturing}` : "idle";
+  $("bnPill").className = "pill" + (busy ? " on" : "");
+  ["bnStart", "kpHung", "kpStand", "kpCap", "kpClear", "kpFit"].forEach((i) => $(i).disabled = busy);
+  $("bnAbort").disabled = !T.running; $("kpAbort").disabled = !(K.seq || K.capturing);
+  const n = (v, k = 1) => v == null ? "—" : v.toFixed(k);
+  const ms = (s, k = 1) => !s ? "—" : `${n(s.mean, k)} ± ${n(s.sd, k)}`;
+  if (T.runs && T.runs.length) {
+    const rows = [["latency (ms)", "latency_ms", 1], ["rise 10–90 % (ms)", "rise_10_90_ms", 1], ["peak speed (°/s)", "peak_dps", 0],
+      ["overshoot (counts)", "overshoot_counts", 1], ["final error (counts)", "final_err_counts", 1], ["settle ±3 counts (ms)", "settle_ms", 0], ["sample period (ms)", "sample_ms", 2]];
+    let t = "<table><tr><th></th>" + T.runs.map((r) => `<th colspan="2">${r.name}${r.outcome === "done" ? "" : " (" + r.outcome + ")"}</th>`).join("") + "</tr>" +
+      "<tr><td></td>" + T.runs.map(() => "<td>out</td><td>back</td>").join("") + "</tr>";
+    t += rows.map(([lab, k, dg]) => `<tr><td>${lab}</td>` + T.runs.map((r) => `<td>${ms(r.stats.out[k], dg)}</td><td>${ms(r.stats.back[k], dg)}</td>`).join("") + "</tr>").join("");
+    t += "<tr><td>supply (V, reg 62)</td>" + T.runs.map((r) => `<td colspan="2">${r.voltage ?? "—"}</td>`).join("") + "</tr>";
+    t += "<tr><td>P / D regs</td>" + T.runs.map((r) => `<td colspan="2">${r.regs.p} / ${r.regs.d}</td>`).join("") + "</tr>";
+    t += "<tr><td>speed reg → °/s per unit</td>" + T.runs.map((r) => `<td colspan="2">${r.speed_reg_unit ? n(r.speed_reg_unit.mean, 3) : "—"}</td>`).join("") + "</tr></table>";
+    t += `<p class="note">sim model: latency 5–10 ms, no-load speed 438 °/s (7.64 rad/s). Last → ${T.last ? T.last.path : "—"}</p>`;
+    $("bnStep").innerHTML = t;
+  } else $("bnStep").innerHTML = "";
+  const names = d.servos.map((s) => s.name);
+  if (K.caps.length) {
+    let t = `<p>${K.n_caps} captures (last ${K.caps.length} shown): sag (°) / G (N·m)</p><table><tr><th>pose</th><th>mode</th>` + names.map((x) => `<th>${x}</th>`).join("") + "</tr>";
+    t += K.caps.map((c) => `<tr><td>${c.label}${c.warnings.length ? " ⚠" : ""}</td><td>${c.mode}</td>` + names.map((x) => `<td>${n(c.sag_deg[x], 2)} / ${n(c.G_nm[x], 3)}</td>`).join("") + "</tr>").join("");
+    $("kpCaps").innerHTML = t + "</table>";
+  } else $("kpCaps").innerHTML = "";
+  const L = K.last;
+  if (L) {
+    const f = (r) => !r ? "<td>—</td><td>—</td><td>—</td><td>—</td>" : `<td>${r.kp_origin ?? "—"}</td><td>${r.kp_offset_fit ?? "—"} (offset ${r.offset_deg ?? "—"}°, R² ${r.r2 ?? "—"})</td><td>${r.G_range_nm[0]} … ${r.G_range_nm[1]}</td><td>${r.n}</td>`;
+    let t = `<p>Kp fit (N·m/rad; sim model 4.0) → ${L.path}</p><table><tr><th></th><th>Kp (through 0)</th><th>Kp (with offset)</th><th>G range</th><th>n</th></tr>`;
+    t += Object.entries(L.per_joint).map(([k, r]) => `<tr><td>${k}</td>${f(r)}</tr>`).join("");
+    t += Object.entries(L.per_type).map(([k, r]) => `<tr><td><b>${k} (L+R)</b></td>${f(r)}</tr>`).join("");
+    t += Object.entries(L.per_type_mode).map(([k, r]) => `<tr><td>${k}</td>${f(r)}</tr>`).join("");
+    $("kpFitRes").innerHTML = t + "</table>";
+  } else $("kpFitRes").innerHTML = "";
+}
+document.getElementById("bnStart").onclick = () => {
+  const v = document.getElementById("bnId").value;
+  post({ action: "step_start", id: v === "all" ? "all" : +v, dir: +document.getElementById("bnDir").value,
+         amp: +document.getElementById("bnAmp").value, reps: +document.getElementById("bnReps").value });
+};
+document.getElementById("bnAbort").onclick = () => post({ action: "step_abort" });
+document.getElementById("kpHung").onclick = () => post({ action: "kp_seq", mode: "hung" });
+document.getElementById("kpStand").onclick = () => post({ action: "kp_seq", mode: "standing" });
+document.getElementById("kpAbort").onclick = () => post({ action: "kp_abort" });
+document.getElementById("kpCap").onclick = () => post({ action: "kp_capture", mode: document.getElementById("kpMode").value, label: document.getElementById("kpLabel").value });
+document.getElementById("kpDrop").onclick = () => post({ action: "kp_drop" });
+document.getElementById("kpClear").onclick = () => post({ action: "kp_clear" });
+document.getElementById("kpFit").onclick = () => post({ action: "kp_fit" });
+
+function renderGait(d) {
+  const $ = (id) => document.getElementById(id);
+  const G = d.gait, active = G && ["to_stand", "settle", "running"].includes(G.phase);
+  const allCal = d.servos.every((s) => s.calibrated);
+  $("gaitStart").disabled = !allCal || active;
+  $("gaitStop").disabled = !active;
+  $("gaitPill").textContent = G ? `${G.source === "playback" ? "playback · " : ""}${G.phase}${G.speed ? " · " + G.speed + "×" : ""}` : "idle";
+  $("gaitPill").className = "pill" + (active ? " on" : G && G.phase === "aborted" ? " bad" : "");
+  $("gaitMsg").textContent = !allCal ? "calibrate all joints first" : G ? G.msg + (G.path ? ` → ${G.path}` : "") : "—";
+  $("gaitPhase").textContent = G && G.info ? `${G.info.phase.toFixed(2)} · ${"toe support " + ["L", "R"][G.info.support]}` +
+    (G.info.startup ? " (start-up)" : "") : "—";
+  $("gaitClamp").textContent = G && G.clamps ? Object.entries(G.clamps).filter(([, v]) => v).map(([n, v]) => `${n} ${v}`).join(", ") || "none" : "—";
+  let t = "";
+  if (G && G.result) {
+    const R = G.result;
+    t = `<p class="${R.pass_at_1x === false ? "fail" : R.pass_at_1x ? "pass" : ""}">` +
+      `ran ${R.ran_s.toFixed(1)} s (gait time ${R.gait_t_s.toFixed(1)} s), loop ${R.loop.mean_hz} Hz, p99 period ${R.loop.p99_period_ms} ms` +
+      (R.pass_at_1x == null ? "" : R.pass_at_1x ? " — PASS (1×: steady p99 < 5°)" : " — FAIL (1×: steady p99 ≥ 5° or not finished)") + "</p>" +
+      "<table><tr><th>joint</th><th>p99 |err| ° all</th><th>p99 |err| ° steady</th><th>sim p99 ° (same ticks)</th><th>max |err| °</th><th>max temp °C</th><th>clamped</th></tr>" +
+      Object.entries(R.joints).map(([n, r]) =>
+        `<tr><td>${n}</td><td>${r.p99_abs_err_deg_all ?? "—"}</td><td>${r.p99_abs_err_deg_steady ?? "—"}</td><td>${r.sim_p99_abs_err_deg_same_ticks ?? "—"}</td>` +
+        `<td>${r.max_abs_err_deg ?? "—"}</td><td>${r.max_temp_C ?? "—"}</td><td>${r.clamped_loops}</td></tr>`).join("") +
+      "</table><p class=\"note\">err = measured − target written one loop earlier. Sim reference (1×, steady): p99 2.7–3.4° per joint.</p>";
+  }
+  $("gaitTable").innerHTML = t;
+}
+document.getElementById("gaitStart").onclick = () => post({ action: "gait_start",
+  speed: +document.getElementById("gaitSpeed").value, duration_s: +document.getElementById("gaitDur").value,
+  source: document.getElementById("gaitSrc").value });
+document.getElementById("gaitStop").onclick = () => post({ action: "gait_stop" });
+
+function renderStep1(d) {
+  const $ = (id) => document.getElementById(id);
+  const ee = d.eeprom;
+  $("eeStatus").textContent = ee.status === "not done" ? "not done yet" :
+    `${ee.status}: ${ee.n} servos → ${ee.path}` + (ee.problems && ee.problems.length ? ` (${ee.problems.join("; ")})` : "");
+  const z = d.zero;
+  $("zCount").textContent = z.sampling_s_left != null ? `recording… ${z.sampling_s_left.toFixed(1)} s` : `${z.n} / ${z.need} samples`;
+  $("zSample").disabled = z.sampling_s_left != null;
+  $("zSave").disabled = z.n < z.need;
+  const names = d.servos.map((s) => s.name), ids = d.servos.map((s) => s.id);
+  let html = "";
+  if (z.n) {
+    html += "<table><tr><th>sample</th>" + names.map((n) => `<th>${n}</th>`).join("") + "</tr>";
+    z.samples.forEach((smp, k) => {
+      html += `<tr><td>#${k + 1}</td>` + ids.map((i) => `<td>${smp[i].mean.toFixed(1)}</td>`).join("") + "</tr>";
+    });
+    html += "</table>";
+  }
+  if (z.result) {
+    const r = z.result.joints;
+    html += `<table><tr><th>saved raw_zero</th>` + names.map((n) => `<th>${n}</th>`).join("") + "</tr>" +
+      `<tr><td>counts</td>` + names.map((n) => `<td>${r[n].raw_zero}</td>`).join("") + "</tr>" +
+      `<tr><td>spread °</td>` + names.map((n) => `<td>${r[n].spread_deg}</td>`).join("") + "</tr></table>" +
+      `<p>${z.result.path}${z.result.warnings.length ? " — " + z.result.warnings.join("; ") : ""}</p>`;
+  }
+  $("zTable").innerHTML = html;
+
+  const st = d.stand;
+  $("standInfo").textContent = `Needs raw_zero and sign on all 6. Turns torque on, ramps at the chosen speed (1× = ${st.speed_dps}°/s) to ` +
+    d.servos.map((s) => `${s.name} ${s.stand_deg.toFixed(1)}°`).join(", ") +
+    `, holds ${st.hold_s} s. Pass: every |error| < ${st.pass_err_deg}° and every servo < ${st.pass_temp_c} °C. Space aborts.`;
+  const allCal = d.servos.every((s) => s.calibrated);
+  const T = d.test, running = T && (T.phase === "moving" || T.phase === "holding");
+  $("standBtn").disabled = !allCal || running;
+  $("standStatus").textContent = !allCal ? "calibrate all joints first" : !T ? "" :
+    `${T.phase}: ${T.msg}` + (T.path ? ` → ${T.path}` : "");
+  let t = "";
+  if (T && T.result) {
+    const R = T.result;
+    t = `<p class="${R.passed ? "pass" : "fail"}">${R.passed ? "PASS" : "FAIL"} (held ${R.hold_s.toFixed(1)} s)</p>` +
+      "<table><tr><th>joint</th><th>goal °</th><th>mean err °</th><th>p99 |err| °</th><th>max |err| °</th><th>max temp °C</th></tr>" +
+      Object.entries(R.joints).map(([n, r]) =>
+        `<tr><td>${n}</td><td>${r.goal_deg}</td><td>${r.mean_err_deg}</td><td>${r.p99_abs_err_deg}</td>` +
+        `<td class="${r.max_abs_err_deg < st.pass_err_deg ? "" : "fail"}">${r.max_abs_err_deg}</td>` +
+        `<td class="${r.max_temp_C < st.pass_temp_c ? "" : "fail"}">${r.max_temp_C}</td></tr>`).join("") + "</table>";
+  }
+  $("standTable").innerHTML = t;
+}
+
+document.getElementById("eeBtn").onclick = () => post({ action: "eeprom_backup" });
+document.getElementById("zSample").onclick = () => post({ action: "zero_sample" });
+document.getElementById("zSave").onclick = () => post({ action: "zero_save" });
+document.getElementById("zClear").onclick = () => post({ action: "zero_clear" });
+document.getElementById("standBtn").onclick = () => post({ action: "stand_test", speed: +document.getElementById("standSpeed").value });
+
+async function poll() {
+  try {
+    const r = await fetch("/api/state");
+    last = await r.json();
+    render(last);
+    renderGait(last);
+    renderReady(last);
+    renderSlow(last);
+    renderSag(last);
+    renderBench(last);
+  } catch (e) {
+    document.getElementById("conn").className = "dot bad";
+    document.getElementById("connText").textContent = "server not reachable";
+  }
+  setTimeout(poll, 100);
+}
+
+document.getElementById("stop").onclick = () => post({ action: "stop" });
+document.getElementById("goZero").onclick = () => post({ action: "go_zero" });
+document.getElementById("allOn").onclick = () => post({ action: "torque_all" });
+document.getElementById("maxSpeed").onchange = (e) => post({ action: "max_speed", value: +e.target.value });
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Space") { e.preventDefault(); post({ action: "stop" }); }  // always, even in a text box
+}, true);
+poll();
+</script>
+</body>
+</html>

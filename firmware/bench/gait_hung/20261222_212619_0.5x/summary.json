@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-22T21:26:19",
+  "phase": "done",
+  "msg": "finished 60 s",
+  "conditions": {
+    "robot": "hung, feet in the air",
+    "controller": "train/v17 rule-based only (no policy)",
+    "speed": 0.5,
+    "duration_s": 60.0,
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "error": "measured joint - target written the loop before",
+    "steady": "gait time >= 8.0 s"
+  },
+  "sim_reference": "2.7-3.4 deg per joint (sim, steady part, 1 tick later; HANDOFF step 4)",
+  "pass_criteria_1x": {
+    "p99_abs_err_deg_steady_lt": 5.0,
+    "max_temp_C_lt": 60
+  },
+  "result": {
+    "joints": {
+      "L_hip_pitch": {
+        "p99_abs_err_deg_all": 2.281,
+        "p99_abs_err_deg_steady": 2.37,
+        "max_abs_err_deg": 2.897,
+        "max_temp_C": 26,
+        "clamped_loops": 0
+      },
+      "L_knee_pitch": {
+        "p99_abs_err_deg_all": 3.613,
+        "p99_abs_err_deg_steady": 3.87,
+        "max_abs_err_deg": 4.837,
+        "max_temp_C": 26,
+        "clamped_loops": 0
+      },
+      "L_ankle_pitch": {
+        "p99_abs_err_deg_all": 3.494,
+        "p99_abs_err_deg_steady": 3.618,
+        "max_abs_err_deg": 5.429,
+        "max_temp_C": 26,
+        "clamped_loops": 951
+      },
+      "R_hip_pitch": {
+        "p99_abs_err_deg_all": 2.18,
+        "p99_abs_err_deg_steady": 2.191,
+        "max_abs_err_deg": 2.856,
+        "max_temp_C": 27,
+        "clamped_loops": 0
+      },
+      "R_knee_pitch": {
+        "p99_abs_err_deg_all": 3.492,
+        "p99_abs_err_deg_steady": 3.505,
+        "max_abs_err_deg": 4.371,
+        "max_temp_C": 26,
+        "clamped_loops": 0
+      },
+      "R_ankle_pitch": {
+        "p99_abs_err_deg_all": 3.178,
+        "p99_abs_err_deg_steady": 3.266,
+        "max_abs_err_deg": 5.164,
+        "max_temp_C": 26,
+        "clamped_loops": 1142
+      }
+    },
+    "loop": {
+      "mean_hz": 98.8,
+      "p99_period_ms": 10.2
+    },
+    "n_rows": 5925,
+    "n_steady": 4346,
+    "ran_s": 59.9916,
+    "gait_t_s": 29.99,
+    "pass_at_1x": null
+  }
+}

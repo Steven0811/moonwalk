@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-23T11:05:58",
+  "step": "continuous 12 stages",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "D": 35.0,
+    "theta": 12.0,
+    "H": 172.0,
+    "toe_on_axle": "both",
+    "min_margin_mm": 7.98,
+    "ranges": {
+      "hip": [
+        5.8,
+        28.1
+      ],
+      "knee": [
+        30.1,
+        44.8
+      ],
+      "ankle": [
+        0.4,
+        25.7
+      ]
+    },
+    "max_tau_nm": 0.092
+  },
+  "result": {
+    "step": "continuous 12 stages",
+    "outcome": "aborted: IMU tilt changed 12.3 deg (> 10)",
+    "ran_s": 110.0964,
+    "duration_s": 240.0,
+    "peak_joint_dps": 2.01,
+    "planned_min_margin_mm": 7.98,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 2.471,
+        "max_temp_C": 28
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 1.747,
+        "max_temp_C": 28
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 1.361,
+        "max_temp_C": 27
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 1.983,
+        "max_temp_C": 29
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 1.244,
+        "max_temp_C": 28
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 1.98,
+        "max_temp_C": 28
+      }
+    },
+    "max_imu_tilt_change_deg": 9.05,
+    "continuous": {
+      "stages_planned": 12,
+      "stages_run_to": 12,
+      "stage_s": 20.0,
+      "junction_speed": 0.5,
+      "start_pos": 0,
+      "stage_reached": "3 R slide",
+      "stopped_early": false
+    }
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "date": "20261215_233013",
+  "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.10.12",
+  "link": "USB CDC to MANGO X4-RP2350B (firmware/bus_bridge), UART1 1 Mbps half duplex",
+  "port": "/dev/ttyACM0",
+  "ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "n": 1000,
+  "bridge": {
+    "bus_echo": false,
+    "baud": 1000000
+  },
+  "sync_read_supported": true,
+  "imu": "not connected, not included",
+  "before": {
+    "1": {
+      "return_delay_reg": 253,
+      "torque": 0,
+      "voltage_V": 6.1,
+      "temp_C": 28,
+      "pos": 1942
+    },
+    "2": {
+      "return_delay_reg": 253,
+      "torque": 0,
+      "voltage_V": 6.1,
+      "temp_C": 28,
+      "pos": 1909
+    },
+    "3": {
+      "return_delay_reg": 253,
+      "torque": 0,
+      "voltage_V": 6.1,
+      "temp_C": 28,
+      "pos": 2001
+    },
+    "4": {
+      "return_delay_reg": 253,
+      "torque": 0,
+      "voltage_V": 6.1,
+      "temp_C": 29,
+      "pos": 2155
+    },
+    "5": {
+      "return_delay_reg": 253,
+      "torque": 0,
+      "voltage_V": 6.1,
+      "temp_C": 27,
+      "pos": 2216
+    },
+    "6": {
+      "return_delay_reg": 253,
+      "torque": 0,
+      "voltage_V": 6.0,
+      "temp_C": 28,
+      "pos": 1936
+    }
+  },
+  "after": {
+    "1": {
+      "torque": 1,
+      "voltage_V": 6.1,
+      "temp_C": 28,
+      "torque_restored_to": 0
+    },
+    "2": {
+      "torque": 1,
+      "voltage_V": 6.1,
+      "temp_C": 28,
+      "torque_restored_to": 0
+    },
+    "3": {
+      "torque": 1,
+      "voltage_V": 6.1,
+      "temp_C": 28,
+      "torque_restored_to": 0
+    },
+    "4": {
+      "torque": 1,
+      "voltage_V": 6.1,
+      "temp_C": 29,
+      "torque_restored_to": 0
+    },
+    "5": {
+      "torque": 1,
+      "voltage_V": 6.0,
+      "temp_C": 28,
+      "torque_restored_to": 0
+    },
+    "6": {
+      "torque": 1,
+      "voltage_V": 6.0,
+      "temp_C": 28,
+      "torque_restored_to": 0
+    }
+  },
+  "summary": {
+    "usb_ping": {
+      "host_ms": {
+        "n": 1000,
+        "mean": 0.5046612359988103,
+        "p50": 0.4929630000560792,
+        "p99": 0.7660410000198681,
+        "max": 1.0352059999831908,
+        "min": 0.33409900004244264
+      }
+    },
+    "a_sync_write": {
+      "host_ms": {
+        "n": 1000,
+        "mean": 1.0088307669989263,
+        "p50": 0.9923939999225695,
+        "p99": 1.2704700000085722,
+        "max": 2.338342000030025,
+        "min": 0.868508999928963
+      },
+      "board_write_ms": {
+        "n": 1000,
+        "mean": 0.269010000000005,
+        "p50": 0.269,
+        "p99": 0.273,
+        "max": 0.28,
+        "min": 0.266
+      },
+      "board_read_ms": {
+        "n": 1000,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "min": 0.0
+      },
+      "read_failures": 0
+    },
+    "b_single_read": {
+      "host_ms": {
+        "n": 1000,
+        "mean": 2.002286669999876,
+        "p50": 1.9859750000250642,
+        "p99": 2.2942019999163676,
+        "max": 2.7117569999290936,
+        "min": 1.7964040000606474
+      },
+      "board_write_ms": {
+        "n": 1000,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "min": 0.0
+      },
+      "board_read_ms": {
+        "n": 1000,
+        "mean": 1.3002819999999948,
+        "p50": 1.3,
+        "p99": 1.322,
+        "max": 1.338,
+        "min": 1.278
+      },
+      "read_failures": 0
+    },
+    "b_sync_read": {
+      "host_ms": {
+        "n": 1000,
+        "mean": 1.7754202239989354,
+        "p50": 1.7589690000932023,
+        "p99": 2.119934999996076,
+        "max": 2.7888179999990825,
+        "min": 1.552693000007821
+      },
+      "board_write_ms": {
+        "n": 1000,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "min": 0.0
+      },
+      "board_read_ms": {
+        "n": 1000,
+        "mean": 1.079828999999998,
+        "p50": 1.079,
+        "p99": 1.09,
+        "max": 1.095,
+        "min": 1.072
+      },
+      "read_failures": 0
+    },
+    "c_full": {
+      "host_ms": {
+        "n": 1000,
+        "mean": 2.1567380069988076,
+        "p50": 2.1270670000603786,
+        "p99": 2.6726649999773144,
+        "max": 3.308189999984279,
+        "min": 1.9634029999906488
+      },
+      "board_write_ms": {
+        "n": 1000,
+        "mean": 0.2694000000000052,
+        "p50": 0.269,
+        "p99": 0.277,
+        "max": 0.281,
+        "min": 0.266
+      },
+      "board_read_ms": {
+        "n": 1000,
+        "mean": 1.0780539999999952,
+        "p50": 1.078,
+        "p99": 1.089,
+        "max": 1.095,
+        "min": 1.07
+      },
+      "read_failures": 0
+    },
+    "c_paced": {
+      "host_ms": {
+        "n": 1000,
+        "mean": 2.266108525998561,
+        "p50": 2.2500520000221513,
+        "p99": 2.6611480000156007,
+        "max": 3.4961380000595454,
+        "min": 2.006098000038037
+      },
+      "board_write_ms": {
+        "n": 1000,
+        "mean": 0.26960200000000434,
+        "p50": 0.269,
+        "p99": 0.277,
+        "max": 0.28,
+        "min": 0.267
+      },
+      "board_read_ms": {
+        "n": 1000,
+        "mean": 1.0777159999999948,
+        "p50": 1.077,
+        "p99": 1.089,
+        "max": 1.096,
+        "min": 1.07
+      },
+      "read_failures": 0,
+      "period_ms": {
+        "n": 999,
+        "mean": 9.999999613613621,
+        "p50": 9.999988000004123,
+        "p99": 10.004876999914813,
+        "max": 10.051081999904454,
+        "min": 9.950241000069582
+      }
+    },
+    "max_position_change_counts": 4
+  }
+}

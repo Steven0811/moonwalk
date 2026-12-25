@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-25T23:06:15",
+  "phase": "done",
+  "msg": "finished 280 s",
+  "conditions": {
+    "robot": "hung, feet in the air",
+    "controller": "open-loop playback of handoff/data/targets_100hz.csv (Q1 run, rule-based + policy, computed in the simulation), clamped to the soft limits",
+    "speed": 0.25,
+    "duration_s": 280.0,
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "error": "measured joint - target written the loop before",
+    "steady": "gait time >= 8.0 s"
+  },
+  "sim_reference": "2.7-3.4 deg per joint (sim, steady part, 1 tick later; HANDOFF step 4)",
+  "pass_criteria_1x": {
+    "p99_abs_err_deg_steady_lt": 5.0,
+    "max_temp_C_lt": 60
+  },
+  "result": {
+    "joints": {
+      "L_hip_pitch": {
+        "p99_abs_err_deg_all": 1.512,
+        "p99_abs_err_deg_steady": 1.545,
+        "max_abs_err_deg": 2.309,
+        "max_temp_C": 28,
+        "clamped_loops": 0,
+        "sim_p99_abs_err_deg_same_ticks": 2.677
+      },
+      "L_knee_pitch": {
+        "p99_abs_err_deg_all": 2.565,
+        "p99_abs_err_deg_steady": 2.595,
+        "max_abs_err_deg": 3.364,
+        "max_temp_C": 29,
+        "clamped_loops": 0,
+        "sim_p99_abs_err_deg_same_ticks": 2.997
+      },
+      "L_ankle_pitch": {
+        "p99_abs_err_deg_all": 2.694,
+        "p99_abs_err_deg_steady": 2.734,
+        "max_abs_err_deg": 4.19,
+        "max_temp_C": 33,
+        "clamped_loops": 2587,
+        "sim_p99_abs_err_deg_same_ticks": 2.792
+      },
+      "R_hip_pitch": {
+        "p99_abs_err_deg_all": 1.553,
+        "p99_abs_err_deg_steady": 1.584,
+        "max_abs_err_deg": 2.612,
+        "max_temp_C": 29,
+        "clamped_loops": 0,
+        "sim_p99_abs_err_deg_same_ticks": 3.391
+      },
+      "R_knee_pitch": {
+        "p99_abs_err_deg_all": 2.596,
+        "p99_abs_err_deg_steady": 2.619,
+        "max_abs_err_deg": 3.742,
+        "max_temp_C": 28,
+        "clamped_loops": 0,
+        "sim_p99_abs_err_deg_same_ticks": 3.082
+      },
+      "R_ankle_pitch": {
+        "p99_abs_err_deg_all": 1.847,
+        "p99_abs_err_deg_steady": 1.874,
+        "max_abs_err_deg": 3.731,
+        "max_temp_C": 29,
+        "clamped_loops": 1168,
+        "sim_p99_abs_err_deg_same_ticks": 3.133
+      }
+    },
+    "loop": {
+      "mean_hz": 98.9,
+      "p99_period_ms": 10.3
+    },
+    "n_rows": 27688,
+    "n_steady": 24522,
+    "ran_s": 279.9963,
+    "gait_t_s": 69.99,
+    "pass_at_1x": null
+  }
+}

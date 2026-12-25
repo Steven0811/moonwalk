@@ -1,0 +1,88 @@
+# HANDOFF step 3 results (draft, filled as measurements come in). Real robot = cad/v7 r1 as built.
+# Supply: bench PSU via buck module set to 4.8 V; servo register 62 read 4.8-5.0 V during the runs.
+# Servo registers as on the robot: P 32, D 40 (factory), acceleration 0, goal speed 0, dead band regs 1/1.
+
+step_response:
+  date: 2026-12-25
+  conditions: "robot hung, feet in the air, all six servos holding the standing pose (hip 15.4, knee 25.1,
+    ankle 9.7 deg); one servo at a time steps +200 counts (17.6 deg, joint +) and back, 30 x each way; after each
+    goal write the servo is read alone as fast as possible for 0.5 s (sample 0.7-0.8 ms, 0 failed reads in ~243k);
+    temperature 29-30 C start and end. Raw data: bench/step_response/20261225_2105*..2109*"
+  latency_def: "goal write returned -> first sample > 2 counts away from the start (includes the time to move
+    0.18 deg; sample midpoint)"
+  per_joint:          # mean (sd) of 30 steps; out = toward joint +, back = return
+    R_hip_pitch:   {latency_ms: [8.1, 7.9], peak_dps: [345, 370], rise_10_90_ms: [67, 54], overshoot_counts: [4, 11], final_err_counts: [-6.0, +2.6], settle_ms: [154, 356]}
+    L_hip_pitch:   {latency_ms: [8.4, 8.4], peak_dps: [333, 361], rise_10_90_ms: [64, 54], overshoot_counts: [2, 9], final_err_counts: [-5.7, +2.3], settle_ms: [147, 202]}
+    R_knee_pitch:  {latency_ms: [8.3, 9.3], peak_dps: [415, 427], rise_10_90_ms: [51, 45], overshoot_counts: [0, 5], final_err_counts: [-4.4, +2.4], settle_ms: [85, 93]}
+    L_knee_pitch:  {latency_ms: [11.8, 11.0], peak_dps: [362, 373], rise_10_90_ms: [58, 52], overshoot_counts: [0, 0], final_err_counts: [-12.6, -4.8], settle_ms: [81, 86]}
+    R_ankle_pitch: {latency_ms: [7.6, 7.8], peak_dps: [422, 396], rise_10_90_ms: [48, 48], overshoot_counts: [0, 0], final_err_counts: [-7.9, -6.2], settle_ms: [73, 74]}
+    L_ankle_pitch: {latency_ms: [9.4, 8.4], peak_dps: [377, 381], rise_10_90_ms: [52, 51], overshoot_counts: [0, 0], final_err_counts: [-9.4, -8.7], settle_ms: [81, 80]}
+  final_err_def: "mean of 450-500 ms minus the goal, in the direction of the step (- = stopped short); no creep
+    between 150 and 500 ms (mean < 1 count): no integral action visible within 0.5 s"
+  latency_ms_servo: [6.1, 13.7]          # min / max over all 360 steps; means 7.6-11.8
+  latency_ms_total_estimate: [9, 15]     # + host loop (read -> write ~1-3 ms, bus_timing p99 2.7-6.1 ms) - to confirm in step 4 logs
+  peak_speed_dps: [333, 427]             # 17.6 deg steps with the limb attached: 76-97 % of the 438 deg/s rating
+  stop_short_dead_band_deg: [0.4, 1.1]   # servos stop 4-13 counts before the goal from either side (ankle, L knee):
+                                         # an encoder-visible dead band, separate from the ~2 deg play after the encoder
+  speed_register_unit: "5.6 deg/s per unit (ratio of peaks, 360 steps: 5.52-5.69); consistent with counts per 1/64 s
+    = 5.625 deg/s. Provisional: confirm with a constant-speed move before using it as qd (resolution 0.098 rad/s)"
+  kp_kd_fit: "not done yet (Kp from the sag sequences next; Kd / model fit to these curves to follow)"
+
+kp_sag:
+  date: 2026-12-25
+  method: "the robot's own weight as the load: sag = reading - goal = G / Kp + stop-short (approach direction),
+    G = gravity (+ ground) load on the joint from the cad/v7 r1 model with the measured electronics; each pose
+    reached at <= 30 deg/s, settle 2 s, capture 2 s; supply 4.8 V set (reg 62 mean 4.87 V). Raw data:
+    bench/kp_sag/20261225_212121 (43 captures: 29 hung, 14 standing)"
+  fit_model: "sag = G / Kp + h * (-approach sign) + offset, least squares; approach = direction the goal moved to
+    reach the pose (the UI's own fit, without h, underestimates Kp: hip 2.95, knee 1.55)"
+  hung:       # feet in the air, one leg at a time: hip up to +85 / -25 deg, knee up to 90 deg
+    hip_pitch:  {kp_nm_per_rad: 3.2, stop_short_half_band_deg: 0.40, residual_rms_deg: 0.34, n: 42, G_range_nm: [-0.13, 0.05]}
+    knee_pitch: {kp_nm_per_rad: 2.3, stop_short_half_band_deg: 1.09, residual_rms_deg: 0.17, n: 24, G_range_nm: [-0.035, 0.047],
+                 note: "knee 90 deg captures excluded: sag -5.2 / -5.8 deg vs -2.3 predicted (both legs) - check cable / contact at 90"}
+    ankle_pitch: "load <= 0.006 N*m hung: Kp not measurable"
+  standing:   # both soles on the table, squats knee 10-55 deg with the pelvis shifted -3 .. +8
+    kp: "NOT measurable: model loads <= 0.045 N*m are of the order of the stop-short band times Kp, and the closed
+      chain (both feet down, wheels not rolling) lets the legs push on each other; fitted 1/Kp has the wrong sign or
+      scatters (hip, knee, ankle)"
+    stop_short_half_band_deg: {hip: 0.3, knee: [0.4, 0.75], ankle_L: 1.3, ankle_R: 0.7}
+    pelvis_lean_imu_deg: [-7.1, 2.2]   # model says level (0) in every pose: the robot rocks back by up to 7 deg in
+                                       # the pelvis-back / deep poses (offset -3, knee 55)
+    aborts: "sequence aborted twice by the 12 deg IMU tilt check, both while moving to knee 10 deg with the pelvis
+      ahead (o+8 at 21:14:48, o+4 at 21:20:59); check uses single raw accelerometer samples"
+  recommendation_for_sim: "Kp 2.3-3.2 N*m/rad (sim 4.0): randomise 2.0-4.0; encoder-visible stop-short dead band
+    +-0.4 deg hip, +-0.6..1.1 deg knee, +-0.7..1.3 deg ankle (on top of the ~2 deg ankle play after the encoder)"
+
+supply:
+  voltage_set: 4.8                     # bench PSU -> buck module (user, final 2026-12-25: no battery)
+  reg62_at_rest: [4.8, 5.0]
+  reg62_min_in_motion: {L_leg: 3.7, R_leg: 4.5}   # hung rule-based gait 0.5x (bench/gait_hung/20261223_185319_0.5x)
+  note: "left leg dips most (end of the daisy chain / buck module under load?); not investigated yet"
+
+for_robot_yaml:      # status of the HANDOFF step-3 fields (details and conditions above and in firmware/HANDBACK.md)
+  kp_servo: {value: {hip: 3.2, knee: 2.3, ankle: null}, status: measured (hung, sag method)}
+  kd_servo: {value: null, status: not fitted yet}
+  latency_ms: {value: [9, 15], status: "servo measured 7.6-11.8 mean (max 13.7) + host loop estimate"}
+  backlash_deg: {ankle_after_encoder: 2.0, stop_short_half_band: {hip: 0.4, knee: [0.6, 1.1], ankle: [0.7, 1.3]},
+                 hip_knee_assembled_play: null, status: partly measured}
+  supply_voltage: 4.8
+  no_load_speed: {value: null, note: "peak 333-427 deg/s on 17.6 deg steps with the limb attached"}
+  masses: {total_g: 414.9, electronics: see firmware/measurements.yaml, status: measured}
+  friction: {wheel_rolling_resistance: "> 0.12 (wheels faulty, to be repaired)", toe_pad_mu: null, floor: null}
+
+step4_hung_playback:
+  date: 2026-12-25
+  conditions: "robot hung; handoff/data/targets_100hz.csv played open loop at 100 Hz (loop 98.8-98.9 Hz), whole 70 s
+    table, clamped to the soft limits; supply 4.8 V set; error = measured - target written one loop earlier, steady =
+    gait time >= 8 s. Raw: bench/playback_hung/20261225_230615_0.25x, _231023_0.5x, _233622_1.0x"
+  p99_err_deg_steady:            # [0.25x, 0.5x, 1x]; sim on the same ticks at 1x in sim_1x
+    L_hip_pitch:   {real: [1.5, 2.3, 3.8], sim_1x: 2.7}
+    L_knee_pitch:  {real: [2.6, 3.7, 5.1], sim_1x: 3.0}
+    L_ankle_pitch: {real: [2.7, 3.7, 5.8], sim_1x: 2.8}
+    R_hip_pitch:   {real: [1.6, 2.2, 4.1], sim_1x: 3.4}
+    R_knee_pitch:  {real: [2.6, 4.0, 5.9], sim_1x: 3.1}
+    R_ankle_pitch: {real: [1.9, 3.2, 5.9], sim_1x: 3.1}
+  pass_1x: false                 # knees and ankles 0.1-0.9 deg over the 5 deg criterion; temperatures <= 35 C
+  effective_lag_ms: {real: [39, 50], sim: [22, 32]}   # best-fit shift of the target per joint, residual 0.4-1.4 deg rms
+  ankle_clamped_fraction_1x: {L: 0.093, R: 0.042}     # table ankle up to +30.0 deg vs soft limit +28
+  voltage_min_V: {L_leg: 4.2, R_leg: 4.6}

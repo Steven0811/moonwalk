@@ -1,0 +1,545 @@
+{
+  "date": "2026-12-25T21:27:28",
+  "n_captures": 6,
+  "conditions": {
+    "supply": "bench PSU via buck module, 4.8 V set",
+    "voltage_reg_mean": 4.90453795379538,
+    "servo_regs": {
+      "R_hip_pitch": {
+        "p": 32,
+        "d": 40,
+        "acc": 0,
+        "goal_speed": 0
+      },
+      "R_knee_pitch": {
+        "p": 32,
+        "d": 40,
+        "acc": 0,
+        "goal_speed": 0
+      },
+      "R_ankle_pitch": {
+        "p": 32,
+        "d": 40,
+        "acc": 0,
+        "goal_speed": 0
+      },
+      "L_hip_pitch": {
+        "p": 32,
+        "d": 40,
+        "acc": 0,
+        "goal_speed": 0
+      },
+      "L_knee_pitch": {
+        "p": 32,
+        "d": 40,
+        "acc": 0,
+        "goal_speed": 0
+      },
+      "L_ankle_pitch": {
+        "p": 32,
+        "d": 40,
+        "acc": 0,
+        "goal_speed": 0
+      }
+    },
+    "settle_s": 2.0,
+    "capture_s": 2.0,
+    "model": "cad/v7 r1 URDF + measured electronics (firmware/measurements.yaml)",
+    "hung": "feet in the air; pelvis pitch from the IMU lean when the mount is set, else 0",
+    "standing": "both soles flat, vertical ground reactions under the CoM, split L/R by the CoM x; horizontal forces between the feet (locked wheels) are NOT modelled"
+  },
+  "definitions": {
+    "sag_deg": "servo reading - goal (joint convention)",
+    "G_nm": "model gravity (+ ground) load on the joint, + pushes toward + angles",
+    "kp_origin": "sag = G / Kp, N*m/rad",
+    "kp_offset_fit": "sag = offset + G / Kp (offset = dead band / zero error)"
+  },
+  "per_joint": {
+    "R_hip_pitch": {
+      "n": 6,
+      "G_range_nm": [
+        -0.0005,
+        0.0012
+      ],
+      "kp_origin": null,
+      "kp_offset_fit": 0.51,
+      "offset_deg": -0.217,
+      "r2": 0.132
+    },
+    "R_knee_pitch": {
+      "n": 6,
+      "G_range_nm": [
+        0.0036,
+        0.0269
+      ],
+      "kp_origin": 8.34,
+      "kp_offset_fit": null,
+      "offset_deg": 0.508,
+      "r2": 0.555
+    },
+    "R_ankle_pitch": {
+      "n": 6,
+      "G_range_nm": [
+        -0.0187,
+        0.011
+      ],
+      "kp_origin": null,
+      "kp_offset_fit": null,
+      "offset_deg": 0.091,
+      "r2": 0.226
+    },
+    "L_hip_pitch": {
+      "n": 6,
+      "G_range_nm": [
+        -0.0011,
+        0.0003
+      ],
+      "kp_origin": 0.51,
+      "kp_offset_fit": 0.56,
+      "offset_deg": -0.009,
+      "r2": 0.02
+    },
+    "L_knee_pitch": {
+      "n": 6,
+      "G_range_nm": [
+        0.0043,
+        0.0244
+      ],
+      "kp_origin": 3.51,
+      "kp_offset_fit": null,
+      "offset_deg": 0.456,
+      "r2": 0.293
+    },
+    "L_ankle_pitch": {
+      "n": 6,
+      "G_range_nm": [
+        -0.0173,
+        0.0097
+      ],
+      "kp_origin": null,
+      "kp_offset_fit": null,
+      "offset_deg": 0.485,
+      "r2": 0.306
+    }
+  },
+  "per_type": {
+    "hip_pitch": {
+      "n": 12,
+      "G_range_nm": [
+        -0.0011,
+        0.0012
+      ],
+      "kp_origin": 3.45,
+      "kp_offset_fit": 4.05,
+      "offset_deg": -0.112,
+      "r2": 0.001
+    },
+    "knee_pitch": {
+      "n": 12,
+      "G_range_nm": [
+        0.0036,
+        0.0269
+      ],
+      "kp_origin": 5.1,
+      "kp_offset_fit": null,
+      "offset_deg": 0.494,
+      "r2": 0.434
+    },
+    "ankle_pitch": {
+      "n": 12,
+      "G_range_nm": [
+        -0.0187,
+        0.011
+      ],
+      "kp_origin": null,
+      "kp_offset_fit": null,
+      "offset_deg": 0.296,
+      "r2": 0.203
+    }
+  },
+  "per_type_mode": {
+    "hip_pitch (standing)": {
+      "n": 12,
+      "G_range_nm": [
+        -0.0011,
+        0.0012
+      ],
+      "kp_origin": 3.45,
+      "kp_offset_fit": 4.05,
+      "offset_deg": -0.112,
+      "r2": 0.001
+    },
+    "knee_pitch (standing)": {
+      "n": 12,
+      "G_range_nm": [
+        0.0036,
+        0.0269
+      ],
+      "kp_origin": 5.1,
+      "kp_offset_fit": null,
+      "offset_deg": 0.494,
+      "r2": 0.434
+    },
+    "ankle_pitch (standing)": {
+      "n": 12,
+      "G_range_nm": [
+        -0.0187,
+        0.011
+      ],
+      "kp_origin": null,
+      "kp_offset_fit": null,
+      "offset_deg": 0.296,
+      "r2": 0.203
+    }
+  },
+  "captures": [
+    {
+      "label": "knee 10 offset +0",
+      "mode": "standing",
+      "time": "2026-12-25T21:25:51",
+      "q_deg": {
+        "R_hip_pitch": 5.09765625,
+        "R_knee_pitch": 10.458984375,
+        "R_ankle_pitch": 5.80078125,
+        "L_hip_pitch": 5.361328125,
+        "L_knee_pitch": 10.458984375,
+        "L_ankle_pitch": 7.734375
+      },
+      "goal_deg": {
+        "R_hip_pitch": 5.009765625,
+        "R_knee_pitch": 10.01953125,
+        "R_ankle_pitch": 5.009765625,
+        "L_hip_pitch": 5.009765625,
+        "L_knee_pitch": 10.01953125,
+        "L_ankle_pitch": 5.009765625
+      },
+      "sag_deg": {
+        "R_hip_pitch": 0.087890625,
+        "R_knee_pitch": 0.439453125,
+        "R_ankle_pitch": 0.791015625,
+        "L_hip_pitch": 0.3515625,
+        "L_knee_pitch": 0.439453125,
+        "L_ankle_pitch": 2.724609375
+      },
+      "spread_counts": {
+        "R_hip_pitch": 0,
+        "R_knee_pitch": 0,
+        "R_ankle_pitch": 0,
+        "L_hip_pitch": 0,
+        "L_knee_pitch": 0,
+        "L_ankle_pitch": 0
+      },
+      "G_nm": {
+        "L_hip_pitch": 0.00026977086662799096,
+        "L_knee_pitch": 0.004303957446461612,
+        "L_ankle_pitch": 0.007358454377985525,
+        "R_hip_pitch": 0.001249658731686837,
+        "R_knee_pitch": 0.003647946354925315,
+        "R_ankle_pitch": 0.009603157345108526
+      },
+      "current_unverified": {
+        "R_hip_pitch": 18.445544554455445,
+        "R_knee_pitch": 53.386138613861384,
+        "R_ankle_pitch": 32806.0297029703,
+        "L_hip_pitch": 44.366336633663366,
+        "L_knee_pitch": 32784.13861386139,
+        "L_ankle_pitch": 214.6138613861386
+      },
+      "pelvis_pitch_model_deg": -1.5380859375,
+      "lean_imu_deg": 4.4842591596225265,
+      "voltage": 4.854950495049505,
+      "warnings": [
+        "the two feet cannot both be flat (pelvis pitch from L -2.6, R -0.4 deg)"
+      ]
+    },
+    {
+      "label": "knee 10 offset +8",
+      "mode": "standing",
+      "time": "2026-12-25T21:25:55",
+      "q_deg": {
+        "R_hip_pitch": 12.744140625,
+        "R_knee_pitch": 10.458984375,
+        "R_ankle_pitch": -2.4609375,
+        "L_hip_pitch": 12.65625,
+        "L_knee_pitch": 10.458984375,
+        "L_ankle_pitch": -0.615234375
+      },
+      "goal_deg": {
+        "R_hip_pitch": 13.0078125,
+        "R_knee_pitch": 10.01953125,
+        "R_ankle_pitch": -2.98828125,
+        "L_hip_pitch": 13.0078125,
+        "L_knee_pitch": 10.01953125,
+        "L_ankle_pitch": -2.98828125
+      },
+      "sag_deg": {
+        "R_hip_pitch": -0.263671875,
+        "R_knee_pitch": 0.439453125,
+        "R_ankle_pitch": 0.52734375,
+        "L_hip_pitch": -0.3515625,
+        "L_knee_pitch": 0.439453125,
+        "L_ankle_pitch": 2.373046875
+      },
+      "spread_counts": {
+        "R_hip_pitch": 0,
+        "R_knee_pitch": 0,
+        "R_ankle_pitch": 0,
+        "L_hip_pitch": 0,
+        "L_knee_pitch": 0,
+        "L_ankle_pitch": 0
+      },
+      "G_nm": {
+        "L_hip_pitch": -0.0003001711776714318,
+        "L_knee_pitch": 0.014921681410604312,
+        "L_ankle_pitch": -0.017290292302063755,
+        "R_hip_pitch": 0.0010220351973002362,
+        "R_knee_pitch": 0.015898905072445003,
+        "R_ankle_pitch": -0.018680542575546567
+      },
+      "current_unverified": {
+        "R_hip_pitch": 37.495049504950494,
+        "R_knee_pitch": 53.45544554455446,
+        "R_ankle_pitch": 32795.87128712871,
+        "L_hip_pitch": 32779.05940594059,
+        "L_knee_pitch": 32784.52475247525,
+        "L_ankle_pitch": 190.33663366336634
+      },
+      "pelvis_pitch_model_deg": -0.703125,
+      "lean_imu_deg": 2.6594666391192905,
+      "voltage": 4.883333333333334,
+      "warnings": [
+        "the two feet cannot both be flat (pelvis pitch from L -1.6, R +0.2 deg)"
+      ]
+    },
+    {
+      "label": "knee 10 offset -3",
+      "mode": "standing",
+      "time": "2026-12-25T21:26:00",
+      "q_deg": {
+        "R_hip_pitch": 2.109375,
+        "R_knee_pitch": 10.458984375,
+        "R_ankle_pitch": 7.3828125,
+        "L_hip_pitch": 2.4609375,
+        "L_knee_pitch": 10.458984375,
+        "L_ankle_pitch": 6.591796875
+      },
+      "goal_deg": {
+        "R_hip_pitch": 2.021484375,
+        "R_knee_pitch": 10.01953125,
+        "R_ankle_pitch": 7.998046875,
+        "L_hip_pitch": 2.021484375,
+        "L_knee_pitch": 10.01953125,
+        "L_ankle_pitch": 7.998046875
+      },
+      "sag_deg": {
+        "R_hip_pitch": 0.087890625,
+        "R_knee_pitch": 0.439453125,
+        "R_ankle_pitch": -0.615234375,
+        "L_hip_pitch": 0.439453125,
+        "L_knee_pitch": 0.439453125,
+        "L_ankle_pitch": -1.40625
+      },
+      "spread_counts": {
+        "R_hip_pitch": 0,
+        "R_knee_pitch": 0,
+        "R_ankle_pitch": 0,
+        "L_hip_pitch": 0,
+        "L_knee_pitch": 0,
+        "L_ankle_pitch": 0
+      },
+      "G_nm": {
+        "L_hip_pitch": -0.0009421426805769607,
+        "L_knee_pitch": 0.005296872554343712,
+        "L_ankle_pitch": 0.0066673350503740555,
+        "R_hip_pitch": -0.00014131280585087037,
+        "R_knee_pitch": 0.004662045100694958,
+        "R_ankle_pitch": 0.009084646966130972
+      },
+      "current_unverified": {
+        "R_hip_pitch": 18.564356435643564,
+        "R_knee_pitch": 53.603960396039604,
+        "R_ankle_pitch": 66.73267326732673,
+        "L_hip_pitch": 52.445544554455445,
+        "L_knee_pitch": 32785.22772277228,
+        "L_ankle_pitch": 9.693069306930694
+      },
+      "pelvis_pitch_model_deg": 1.1865234375,
+      "lean_imu_deg": -3.0333102646114978,
+      "voltage": 4.905610561056106,
+      "warnings": []
+    },
+    {
+      "label": "knee 25 offset -3",
+      "mode": "standing",
+      "time": "2026-12-25T21:26:05",
+      "q_deg": {
+        "R_hip_pitch": 9.052734375,
+        "R_knee_pitch": 24.9609375,
+        "R_ankle_pitch": 14.765625,
+        "L_hip_pitch": 9.228515625,
+        "L_knee_pitch": 25.048828125,
+        "L_ankle_pitch": 13.447265625
+      },
+      "goal_deg": {
+        "R_hip_pitch": 9.4921875,
+        "R_knee_pitch": 24.9609375,
+        "R_ankle_pitch": 15.46875,
+        "L_hip_pitch": 9.4921875,
+        "L_knee_pitch": 24.9609375,
+        "L_ankle_pitch": 15.46875
+      },
+      "sag_deg": {
+        "R_hip_pitch": -0.439453125,
+        "R_knee_pitch": 0.0,
+        "R_ankle_pitch": -0.703125,
+        "L_hip_pitch": -0.263671875,
+        "L_knee_pitch": 0.087890625,
+        "L_ankle_pitch": -2.021484375
+      },
+      "spread_counts": {
+        "R_hip_pitch": 0,
+        "R_knee_pitch": 0,
+        "R_ankle_pitch": 0,
+        "L_hip_pitch": 0,
+        "L_knee_pitch": 0,
+        "L_ankle_pitch": 0
+      },
+      "G_nm": {
+        "L_hip_pitch": -0.0011255925790854683,
+        "L_knee_pitch": 0.014563720433751419,
+        "L_ankle_pitch": 0.009718382334691874,
+        "R_hip_pitch": -0.0005035150740314879,
+        "R_knee_pitch": 0.01569692649562586,
+        "R_ankle_pitch": 0.011044432060737857
+      },
+      "current_unverified": {
+        "R_hip_pitch": 51.554455445544555,
+        "R_knee_pitch": 16.91089108910891,
+        "R_ankle_pitch": 74.01980198019803,
+        "L_hip_pitch": 648.990099009901,
+        "L_knee_pitch": 18.485148514851485,
+        "L_ankle_pitch": 32799.63366336634
+      },
+      "pelvis_pitch_model_deg": 1.7578125,
+      "lean_imu_deg": -4.583819459273742,
+      "voltage": 4.9,
+      "warnings": [
+        "the two feet cannot both be flat (pelvis pitch from L +2.4, R +1.1 deg)"
+      ]
+    },
+    {
+      "label": "knee 25 offset +0",
+      "mode": "standing",
+      "time": "2026-12-25T21:26:09",
+      "q_deg": {
+        "R_hip_pitch": 12.193301361386148,
+        "R_knee_pitch": 24.9609375,
+        "R_ankle_pitch": 12.65625,
+        "L_hip_pitch": 12.3046875,
+        "L_knee_pitch": 25.157603650990094,
+        "L_ankle_pitch": 12.65625
+      },
+      "goal_deg": {
+        "R_hip_pitch": 12.48046875,
+        "R_knee_pitch": 24.9609375,
+        "R_ankle_pitch": 12.48046875,
+        "L_hip_pitch": 12.48046875,
+        "L_knee_pitch": 24.9609375,
+        "L_ankle_pitch": 12.48046875
+      },
+      "sag_deg": {
+        "R_hip_pitch": -0.2871673886138524,
+        "R_knee_pitch": 0.0,
+        "R_ankle_pitch": 0.17578125,
+        "L_hip_pitch": -0.17578125,
+        "L_knee_pitch": 0.19666615099009377,
+        "L_ankle_pitch": 0.17578125
+      },
+      "spread_counts": {
+        "R_hip_pitch": 1,
+        "R_knee_pitch": 0,
+        "R_ankle_pitch": 0,
+        "L_hip_pitch": 0,
+        "L_knee_pitch": 1,
+        "L_ankle_pitch": 0
+      },
+      "G_nm": {
+        "L_hip_pitch": -0.0004355987646791488,
+        "L_knee_pitch": 0.0156743250428297,
+        "L_ankle_pitch": 0.006315049945294114,
+        "R_hip_pitch": 0.0003385429286099857,
+        "R_knee_pitch": 0.017011264754124636,
+        "R_ankle_pitch": 0.00689947282496404
+      },
+      "current_unverified": {
+        "R_hip_pitch": 40.04950495049505,
+        "R_knee_pitch": 16.980198019801982,
+        "R_ankle_pitch": 4.485148514851486,
+        "L_hip_pitch": 7.772277227722772,
+        "L_knee_pitch": 3572.1485148514853,
+        "L_ankle_pitch": 28.940594059405942
+      },
+      "pelvis_pitch_model_deg": 0.15402614480197308,
+      "lean_imu_deg": -2.05090970592627,
+      "voltage": 4.966666666666667,
+      "warnings": []
+    },
+    {
+      "label": "knee 25 offset +8",
+      "mode": "standing",
+      "time": "2026-12-25T21:26:14",
+      "q_deg": {
+        "R_hip_pitch": 20.302734375,
+        "R_knee_pitch": 24.9609375,
+        "R_ankle_pitch": 4.833984375,
+        "L_hip_pitch": 20.126953125,
+        "L_knee_pitch": 25.224609375,
+        "L_ankle_pitch": 5.712890625
+      },
+      "goal_deg": {
+        "R_hip_pitch": 20.478515625,
+        "R_knee_pitch": 24.9609375,
+        "R_ankle_pitch": 4.482421875,
+        "L_hip_pitch": 20.478515625,
+        "L_knee_pitch": 24.9609375,
+        "L_ankle_pitch": 4.482421875
+      },
+      "sag_deg": {
+        "R_hip_pitch": -0.17578125,
+        "R_knee_pitch": 0.0,
+        "R_ankle_pitch": 0.3515625,
+        "L_hip_pitch": -0.3515625,
+        "L_knee_pitch": 0.263671875,
+        "L_ankle_pitch": 1.23046875
+      },
+      "spread_counts": {
+        "R_hip_pitch": 0,
+        "R_knee_pitch": 0,
+        "R_ankle_pitch": 0,
+        "L_hip_pitch": 0,
+        "L_knee_pitch": 0,
+        "L_ankle_pitch": 0
+      },
+      "G_nm": {
+        "L_hip_pitch": -0.00039007637311767125,
+        "L_knee_pitch": 0.024352441389652164,
+        "L_ankle_pitch": -0.014654250771120786,
+        "R_hip_pitch": 0.0008180528100012506,
+        "R_knee_pitch": 0.026928829565223557,
+        "R_ankle_pitch": -0.01715411359564816
+      },
+      "current_unverified": {
+        "R_hip_pitch": 31.128712871287128,
+        "R_knee_pitch": 16.93069306930693,
+        "R_ankle_pitch": 32779.9702970297,
+        "L_hip_pitch": 32775.92079207921,
+        "L_knee_pitch": 32120.455445544554,
+        "L_ankle_pitch": 110.36633663366337
+      },
+      "pelvis_pitch_model_deg": -0.3955078125,
+      "lean_imu_deg": 0.09176489857256634,
+      "voltage": 4.916666666666667,
+      "warnings": []
+    }
+  ]
+}

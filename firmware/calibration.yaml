@@ -1,0 +1,49 @@
+# Per-robot calibration of cad/v7 r1 (HANDOFF.md step 1). Not robot.yaml: that is frozen design data.
+#
+# joint_deg = sign * (raw - raw_zero) * 360 / 4096
+#   raw_zero: servo position (counts) in the zero pose (legs straight, soles flat); null = not measured yet
+#   sign:     +1 / -1 so that positive follows the joint convention (hip forward, knee flexion, ankle toe up);
+#             null = not verified yet. CAD prediction (unverified): hip L -1 / R +1, knee L +1 / R -1, ankle L -1 / R +1
+#   soft_limit_deg: robot.yaml range minus 2 deg; enforced on the host only once raw_zero and sign are set
+#
+# Servo IDs: stated by the user 2026-12-15 (right leg 1-3, left leg 4-6).
+
+bus:
+  baud: 1000000
+
+joints:
+  R_hip_pitch:   {id: 1, raw_zero: 1965.0, sign: -1, soft_limit_deg: [-28, 88]}
+  R_knee_pitch:  {id: 2, raw_zero: 1884.0, sign: 1, soft_limit_deg: [2, 118]}
+  R_ankle_pitch: {id: 3, raw_zero: 1986.0, sign: -1, soft_limit_deg: [-33, 28]}
+  L_hip_pitch:   {id: 4, raw_zero: 2103.0, sign: 1, soft_limit_deg: [-28, 88]}
+  L_knee_pitch:  {id: 5, raw_zero: 2229.0, sign: -1, soft_limit_deg: [2, 118]}
+  L_ankle_pitch: {id: 6, raw_zero: 1965.0, sign: 1, soft_limit_deg: [-33, 28]}
+
+# IMU accelerometer six-face calibration (servo_ui.py), the chip's own axes: corrected = (raw - offset_g) / scale.
+#   points: mean raw readings (g) of still poses (six faces and / or any orientations); residual_g = max ||corrected| - 1|
+imu_accel_cal:
+  chip: 'MPU-6500 / clone'
+  method: 'ellipsoid fit, 9 poses'
+  offset_g: [0.04341, 0.01804, 0.05177]
+  scale: [0.99759, 0.99928, 1.01754]
+  residual_g: 0.0004
+  date: '2026-12-25T16:07:17'
+  points:
+    - {label: 'pose 1', g: [0.0838, 0.0053, 1.0687]}
+    - {label: 'pose 2', g: [0.0869, 1.0029, 0.2179]}
+    - {label: 'pose 3', g: [-0.9531, 0.0441, 0.0909]}
+    - {label: 'pose 4', g: [-0.2783, 0.0247, -0.9113]}
+    - {label: 'pose 5', g: [0.2360, 0.9822, 0.2349]}
+    - {label: 'pose 6', g: [-0.1506, -0.9475, 0.2239]}
+    - {label: 'pose 7', g: [0.9177, -0.0039, 0.5415]}
+    - {label: 'pose 8', g: [0.0479, 0.7213, 0.7742]}
+    - {label: 'pose 9', g: [0.6454, -0.4231, 0.7270]}
+
+# IMU mount (pose check, servo_ui.py): the IMU chip's own axes, unit vectors; chip = which IMU it was taken with.
+#   level_g: gravity reaction with the robot in the zero pose on a flat table (pelvis pitch 0 by definition)
+#   pitch_axis: rotation axis of a forward tilt; forward lean of the pelvis = positive about it
+imu_mount:
+  chip: 'MPU-6500 / clone'
+  level_g: [0.02980, 0.08206, 0.99618]
+  pitch_axis: [0.99792, 0.05454, -0.03434]
+  date: '2026-12-25T16:24:33; level moved to the zero-pose play-band centre: -0.97 deg, then -2.26 deg (mean of the push tests 16:47-17:06), total -3.23 deg'

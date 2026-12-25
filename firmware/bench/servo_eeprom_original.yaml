@@ -1,0 +1,1437 @@
+description: 'HD-1910 register backup before any change (HANDOFF step 1). Registers 0-70, read twice. Restore from hex_0_70_read1.
+  Names marked verified_on_hd1910: false follow the Feetech STS table and are unverified on this servo.'
+date: '2026-12-16T00:05:09'
+conditions:
+  supply: bench PSU via buck module
+  servo_voltage_V: 6.0
+  bus: 1 Mbps via firmware/bus_bridge
+problems: []
+servos:
+  1:
+    joint: R_hip_pitch
+    hex_0_70_read1: 032e000a1f0100fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e8032028000000014707000000003c1f00000047071300
+    hex_0_70_read2: 032e000a1f0100fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e8032028000000014707000000003d1f00000047071200
+    regs_0_39_identical: true
+    decoded:
+      id: 1
+      mode: 4
+      phase: '0x34'
+      min_angle_limit_unverified: 0
+      max_angle_limit_unverified: 4095
+      position_offset_unverified: 0
+      running_p_d:
+      - 32
+      - 40
+      torque_limit: 1000
+      eeprom_lock: 1
+    registers:
+      0:
+        name: firmware_major
+        value: 3
+        verified_on_hd1910: false
+      1:
+        name: firmware_minor
+        value: 46
+        verified_on_hd1910: false
+      3:
+        name: servo_major
+        value: 10
+        verified_on_hd1910: false
+      4:
+        name: servo_minor
+        value: 31
+        verified_on_hd1910: false
+      5:
+        name: id
+        value: 1
+        verified_on_hd1910: true
+      6:
+        name: baud
+        value: 0
+        verified_on_hd1910: false
+      7:
+        name: return_delay
+        value: 253
+        verified_on_hd1910: false
+      8:
+        name: status_return_level
+        value: 1
+        verified_on_hd1910: false
+      9:
+        name: min_angle_limit_lo
+        value: 0
+        verified_on_hd1910: false
+      10:
+        name: min_angle_limit_hi
+        value: 0
+        verified_on_hd1910: false
+      11:
+        name: max_angle_limit_lo
+        value: 255
+        verified_on_hd1910: false
+      12:
+        name: max_angle_limit_hi
+        value: 15
+        verified_on_hd1910: false
+      13:
+        name: max_temperature
+        value: 80
+        verified_on_hd1910: false
+      14:
+        name: max_voltage
+        value: 100
+        verified_on_hd1910: false
+      15:
+        name: min_voltage
+        value: 40
+        verified_on_hd1910: false
+      16:
+        name: max_torque_lo
+        value: 232
+        verified_on_hd1910: false
+      17:
+        name: max_torque_hi
+        value: 3
+        verified_on_hd1910: false
+      18:
+        name: phase
+        value: 52
+        verified_on_hd1910: true
+      19:
+        name: unload_condition
+        value: 4
+        verified_on_hd1910: false
+      20:
+        name: led_alarm
+        value: 4
+        verified_on_hd1910: false
+      21:
+        name: p_eeprom
+        value: 32
+        verified_on_hd1910: false
+      22:
+        name: d_eeprom
+        value: 40
+        verified_on_hd1910: false
+      23:
+        name: i_eeprom
+        value: 0
+        verified_on_hd1910: false
+      24:
+        name: min_start_force_lo
+        value: 12
+        verified_on_hd1910: false
+      25:
+        name: min_start_force_hi
+        value: 0
+        verified_on_hd1910: false
+      26:
+        name: cw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      27:
+        name: ccw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      28:
+        name: protect_current_lo
+        value: 244
+        verified_on_hd1910: false
+      29:
+        name: protect_current_hi
+        value: 1
+        verified_on_hd1910: false
+      30:
+        name: angular_resolution
+        value: 1
+        verified_on_hd1910: false
+      31:
+        name: position_offset_lo
+        value: 0
+        verified_on_hd1910: false
+      32:
+        name: position_offset_hi
+        value: 0
+        verified_on_hd1910: false
+      33:
+        name: mode
+        value: 4
+        verified_on_hd1910: true
+      34:
+        name: protect_torque
+        value: 200
+        verified_on_hd1910: false
+      35:
+        name: protect_time
+        value: 50
+        verified_on_hd1910: false
+      36:
+        name: overload_torque
+        value: 255
+        verified_on_hd1910: false
+      37:
+        name: speed_p
+        value: 60
+        verified_on_hd1910: false
+      38:
+        name: overcurrent_time
+        value: 200
+        verified_on_hd1910: false
+      39:
+        name: speed_i
+        value: 20
+        verified_on_hd1910: false
+      40:
+        name: torque_enable
+        value: 0
+        verified_on_hd1910: true
+      41:
+        name: acceleration
+        value: 0
+        verified_on_hd1910: true
+      42:
+        name: goal_position_lo
+        value: 0
+        verified_on_hd1910: true
+      43:
+        name: goal_position_hi
+        value: 0
+        verified_on_hd1910: true
+      46:
+        name: goal_speed_lo
+        value: 0
+        verified_on_hd1910: true
+      47:
+        name: goal_speed_hi
+        value: 0
+        verified_on_hd1910: true
+      48:
+        name: torque_limit_lo
+        value: 232
+        verified_on_hd1910: true
+      49:
+        name: torque_limit_hi
+        value: 3
+        verified_on_hd1910: true
+      50:
+        name: running_p
+        value: 32
+        verified_on_hd1910: true
+      51:
+        name: running_d
+        value: 40
+        verified_on_hd1910: true
+      55:
+        name: eeprom_lock
+        value: 1
+        verified_on_hd1910: true
+      56:
+        name: present_position_lo
+        value: 71
+        verified_on_hd1910: true
+      57:
+        name: present_position_hi
+        value: 7
+        verified_on_hd1910: true
+      62:
+        name: present_voltage
+        value: 60
+        verified_on_hd1910: true
+      63:
+        name: present_temperature
+        value: 31
+        verified_on_hd1910: true
+      65:
+        name: status
+        value: 0
+        verified_on_hd1910: true
+  2:
+    joint: R_knee_pitch
+    hex_0_70_read1: 032e000a1f0200fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e8032028000000015d07000000003d1e0000005d071300
+    hex_0_70_read2: 032e000a1f0200fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e8032028000000015d07000000003d1e0000005d071300
+    regs_0_39_identical: true
+    decoded:
+      id: 2
+      mode: 4
+      phase: '0x34'
+      min_angle_limit_unverified: 0
+      max_angle_limit_unverified: 4095
+      position_offset_unverified: 0
+      running_p_d:
+      - 32
+      - 40
+      torque_limit: 1000
+      eeprom_lock: 1
+    registers:
+      0:
+        name: firmware_major
+        value: 3
+        verified_on_hd1910: false
+      1:
+        name: firmware_minor
+        value: 46
+        verified_on_hd1910: false
+      3:
+        name: servo_major
+        value: 10
+        verified_on_hd1910: false
+      4:
+        name: servo_minor
+        value: 31
+        verified_on_hd1910: false
+      5:
+        name: id
+        value: 2
+        verified_on_hd1910: true
+      6:
+        name: baud
+        value: 0
+        verified_on_hd1910: false
+      7:
+        name: return_delay
+        value: 253
+        verified_on_hd1910: false
+      8:
+        name: status_return_level
+        value: 1
+        verified_on_hd1910: false
+      9:
+        name: min_angle_limit_lo
+        value: 0
+        verified_on_hd1910: false
+      10:
+        name: min_angle_limit_hi
+        value: 0
+        verified_on_hd1910: false
+      11:
+        name: max_angle_limit_lo
+        value: 255
+        verified_on_hd1910: false
+      12:
+        name: max_angle_limit_hi
+        value: 15
+        verified_on_hd1910: false
+      13:
+        name: max_temperature
+        value: 80
+        verified_on_hd1910: false
+      14:
+        name: max_voltage
+        value: 100
+        verified_on_hd1910: false
+      15:
+        name: min_voltage
+        value: 40
+        verified_on_hd1910: false
+      16:
+        name: max_torque_lo
+        value: 232
+        verified_on_hd1910: false
+      17:
+        name: max_torque_hi
+        value: 3
+        verified_on_hd1910: false
+      18:
+        name: phase
+        value: 52
+        verified_on_hd1910: true
+      19:
+        name: unload_condition
+        value: 4
+        verified_on_hd1910: false
+      20:
+        name: led_alarm
+        value: 4
+        verified_on_hd1910: false
+      21:
+        name: p_eeprom
+        value: 32
+        verified_on_hd1910: false
+      22:
+        name: d_eeprom
+        value: 40
+        verified_on_hd1910: false
+      23:
+        name: i_eeprom
+        value: 0
+        verified_on_hd1910: false
+      24:
+        name: min_start_force_lo
+        value: 12
+        verified_on_hd1910: false
+      25:
+        name: min_start_force_hi
+        value: 0
+        verified_on_hd1910: false
+      26:
+        name: cw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      27:
+        name: ccw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      28:
+        name: protect_current_lo
+        value: 244
+        verified_on_hd1910: false
+      29:
+        name: protect_current_hi
+        value: 1
+        verified_on_hd1910: false
+      30:
+        name: angular_resolution
+        value: 1
+        verified_on_hd1910: false
+      31:
+        name: position_offset_lo
+        value: 0
+        verified_on_hd1910: false
+      32:
+        name: position_offset_hi
+        value: 0
+        verified_on_hd1910: false
+      33:
+        name: mode
+        value: 4
+        verified_on_hd1910: true
+      34:
+        name: protect_torque
+        value: 200
+        verified_on_hd1910: false
+      35:
+        name: protect_time
+        value: 50
+        verified_on_hd1910: false
+      36:
+        name: overload_torque
+        value: 255
+        verified_on_hd1910: false
+      37:
+        name: speed_p
+        value: 60
+        verified_on_hd1910: false
+      38:
+        name: overcurrent_time
+        value: 200
+        verified_on_hd1910: false
+      39:
+        name: speed_i
+        value: 20
+        verified_on_hd1910: false
+      40:
+        name: torque_enable
+        value: 0
+        verified_on_hd1910: true
+      41:
+        name: acceleration
+        value: 0
+        verified_on_hd1910: true
+      42:
+        name: goal_position_lo
+        value: 0
+        verified_on_hd1910: true
+      43:
+        name: goal_position_hi
+        value: 0
+        verified_on_hd1910: true
+      46:
+        name: goal_speed_lo
+        value: 0
+        verified_on_hd1910: true
+      47:
+        name: goal_speed_hi
+        value: 0
+        verified_on_hd1910: true
+      48:
+        name: torque_limit_lo
+        value: 232
+        verified_on_hd1910: true
+      49:
+        name: torque_limit_hi
+        value: 3
+        verified_on_hd1910: true
+      50:
+        name: running_p
+        value: 32
+        verified_on_hd1910: true
+      51:
+        name: running_d
+        value: 40
+        verified_on_hd1910: true
+      55:
+        name: eeprom_lock
+        value: 1
+        verified_on_hd1910: true
+      56:
+        name: present_position_lo
+        value: 93
+        verified_on_hd1910: true
+      57:
+        name: present_position_hi
+        value: 7
+        verified_on_hd1910: true
+      62:
+        name: present_voltage
+        value: 61
+        verified_on_hd1910: true
+      63:
+        name: present_temperature
+        value: 30
+        verified_on_hd1910: true
+      65:
+        name: status
+        value: 0
+        verified_on_hd1910: true
+  3:
+    joint: R_ankle_pitch
+    hex_0_70_read1: 032e000a1f0300fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e803202800000001e307000000003d1e000000e3071300
+    hex_0_70_read2: 032e000a1f0300fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e803202800000001e307000000003d1e000000e3071200
+    regs_0_39_identical: true
+    decoded:
+      id: 3
+      mode: 4
+      phase: '0x34'
+      min_angle_limit_unverified: 0
+      max_angle_limit_unverified: 4095
+      position_offset_unverified: 0
+      running_p_d:
+      - 32
+      - 40
+      torque_limit: 1000
+      eeprom_lock: 1
+    registers:
+      0:
+        name: firmware_major
+        value: 3
+        verified_on_hd1910: false
+      1:
+        name: firmware_minor
+        value: 46
+        verified_on_hd1910: false
+      3:
+        name: servo_major
+        value: 10
+        verified_on_hd1910: false
+      4:
+        name: servo_minor
+        value: 31
+        verified_on_hd1910: false
+      5:
+        name: id
+        value: 3
+        verified_on_hd1910: true
+      6:
+        name: baud
+        value: 0
+        verified_on_hd1910: false
+      7:
+        name: return_delay
+        value: 253
+        verified_on_hd1910: false
+      8:
+        name: status_return_level
+        value: 1
+        verified_on_hd1910: false
+      9:
+        name: min_angle_limit_lo
+        value: 0
+        verified_on_hd1910: false
+      10:
+        name: min_angle_limit_hi
+        value: 0
+        verified_on_hd1910: false
+      11:
+        name: max_angle_limit_lo
+        value: 255
+        verified_on_hd1910: false
+      12:
+        name: max_angle_limit_hi
+        value: 15
+        verified_on_hd1910: false
+      13:
+        name: max_temperature
+        value: 80
+        verified_on_hd1910: false
+      14:
+        name: max_voltage
+        value: 100
+        verified_on_hd1910: false
+      15:
+        name: min_voltage
+        value: 40
+        verified_on_hd1910: false
+      16:
+        name: max_torque_lo
+        value: 232
+        verified_on_hd1910: false
+      17:
+        name: max_torque_hi
+        value: 3
+        verified_on_hd1910: false
+      18:
+        name: phase
+        value: 52
+        verified_on_hd1910: true
+      19:
+        name: unload_condition
+        value: 4
+        verified_on_hd1910: false
+      20:
+        name: led_alarm
+        value: 4
+        verified_on_hd1910: false
+      21:
+        name: p_eeprom
+        value: 32
+        verified_on_hd1910: false
+      22:
+        name: d_eeprom
+        value: 40
+        verified_on_hd1910: false
+      23:
+        name: i_eeprom
+        value: 0
+        verified_on_hd1910: false
+      24:
+        name: min_start_force_lo
+        value: 12
+        verified_on_hd1910: false
+      25:
+        name: min_start_force_hi
+        value: 0
+        verified_on_hd1910: false
+      26:
+        name: cw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      27:
+        name: ccw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      28:
+        name: protect_current_lo
+        value: 244
+        verified_on_hd1910: false
+      29:
+        name: protect_current_hi
+        value: 1
+        verified_on_hd1910: false
+      30:
+        name: angular_resolution
+        value: 1
+        verified_on_hd1910: false
+      31:
+        name: position_offset_lo
+        value: 0
+        verified_on_hd1910: false
+      32:
+        name: position_offset_hi
+        value: 0
+        verified_on_hd1910: false
+      33:
+        name: mode
+        value: 4
+        verified_on_hd1910: true
+      34:
+        name: protect_torque
+        value: 200
+        verified_on_hd1910: false
+      35:
+        name: protect_time
+        value: 50
+        verified_on_hd1910: false
+      36:
+        name: overload_torque
+        value: 255
+        verified_on_hd1910: false
+      37:
+        name: speed_p
+        value: 60
+        verified_on_hd1910: false
+      38:
+        name: overcurrent_time
+        value: 200
+        verified_on_hd1910: false
+      39:
+        name: speed_i
+        value: 20
+        verified_on_hd1910: false
+      40:
+        name: torque_enable
+        value: 0
+        verified_on_hd1910: true
+      41:
+        name: acceleration
+        value: 0
+        verified_on_hd1910: true
+      42:
+        name: goal_position_lo
+        value: 0
+        verified_on_hd1910: true
+      43:
+        name: goal_position_hi
+        value: 0
+        verified_on_hd1910: true
+      46:
+        name: goal_speed_lo
+        value: 0
+        verified_on_hd1910: true
+      47:
+        name: goal_speed_hi
+        value: 0
+        verified_on_hd1910: true
+      48:
+        name: torque_limit_lo
+        value: 232
+        verified_on_hd1910: true
+      49:
+        name: torque_limit_hi
+        value: 3
+        verified_on_hd1910: true
+      50:
+        name: running_p
+        value: 32
+        verified_on_hd1910: true
+      51:
+        name: running_d
+        value: 40
+        verified_on_hd1910: true
+      55:
+        name: eeprom_lock
+        value: 1
+        verified_on_hd1910: true
+      56:
+        name: present_position_lo
+        value: 227
+        verified_on_hd1910: true
+      57:
+        name: present_position_hi
+        value: 7
+        verified_on_hd1910: true
+      62:
+        name: present_voltage
+        value: 61
+        verified_on_hd1910: true
+      63:
+        name: present_temperature
+        value: 30
+        verified_on_hd1910: true
+      65:
+        name: status
+        value: 0
+        verified_on_hd1910: true
+  4:
+    joint: L_hip_pitch
+    hex_0_70_read1: 032e000a1f0400fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e8032028000000018708000000003c1f00000087081200
+    hex_0_70_read2: 032e000a1f0400fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e8032028000000018708000000003d1f00000087081300
+    regs_0_39_identical: true
+    decoded:
+      id: 4
+      mode: 4
+      phase: '0x34'
+      min_angle_limit_unverified: 0
+      max_angle_limit_unverified: 4095
+      position_offset_unverified: 0
+      running_p_d:
+      - 32
+      - 40
+      torque_limit: 1000
+      eeprom_lock: 1
+    registers:
+      0:
+        name: firmware_major
+        value: 3
+        verified_on_hd1910: false
+      1:
+        name: firmware_minor
+        value: 46
+        verified_on_hd1910: false
+      3:
+        name: servo_major
+        value: 10
+        verified_on_hd1910: false
+      4:
+        name: servo_minor
+        value: 31
+        verified_on_hd1910: false
+      5:
+        name: id
+        value: 4
+        verified_on_hd1910: true
+      6:
+        name: baud
+        value: 0
+        verified_on_hd1910: false
+      7:
+        name: return_delay
+        value: 253
+        verified_on_hd1910: false
+      8:
+        name: status_return_level
+        value: 1
+        verified_on_hd1910: false
+      9:
+        name: min_angle_limit_lo
+        value: 0
+        verified_on_hd1910: false
+      10:
+        name: min_angle_limit_hi
+        value: 0
+        verified_on_hd1910: false
+      11:
+        name: max_angle_limit_lo
+        value: 255
+        verified_on_hd1910: false
+      12:
+        name: max_angle_limit_hi
+        value: 15
+        verified_on_hd1910: false
+      13:
+        name: max_temperature
+        value: 80
+        verified_on_hd1910: false
+      14:
+        name: max_voltage
+        value: 100
+        verified_on_hd1910: false
+      15:
+        name: min_voltage
+        value: 40
+        verified_on_hd1910: false
+      16:
+        name: max_torque_lo
+        value: 232
+        verified_on_hd1910: false
+      17:
+        name: max_torque_hi
+        value: 3
+        verified_on_hd1910: false
+      18:
+        name: phase
+        value: 52
+        verified_on_hd1910: true
+      19:
+        name: unload_condition
+        value: 4
+        verified_on_hd1910: false
+      20:
+        name: led_alarm
+        value: 4
+        verified_on_hd1910: false
+      21:
+        name: p_eeprom
+        value: 32
+        verified_on_hd1910: false
+      22:
+        name: d_eeprom
+        value: 40
+        verified_on_hd1910: false
+      23:
+        name: i_eeprom
+        value: 0
+        verified_on_hd1910: false
+      24:
+        name: min_start_force_lo
+        value: 12
+        verified_on_hd1910: false
+      25:
+        name: min_start_force_hi
+        value: 0
+        verified_on_hd1910: false
+      26:
+        name: cw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      27:
+        name: ccw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      28:
+        name: protect_current_lo
+        value: 244
+        verified_on_hd1910: false
+      29:
+        name: protect_current_hi
+        value: 1
+        verified_on_hd1910: false
+      30:
+        name: angular_resolution
+        value: 1
+        verified_on_hd1910: false
+      31:
+        name: position_offset_lo
+        value: 0
+        verified_on_hd1910: false
+      32:
+        name: position_offset_hi
+        value: 0
+        verified_on_hd1910: false
+      33:
+        name: mode
+        value: 4
+        verified_on_hd1910: true
+      34:
+        name: protect_torque
+        value: 200
+        verified_on_hd1910: false
+      35:
+        name: protect_time
+        value: 50
+        verified_on_hd1910: false
+      36:
+        name: overload_torque
+        value: 255
+        verified_on_hd1910: false
+      37:
+        name: speed_p
+        value: 60
+        verified_on_hd1910: false
+      38:
+        name: overcurrent_time
+        value: 200
+        verified_on_hd1910: false
+      39:
+        name: speed_i
+        value: 20
+        verified_on_hd1910: false
+      40:
+        name: torque_enable
+        value: 0
+        verified_on_hd1910: true
+      41:
+        name: acceleration
+        value: 0
+        verified_on_hd1910: true
+      42:
+        name: goal_position_lo
+        value: 0
+        verified_on_hd1910: true
+      43:
+        name: goal_position_hi
+        value: 0
+        verified_on_hd1910: true
+      46:
+        name: goal_speed_lo
+        value: 0
+        verified_on_hd1910: true
+      47:
+        name: goal_speed_hi
+        value: 0
+        verified_on_hd1910: true
+      48:
+        name: torque_limit_lo
+        value: 232
+        verified_on_hd1910: true
+      49:
+        name: torque_limit_hi
+        value: 3
+        verified_on_hd1910: true
+      50:
+        name: running_p
+        value: 32
+        verified_on_hd1910: true
+      51:
+        name: running_d
+        value: 40
+        verified_on_hd1910: true
+      55:
+        name: eeprom_lock
+        value: 1
+        verified_on_hd1910: true
+      56:
+        name: present_position_lo
+        value: 135
+        verified_on_hd1910: true
+      57:
+        name: present_position_hi
+        value: 8
+        verified_on_hd1910: true
+      62:
+        name: present_voltage
+        value: 60
+        verified_on_hd1910: true
+      63:
+        name: present_temperature
+        value: 31
+        verified_on_hd1910: true
+      65:
+        name: status
+        value: 0
+        verified_on_hd1910: true
+  5:
+    joint: L_knee_pitch
+    hex_0_70_read1: 032e000a1f0500fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e803202800000001ac08000000003c1e000000ac081300
+    hex_0_70_read2: 032e000a1f0500fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e803202800000001ac08000000003c1e000000ac081300
+    regs_0_39_identical: true
+    decoded:
+      id: 5
+      mode: 4
+      phase: '0x34'
+      min_angle_limit_unverified: 0
+      max_angle_limit_unverified: 4095
+      position_offset_unverified: 0
+      running_p_d:
+      - 32
+      - 40
+      torque_limit: 1000
+      eeprom_lock: 1
+    registers:
+      0:
+        name: firmware_major
+        value: 3
+        verified_on_hd1910: false
+      1:
+        name: firmware_minor
+        value: 46
+        verified_on_hd1910: false
+      3:
+        name: servo_major
+        value: 10
+        verified_on_hd1910: false
+      4:
+        name: servo_minor
+        value: 31
+        verified_on_hd1910: false
+      5:
+        name: id
+        value: 5
+        verified_on_hd1910: true
+      6:
+        name: baud
+        value: 0
+        verified_on_hd1910: false
+      7:
+        name: return_delay
+        value: 253
+        verified_on_hd1910: false
+      8:
+        name: status_return_level
+        value: 1
+        verified_on_hd1910: false
+      9:
+        name: min_angle_limit_lo
+        value: 0
+        verified_on_hd1910: false
+      10:
+        name: min_angle_limit_hi
+        value: 0
+        verified_on_hd1910: false
+      11:
+        name: max_angle_limit_lo
+        value: 255
+        verified_on_hd1910: false
+      12:
+        name: max_angle_limit_hi
+        value: 15
+        verified_on_hd1910: false
+      13:
+        name: max_temperature
+        value: 80
+        verified_on_hd1910: false
+      14:
+        name: max_voltage
+        value: 100
+        verified_on_hd1910: false
+      15:
+        name: min_voltage
+        value: 40
+        verified_on_hd1910: false
+      16:
+        name: max_torque_lo
+        value: 232
+        verified_on_hd1910: false
+      17:
+        name: max_torque_hi
+        value: 3
+        verified_on_hd1910: false
+      18:
+        name: phase
+        value: 52
+        verified_on_hd1910: true
+      19:
+        name: unload_condition
+        value: 4
+        verified_on_hd1910: false
+      20:
+        name: led_alarm
+        value: 4
+        verified_on_hd1910: false
+      21:
+        name: p_eeprom
+        value: 32
+        verified_on_hd1910: false
+      22:
+        name: d_eeprom
+        value: 40
+        verified_on_hd1910: false
+      23:
+        name: i_eeprom
+        value: 0
+        verified_on_hd1910: false
+      24:
+        name: min_start_force_lo
+        value: 12
+        verified_on_hd1910: false
+      25:
+        name: min_start_force_hi
+        value: 0
+        verified_on_hd1910: false
+      26:
+        name: cw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      27:
+        name: ccw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      28:
+        name: protect_current_lo
+        value: 244
+        verified_on_hd1910: false
+      29:
+        name: protect_current_hi
+        value: 1
+        verified_on_hd1910: false
+      30:
+        name: angular_resolution
+        value: 1
+        verified_on_hd1910: false
+      31:
+        name: position_offset_lo
+        value: 0
+        verified_on_hd1910: false
+      32:
+        name: position_offset_hi
+        value: 0
+        verified_on_hd1910: false
+      33:
+        name: mode
+        value: 4
+        verified_on_hd1910: true
+      34:
+        name: protect_torque
+        value: 200
+        verified_on_hd1910: false
+      35:
+        name: protect_time
+        value: 50
+        verified_on_hd1910: false
+      36:
+        name: overload_torque
+        value: 255
+        verified_on_hd1910: false
+      37:
+        name: speed_p
+        value: 60
+        verified_on_hd1910: false
+      38:
+        name: overcurrent_time
+        value: 200
+        verified_on_hd1910: false
+      39:
+        name: speed_i
+        value: 20
+        verified_on_hd1910: false
+      40:
+        name: torque_enable
+        value: 0
+        verified_on_hd1910: true
+      41:
+        name: acceleration
+        value: 0
+        verified_on_hd1910: true
+      42:
+        name: goal_position_lo
+        value: 0
+        verified_on_hd1910: true
+      43:
+        name: goal_position_hi
+        value: 0
+        verified_on_hd1910: true
+      46:
+        name: goal_speed_lo
+        value: 0
+        verified_on_hd1910: true
+      47:
+        name: goal_speed_hi
+        value: 0
+        verified_on_hd1910: true
+      48:
+        name: torque_limit_lo
+        value: 232
+        verified_on_hd1910: true
+      49:
+        name: torque_limit_hi
+        value: 3
+        verified_on_hd1910: true
+      50:
+        name: running_p
+        value: 32
+        verified_on_hd1910: true
+      51:
+        name: running_d
+        value: 40
+        verified_on_hd1910: true
+      55:
+        name: eeprom_lock
+        value: 1
+        verified_on_hd1910: true
+      56:
+        name: present_position_lo
+        value: 172
+        verified_on_hd1910: true
+      57:
+        name: present_position_hi
+        value: 8
+        verified_on_hd1910: true
+      62:
+        name: present_voltage
+        value: 60
+        verified_on_hd1910: true
+      63:
+        name: present_temperature
+        value: 30
+        verified_on_hd1910: true
+      65:
+        name: status
+        value: 0
+        verified_on_hd1910: true
+  6:
+    joint: L_ankle_pitch
+    hex_0_70_read1: 032e000a1f0600fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e803202800000001a907000000003c1e000000a9071100
+    hex_0_70_read2: 032e000a1f0600fd010000ff0f506428e8033404042028000c000101f40101000004c832ff3cc81400000000f4010000e803202800000001a907000000003c1e000000a9071100
+    regs_0_39_identical: true
+    decoded:
+      id: 6
+      mode: 4
+      phase: '0x34'
+      min_angle_limit_unverified: 0
+      max_angle_limit_unverified: 4095
+      position_offset_unverified: 0
+      running_p_d:
+      - 32
+      - 40
+      torque_limit: 1000
+      eeprom_lock: 1
+    registers:
+      0:
+        name: firmware_major
+        value: 3
+        verified_on_hd1910: false
+      1:
+        name: firmware_minor
+        value: 46
+        verified_on_hd1910: false
+      3:
+        name: servo_major
+        value: 10
+        verified_on_hd1910: false
+      4:
+        name: servo_minor
+        value: 31
+        verified_on_hd1910: false
+      5:
+        name: id
+        value: 6
+        verified_on_hd1910: true
+      6:
+        name: baud
+        value: 0
+        verified_on_hd1910: false
+      7:
+        name: return_delay
+        value: 253
+        verified_on_hd1910: false
+      8:
+        name: status_return_level
+        value: 1
+        verified_on_hd1910: false
+      9:
+        name: min_angle_limit_lo
+        value: 0
+        verified_on_hd1910: false
+      10:
+        name: min_angle_limit_hi
+        value: 0
+        verified_on_hd1910: false
+      11:
+        name: max_angle_limit_lo
+        value: 255
+        verified_on_hd1910: false
+      12:
+        name: max_angle_limit_hi
+        value: 15
+        verified_on_hd1910: false
+      13:
+        name: max_temperature
+        value: 80
+        verified_on_hd1910: false
+      14:
+        name: max_voltage
+        value: 100
+        verified_on_hd1910: false
+      15:
+        name: min_voltage
+        value: 40
+        verified_on_hd1910: false
+      16:
+        name: max_torque_lo
+        value: 232
+        verified_on_hd1910: false
+      17:
+        name: max_torque_hi
+        value: 3
+        verified_on_hd1910: false
+      18:
+        name: phase
+        value: 52
+        verified_on_hd1910: true
+      19:
+        name: unload_condition
+        value: 4
+        verified_on_hd1910: false
+      20:
+        name: led_alarm
+        value: 4
+        verified_on_hd1910: false
+      21:
+        name: p_eeprom
+        value: 32
+        verified_on_hd1910: false
+      22:
+        name: d_eeprom
+        value: 40
+        verified_on_hd1910: false
+      23:
+        name: i_eeprom
+        value: 0
+        verified_on_hd1910: false
+      24:
+        name: min_start_force_lo
+        value: 12
+        verified_on_hd1910: false
+      25:
+        name: min_start_force_hi
+        value: 0
+        verified_on_hd1910: false
+      26:
+        name: cw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      27:
+        name: ccw_dead_band
+        value: 1
+        verified_on_hd1910: false
+      28:
+        name: protect_current_lo
+        value: 244
+        verified_on_hd1910: false
+      29:
+        name: protect_current_hi
+        value: 1
+        verified_on_hd1910: false
+      30:
+        name: angular_resolution
+        value: 1
+        verified_on_hd1910: false
+      31:
+        name: position_offset_lo
+        value: 0
+        verified_on_hd1910: false
+      32:
+        name: position_offset_hi
+        value: 0
+        verified_on_hd1910: false
+      33:
+        name: mode
+        value: 4
+        verified_on_hd1910: true
+      34:
+        name: protect_torque
+        value: 200
+        verified_on_hd1910: false
+      35:
+        name: protect_time
+        value: 50
+        verified_on_hd1910: false
+      36:
+        name: overload_torque
+        value: 255
+        verified_on_hd1910: false
+      37:
+        name: speed_p
+        value: 60
+        verified_on_hd1910: false
+      38:
+        name: overcurrent_time
+        value: 200
+        verified_on_hd1910: false
+      39:
+        name: speed_i
+        value: 20
+        verified_on_hd1910: false
+      40:
+        name: torque_enable
+        value: 0
+        verified_on_hd1910: true
+      41:
+        name: acceleration
+        value: 0
+        verified_on_hd1910: true
+      42:
+        name: goal_position_lo
+        value: 0
+        verified_on_hd1910: true
+      43:
+        name: goal_position_hi
+        value: 0
+        verified_on_hd1910: true
+      46:
+        name: goal_speed_lo
+        value: 0
+        verified_on_hd1910: true
+      47:
+        name: goal_speed_hi
+        value: 0
+        verified_on_hd1910: true
+      48:
+        name: torque_limit_lo
+        value: 232
+        verified_on_hd1910: true
+      49:
+        name: torque_limit_hi
+        value: 3
+        verified_on_hd1910: true
+      50:
+        name: running_p
+        value: 32
+        verified_on_hd1910: true
+      51:
+        name: running_d
+        value: 40
+        verified_on_hd1910: true
+      55:
+        name: eeprom_lock
+        value: 1
+        verified_on_hd1910: true
+      56:
+        name: present_position_lo
+        value: 169
+        verified_on_hd1910: true
+      57:
+        name: present_position_hi
+        value: 7
+        verified_on_hd1910: true
+      62:
+        name: present_voltage
+        value: 60
+        verified_on_hd1910: true
+      63:
+        name: present_temperature
+        value: 30
+        verified_on_hd1910: true
+      65:
+        name: status
+        value: 0
+        verified_on_hd1910: true

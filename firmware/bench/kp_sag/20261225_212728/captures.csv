@@ -1,0 +1,37 @@
+label,mode,joint,q_deg,goal_deg,sag_deg,G_nm,spread_counts,current_unverified,voltage,lean_imu_deg,warnings
+knee 10 offset +0,standing,R_hip_pitch,5.098,5.01,0.0879,0.00125,0,18.445544554455445,4.854950495049505,4.4842591596225265,"the two feet cannot both be flat (pelvis pitch from L -2.6, R -0.4 deg)"
+knee 10 offset +0,standing,R_knee_pitch,10.459,10.02,0.4395,0.00365,0,53.386138613861384,4.854950495049505,4.4842591596225265,"the two feet cannot both be flat (pelvis pitch from L -2.6, R -0.4 deg)"
+knee 10 offset +0,standing,R_ankle_pitch,5.801,5.01,0.791,0.0096,0,32806.0297029703,4.854950495049505,4.4842591596225265,"the two feet cannot both be flat (pelvis pitch from L -2.6, R -0.4 deg)"
+knee 10 offset +0,standing,L_hip_pitch,5.361,5.01,0.3516,0.00027,0,44.366336633663366,4.854950495049505,4.4842591596225265,"the two feet cannot both be flat (pelvis pitch from L -2.6, R -0.4 deg)"
+knee 10 offset +0,standing,L_knee_pitch,10.459,10.02,0.4395,0.0043,0,32784.13861386139,4.854950495049505,4.4842591596225265,"the two feet cannot both be flat (pelvis pitch from L -2.6, R -0.4 deg)"
+knee 10 offset +0,standing,L_ankle_pitch,7.734,5.01,2.7246,0.00736,0,214.6138613861386,4.854950495049505,4.4842591596225265,"the two feet cannot both be flat (pelvis pitch from L -2.6, R -0.4 deg)"
+knee 10 offset +8,standing,R_hip_pitch,12.744,13.008,-0.2637,0.00102,0,37.495049504950494,4.883333333333334,2.6594666391192905,"the two feet cannot both be flat (pelvis pitch from L -1.6, R +0.2 deg)"
+knee 10 offset +8,standing,R_knee_pitch,10.459,10.02,0.4395,0.0159,0,53.45544554455446,4.883333333333334,2.6594666391192905,"the two feet cannot both be flat (pelvis pitch from L -1.6, R +0.2 deg)"
+knee 10 offset +8,standing,R_ankle_pitch,-2.461,-2.988,0.5273,-0.01868,0,32795.87128712871,4.883333333333334,2.6594666391192905,"the two feet cannot both be flat (pelvis pitch from L -1.6, R +0.2 deg)"
+knee 10 offset +8,standing,L_hip_pitch,12.656,13.008,-0.3516,-0.0003,0,32779.05940594059,4.883333333333334,2.6594666391192905,"the two feet cannot both be flat (pelvis pitch from L -1.6, R +0.2 deg)"
+knee 10 offset +8,standing,L_knee_pitch,10.459,10.02,0.4395,0.01492,0,32784.52475247525,4.883333333333334,2.6594666391192905,"the two feet cannot both be flat (pelvis pitch from L -1.6, R +0.2 deg)"
+knee 10 offset +8,standing,L_ankle_pitch,-0.615,-2.988,2.373,-0.01729,0,190.33663366336634,4.883333333333334,2.6594666391192905,"the two feet cannot both be flat (pelvis pitch from L -1.6, R +0.2 deg)"
+knee 10 offset -3,standing,R_hip_pitch,2.109,2.021,0.0879,-0.00014,0,18.564356435643564,4.905610561056106,-3.0333102646114978,
+knee 10 offset -3,standing,R_knee_pitch,10.459,10.02,0.4395,0.00466,0,53.603960396039604,4.905610561056106,-3.0333102646114978,
+knee 10 offset -3,standing,R_ankle_pitch,7.383,7.998,-0.6152,0.00908,0,66.73267326732673,4.905610561056106,-3.0333102646114978,
+knee 10 offset -3,standing,L_hip_pitch,2.461,2.021,0.4395,-0.00094,0,52.445544554455445,4.905610561056106,-3.0333102646114978,
+knee 10 offset -3,standing,L_knee_pitch,10.459,10.02,0.4395,0.0053,0,32785.22772277228,4.905610561056106,-3.0333102646114978,
+knee 10 offset -3,standing,L_ankle_pitch,6.592,7.998,-1.4062,0.00667,0,9.693069306930694,4.905610561056106,-3.0333102646114978,
+knee 25 offset -3,standing,R_hip_pitch,9.053,9.492,-0.4395,-0.0005,0,51.554455445544555,4.9,-4.583819459273742,"the two feet cannot both be flat (pelvis pitch from L +2.4, R +1.1 deg)"
+knee 25 offset -3,standing,R_knee_pitch,24.961,24.961,0.0,0.0157,0,16.91089108910891,4.9,-4.583819459273742,"the two feet cannot both be flat (pelvis pitch from L +2.4, R +1.1 deg)"
+knee 25 offset -3,standing,R_ankle_pitch,14.766,15.469,-0.7031,0.01104,0,74.01980198019803,4.9,-4.583819459273742,"the two feet cannot both be flat (pelvis pitch from L +2.4, R +1.1 deg)"
+knee 25 offset -3,standing,L_hip_pitch,9.229,9.492,-0.2637,-0.00113,0,648.990099009901,4.9,-4.583819459273742,"the two feet cannot both be flat (pelvis pitch from L +2.4, R +1.1 deg)"
+knee 25 offset -3,standing,L_knee_pitch,25.049,24.961,0.0879,0.01456,0,18.485148514851485,4.9,-4.583819459273742,"the two feet cannot both be flat (pelvis pitch from L +2.4, R +1.1 deg)"
+knee 25 offset -3,standing,L_ankle_pitch,13.447,15.469,-2.0215,0.00972,0,32799.63366336634,4.9,-4.583819459273742,"the two feet cannot both be flat (pelvis pitch from L +2.4, R +1.1 deg)"
+knee 25 offset +0,standing,R_hip_pitch,12.193,12.48,-0.2872,0.00034,1,40.04950495049505,4.966666666666667,-2.05090970592627,
+knee 25 offset +0,standing,R_knee_pitch,24.961,24.961,0.0,0.01701,0,16.980198019801982,4.966666666666667,-2.05090970592627,
+knee 25 offset +0,standing,R_ankle_pitch,12.656,12.48,0.1758,0.0069,0,4.485148514851486,4.966666666666667,-2.05090970592627,
+knee 25 offset +0,standing,L_hip_pitch,12.305,12.48,-0.1758,-0.00044,0,7.772277227722772,4.966666666666667,-2.05090970592627,
+knee 25 offset +0,standing,L_knee_pitch,25.158,24.961,0.1967,0.01567,1,3572.1485148514853,4.966666666666667,-2.05090970592627,
+knee 25 offset +0,standing,L_ankle_pitch,12.656,12.48,0.1758,0.00632,0,28.940594059405942,4.966666666666667,-2.05090970592627,
+knee 25 offset +8,standing,R_hip_pitch,20.303,20.479,-0.1758,0.00082,0,31.128712871287128,4.916666666666667,0.09176489857256634,
+knee 25 offset +8,standing,R_knee_pitch,24.961,24.961,0.0,0.02693,0,16.93069306930693,4.916666666666667,0.09176489857256634,
+knee 25 offset +8,standing,R_ankle_pitch,4.834,4.482,0.3516,-0.01715,0,32779.9702970297,4.916666666666667,0.09176489857256634,
+knee 25 offset +8,standing,L_hip_pitch,20.127,20.479,-0.3516,-0.00039,0,32775.92079207921,4.916666666666667,0.09176489857256634,
+knee 25 offset +8,standing,L_knee_pitch,25.225,24.961,0.2637,0.02435,0,32120.455445544554,4.916666666666667,0.09176489857256634,
+knee 25 offset +8,standing,L_ankle_pitch,5.713,4.482,1.2305,-0.01465,0,110.36633663366337,4.916666666666667,0.09176489857256634,
