@@ -11,6 +11,12 @@ Calibration: `firmware/calibration.yaml`. Raw data: `firmware/bench/<test>/<time
 CSVs of step 2, step 3 (step response, Kp, pose check) and step 4 (playback). The raw CSVs of `gait_hung/`, `slow_gait/`,
 `ready_pose/` and `stand_hold/` stay on the robot laptop (their `summary.json` files are in git); ask if you need them. Branch `motor-test`.
 
+**New (2026-12-30): wheel-set redesign brief → [`firmware/WHEEL_REDESIGN.md`](WHEEL_REDESIGN.md).** The user asks for a
+new cad version with a redesigned wheel set. The cad/v7 clutch + bearing axle binds. On the built robot the axles are
+now cut in two, so each set locks on one wheel only and both wheels are cantilevered. The brief has the measurements,
+requirements, a suggested cartridge concept, a tolerance coupon, acceptance tests and a toe-contact finding from the
+slow gait. It supersedes the "main suspect" line in §1 item 1 below.
+
 House rules from HANDOFF section 0 still apply on this side: cad/v1–v7 and train/v1–v17 are frozen and untouched.
 `cad/v8/` exists on this machine only as an unmodified rsync copy of cad/v7 (no `out/`). This laptop has no
 build123d / conda environment, and none was installed.
