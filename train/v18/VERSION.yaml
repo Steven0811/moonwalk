@@ -3,7 +3,7 @@ status: frozen
 parent: v17               # copied from v17 (frozen 2026-12-15 at a9a5b6b) without runs/
 created: 2026-12-26
 frozen: 2026-12-30
-git_commit: null
+git_commit: fb7493d
 scope: "cad/v7 r1 as built (measured mass 414.9 g, no battery, bench PSU 4.8 V); target the moonwalk at 0.25x (8.0 s cycle, ~65 mm per cycle; the 2.0 s gait is postponed, not dropped); servo model from the real-robot bench (firmware/HANDBACK.md, motor-test 1ab98e9)"
 snapshot:
   cad_version: v7
