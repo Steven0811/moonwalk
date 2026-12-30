@@ -1,0 +1,126 @@
+{
+ "source": {
+  "train_version": "v18",
+  "cad_version": "v7 (r1), measured mass 414.9 g (snapshot override)",
+  "controller": "rule-based shankloop (lib/controller.py), no policy",
+  "plan": "flat8",
+  "run": "wheel_20261227-000042_cand_export",
+  "exported": "2026-12-27 00:11",
+  "tool": "train/v18/tools/run_gait.py --export",
+  "sim_conditions": "1 env, no harness, no viewer, Isaac Sim PhysX dt 1 ms, control 100 Hz, v5 controller (ankle shankloop, interp pchip, feedback filter 0.0 s, pelvis-pitch filter 0.0 s, toe loop False), timing flat8, pelvis plan, gait flat8, joint feedback encoder, step 65 mm, preview 0 ms, ILC gain 0, sag ff -0.6 deg, k_enc 6/s (limit 5 deg), k_shank 1/s (limit 2 deg), toe-ankle encoder integrator True, toe shank loop 0 deg, pitch kd 0 s, load window 10-14 deg, clock ramp 1 s, servo latency 10 ms fixed, servo model v18, wheel rolling resistance Coulomb crr 0.02 (total), bearing drag front 1 / rear 1 mN\u00b7m per axle, wheels one-way clutch, wheel-shape friction 0.8, toe pad friction robot.yaml, floor friction 1.0 (0.088\u00b0 quantisation), zoned friction materials from robot.yaml, no randomization, rule-based controller v5"
+ },
+ "joint_order": [
+  "L_hip_pitch",
+  "L_knee_pitch",
+  "L_ankle_pitch",
+  "R_hip_pitch",
+  "R_knee_pitch",
+  "R_ankle_pitch"
+ ],
+ "dt": 0.01,
+ "t_startup": 2.0,
+ "cycle_s": 8.0,
+ "table_ticks": 7000,
+ "k_periodic": 1000,
+ "preview_ticks": 0,
+ "gate_s": [
+  1000000000.0,
+  1000000001.0
+ ],
+ "action_scale_rad": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "q_lo_rad": [
+  -0.5235987755982988,
+  0.0,
+  -0.6108652381980153,
+  -0.5235987755982988,
+  0.0,
+  -0.6108652381980153
+ ],
+ "q_hi_rad": [
+  1.5707963267948966,
+  2.0943951023931953,
+  0.5235987755982988,
+  1.5707963267948966,
+  2.0943951023931953,
+  0.5235987755982988
+ ],
+ "q_stand_rad": [
+  0.29937419295310974,
+  0.5605908632278442,
+  0.26119592785835266,
+  0.29937419295310974,
+  0.5605908632278442,
+  0.26119592785835266
+ ],
+ "mode": "shankloop",
+ "flat_ground": true,
+ "ki": 0.0,
+ "psi_w": 0.0,
+ "flat_on_rad": 0.017453292519943295,
+ "flat_off_rad": 0.06981317007977318,
+ "i_limit_rad": 0.05235987755982989,
+ "sag_ff_rad": -0.010471975511965976,
+ "load_on_rad": 0.17453292519943295,
+ "load_full_rad": 0.24434609527920614,
+ "k_enc": 6.0,
+ "enc_limit_rad": 0.08726646259971647,
+ "k_shank": 1.0,
+ "shank_limit_rad": 0.03490658503988659,
+ "ankle_enc": true,
+ "feedback": "q = servo ENCODER positions (rad, cad/v7 joint signs); pelvis_pitch = IMU pitch about +X, nose up > 0",
+ "obs_layout": [
+  [
+   "sin_phase",
+   1
+  ],
+  [
+   "cos_phase",
+   1
+  ],
+  [
+   "startup_progress",
+   1
+  ],
+  [
+   "q",
+   6
+  ],
+  [
+   "0.1*qd",
+   6
+  ],
+  [
+   "base",
+   6
+  ],
+  [
+   "act_prev_clipped",
+   6
+  ],
+  [
+   "projected_gravity_body",
+   3
+  ],
+  [
+   "angvel_body",
+   3
+  ],
+  [
+   "S_over_3deg",
+   2
+  ]
+ ],
+ "normalizer": "(obs - obs_mean) / (obs_std + 0.01)",
+ "activation": "elu",
+ "action_clip": 1.0,
+ "steps_logged": 6200,
+ "fell": false,
+ "backward_mm_end": 523.7161675468087
+}
