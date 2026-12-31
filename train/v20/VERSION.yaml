@@ -1,0 +1,23 @@
+# train/v20 — status and provenance (train/CLAUDE.md "Version status")
+status: open
+parent: v18               # copied from v18 (frozen 2026-12-30 at fb7493d) without runs/; v19 (cad/v8 foot) frozen 2026-12-31, on hold
+created: 2026-12-31
+frozen: null
+git_commit: null
+scope: "the robot AS BUILT (cad/v7 r1, measured mass, split-axle wheels since 2026-12-30 13:00, sandpaper); the real slow moonwalk of the firmware stage plan (18 deg toe, H 174 mm, 8 s per stage, plan mix, toe support both); step 1 = sim calibration by replaying the logged commands, acceptance before any training; then a residual policy (firmware/RESIDUAL_POLICY_BRIEF.md, user decision 2026-12-31)"
+snapshot:
+  cad_version: v7
+  model_report_date: 2026-12-08   # cad/v7 out/ (final, 415.4 g)
+  total_mass_g: {r1: 414.88}      # measured mass override, identical to v18 (firmware/measurements.yaml unchanged since 1ab98e9)
+  robot_yaml_commit: a9a5b6b
+  mass_override: "as v18 (tools/make_snapshot.py; check_mass PASS in v18)"
+  usd:
+    r1: snapshot/usd/20261226-000900_r1_measured_414.9g
+data: "firmware/bench (motor-test 31fc83f) + raw CSVs transferred outside git 2026-12-31; dataset_index.csv: 754 rows, every listed file present"
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+results:
+  step1a_hung_playback: "v18 servo model: 12/25 0.25x and 0.5x pass (RMS <= 0.89/0.67 deg, p99 <= 1.67/1.85); 12/25 1x ankle p99 2.99/2.11 fail; 12/30 0.25x (epoch B) L knee RMS 1.34, p99 3.25 fail"
+  step2_floor_replay_G4: "FAIL 2026-12-31: 12 sessions x 8 settings (ankle play 0/2 deg, ankle encoder offset 0-3 deg, Kp x1/x0.6), PhysX dt 1 ms, no harness, crr 0.02, ideal clutches; every setting falls in 3 L slide (real: completed in all 11 sessions); best 40 real-done/sim-ok vs 9 real-done/sim-fell (play 0, offset 0); weight split flat foot vs toe pad differs from the robot"

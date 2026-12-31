@@ -1,0 +1,27 @@
+# train/v18 tools/make_snapshot.py: measured mass of cad/v7 r1 as built (firmware/measurements.yaml)
+usd_total_g_before: 415.39
+usd_total_g_after: 414.88
+scale_non_electronics: 1.0039137800105145
+base_link_cad:
+  mass_g: 172.676
+  com_mm:
+  - 0.0
+  - 0.03
+  - 32.285
+base_link_structure:
+  mass_g: 99.676
+  com_mm:
+  - 0.0
+  - 0.051
+  - 18.663
+base_link_new:
+  mass_g: 171.216
+  com_mm:
+  - 2.19
+  - 0.03
+  - 32.634
+  principal_inertia_kgm2:
+  - 0.0001056351
+  - 0.0001537484
+  - 0.0001922328
+battery_collision: disabled
