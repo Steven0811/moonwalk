@@ -24,8 +24,9 @@ firmware stage plan). The brief covers:
 - the data index by hardware epoch (`firmware/bench/dataset_index.csv`, split at 2026-12-30 13:00 when the wheel axles
   were cut in two)
 - the log columns, a sim-calibration-first approach with acceptance before training, and what to send back
-How it relates to the 0.25× target of §0 below is open for the user to decide. The raw slow-gait CSVs are still not in
-git: ask the user for them.
+**User decision (2026-12-31):** train for the robot as it is now (split axles, cad/v7 feet). The wheel redesign
+above is on hold. The user has transferred the raw CSVs to the training computer outside git. How this relates to the
+0.25× target of §0 below is still open for the user to decide.
 
 House rules from HANDOFF section 0 still apply on this side: cad/v1–v7 and train/v1–v17 are frozen and untouched.
 `cad/v8/` exists on this machine only as an unmodified rsync copy of cad/v7 (no `out/`). This laptop has no
