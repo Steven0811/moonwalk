@@ -17,6 +17,16 @@ now cut in two, so each set locks on one wheel only and both wheels are cantilev
 requirements, a suggested cartridge concept, a tolerance coupon, acceptance tests and a toe-contact finding from the
 slow gait. It supersedes the "main suspect" line in §1 item 1 below.
 
+**New (2026-12-31): learned correction policy brief → [`firmware/RESIDUAL_POLICY_BRIEF.md`](RESIDUAL_POLICY_BRIEF.md).**
+The user asks for a neural network trained for the slow moonwalk the real robot runs now (18°, H 174 mm, 8 s stages,
+firmware stage plan). The brief covers:
+- where that gait fails on the robot
+- the data index by hardware epoch (`firmware/bench/dataset_index.csv`, split at 2026-12-30 13:00 when the wheel axles
+  were cut in two)
+- the log columns, a sim-calibration-first approach with acceptance before training, and what to send back
+How it relates to the 0.25× target of §0 below is open for the user to decide. The raw slow-gait CSVs are still not in
+git: ask the user for them.
+
 House rules from HANDOFF section 0 still apply on this side: cad/v1–v7 and train/v1–v17 are frozen and untouched.
 `cad/v8/` exists on this machine only as an unmodified rsync copy of cad/v7 (no `out/`). This laptop has no
 build123d / conda environment, and none was installed.
