@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-27T00:44:59",
+  "step": "1 L glide",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "gait": "glide",
+    "D": 40.0,
+    "theta": 0.0,
+    "H": 174.0,
+    "toe_on_axle": "both",
+    "min_margin_mm": 11.15,
+    "ranges": {
+      "hip": [
+        7.3,
+        22.0
+      ],
+      "knee": [
+        26.0,
+        32.3
+      ],
+      "ankle": [
+        4.0,
+        22.2
+      ]
+    },
+    "max_tau_nm": 0.071,
+    "play_deg": [
+      0.0,
+      3.0
+    ],
+    "n": 20
+  },
+  "result": {
+    "step": "1 L glide",
+    "outcome": "done",
+    "ran_s": 20.0132,
+    "duration_s": 20.0,
+    "peak_joint_dps": 2.07,
+    "planned_min_margin_mm": 11.15,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 2.023,
+        "max_temp_C": 28
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 0.944,
+        "max_temp_C": 29
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 1.231,
+        "max_temp_C": 32
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 1.924,
+        "max_temp_C": 28
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 1.131,
+        "max_temp_C": 31
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 1.301,
+        "max_temp_C": 30
+      }
+    },
+    "max_imu_tilt_change_deg": 9.23,
+    "assist": {
+      "settings": {
+        "comp": true,
+        "hover_mm": 1.0,
+        "guard": true,
+        "guard_deg": 3.0,
+        "pelvis": false,
+        "land": true,
+        "precheck": true
+      },
+      "toe_lever_mm": 33.0,
+      "max_abs_comp_deg": {
+        "L": 1.845,
+        "R": 0.9
+      },
+      "max_hover_deg": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "max_abs_pelvis_hold_deg": 0.0,
+      "max_abs_lean_change_deg": 6.02,
+      "guard_events": [
+        {
+          "stage": "1 L glide",
+          "t_s": 16.17,
+          "lean_change_deg": 3.2,
+          "backoff_deg": null
+        }
+      ],
+      "paused_s": 3.0,
+      "precheck": null,
+      "lean_ready_deg": -0.15033916229271832,
+      "landings": [],
+      "wall_s": 23.0135
+    },
+    "max_abs_err_deg_note": "error = reading - planned target (the goal sent includes the assist offset)"
+  }
+}

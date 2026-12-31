@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-27T00:48:21",
+  "step": "enter",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "gait": "glide",
+    "D": 40.0,
+    "theta": 0.0,
+    "H": 174.0,
+    "toe_on_axle": "both",
+    "min_margin_mm": 11.15,
+    "ranges": {
+      "hip": [
+        7.3,
+        22.0
+      ],
+      "knee": [
+        26.0,
+        32.3
+      ],
+      "ankle": [
+        4.0,
+        22.2
+      ]
+    },
+    "max_tau_nm": 0.071,
+    "play_deg": [
+      0.0,
+      3.0
+    ],
+    "n": 20
+  },
+  "result": {
+    "step": "enter",
+    "outcome": "done",
+    "ran_s": 20.0104,
+    "duration_s": 20.0,
+    "peak_joint_dps": 1.19,
+    "planned_min_margin_mm": 11.13,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 1.139,
+        "max_temp_C": 28
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 1.052,
+        "max_temp_C": 29
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 1.934,
+        "max_temp_C": 31
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 1.133,
+        "max_temp_C": 29
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 0.438,
+        "max_temp_C": 30
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 1.23,
+        "max_temp_C": 29
+      }
+    },
+    "max_imu_tilt_change_deg": 5.16,
+    "assist": {
+      "settings": {
+        "comp": true,
+        "hover_mm": 1.0,
+        "guard": true,
+        "guard_deg": 3.0,
+        "pelvis": false,
+        "land": true,
+        "precheck": true
+      },
+      "toe_lever_mm": 33.0,
+      "max_abs_comp_deg": {
+        "L": 1.716,
+        "R": 0.906
+      },
+      "max_hover_deg": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "max_abs_pelvis_hold_deg": 0.0,
+      "max_abs_lean_change_deg": 4.13,
+      "guard_events": [],
+      "paused_s": 0.0,
+      "precheck": null,
+      "lean_ready_deg": -0.07311213340125097,
+      "landings": [],
+      "wall_s": 20.0104
+    },
+    "max_abs_err_deg_note": "error = reading - planned target (the goal sent includes the assist offset)"
+  }
+}

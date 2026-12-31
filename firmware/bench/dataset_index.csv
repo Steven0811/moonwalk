@@ -1,0 +1,755 @@
+kind,folder,start,epoch,is_hold,step,outcome,ran_s,wall_s,gait,play_model,theta_deg,H_mm,D_mm,toe_support,stage_s,assists_on,files
+bus_timing,bus_timing/20261215_233013,2026-12-15T23:30:13,A_joined_axles,0,,,,,,,,,,,,,a_sync_write.csv b_single_read.csv b_sync_read.csv c_full.csv c_paced.csv usb_ping.csv
+bus_timing,bus_timing/20261216_002751,2026-12-16T00:27:51,A_joined_axles,0,,,,,,,,,,,,,a_sync_write.csv b_single_read.csv b_status.csv b_sync_read.csv c_full.csv c_full_status.csv c_paced.csv usb_ping.csv
+gait_hung,gait_hung/20261219_204442_0.25x,2026-12-19T20:44:42,A_joined_axles,0,0.25x,,29.9939,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261219_204529_0.5x,2026-12-19T20:45:29,A_joined_axles,0,0.5x,,29.9936,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261219_204630_0.5x,2026-12-19T20:46:30,A_joined_axles,0,0.5x,,29.99,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261219_210209_0.25x,2026-12-19T21:02:09,A_joined_axles,0,0.25x,,59.995,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261219_210305_0.25x,2026-12-19T21:03:05,A_joined_axles,0,0.25x,,27.8957,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261219_210548_0.25x,2026-12-19T21:05:48,A_joined_axles,0,0.25x,,59.9914,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261221_181417_0.25x,2026-12-21T18:14:17,A_joined_axles,0,0.25x,,32.4647,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261221_181501_0.5x,2026-12-21T18:15:01,A_joined_axles,0,0.5x,,28.5892,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261221_181531_0.25x,2026-12-21T18:15:31,A_joined_axles,0,0.25x,,10.9823,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261221_181645_0.25x,2026-12-21T18:16:45,A_joined_axles,0,0.25x,,1.493,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261221_181727_0.25x,2026-12-21T18:17:27,A_joined_axles,0,0.25x,,33.1143,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261221_182423_1.0x,2026-12-21T18:24:23,A_joined_axles,0,1.0x,,4.4845,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261222_011159_0.25x,2026-12-22T01:11:59,A_joined_axles,0,0.25x,,59.9909,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261222_212619_0.5x,2026-12-22T21:26:19,A_joined_axles,0,0.5x,,59.9916,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261223_185319_0.5x,2026-12-23T18:53:19,A_joined_axles,0,0.5x,,59.9953,,,,,,,,,,gait.csv
+gait_hung,gait_hung/20261224_202926_0.25x,2026-12-24T20:29:26,A_joined_axles,0,0.25x,,36.7374,,,,,,,,,,gait.csv
+kp_sag,kp_sag/20261225_211327,2026-12-25T21:13:27,A_joined_axles,0,,,,,,,,,,,,,captures.csv
+kp_sag,kp_sag/20261225_212121,2026-12-25T21:21:21,A_joined_axles,0,,,,,,,,,,,,,captures.csv
+kp_sag,kp_sag/20261225_212728,2026-12-25T21:27:28,A_joined_axles,0,,,,,,,,,,,,,captures.csv
+playback_hung,playback_hung/20261225_230615_0.25x,2026-12-25T23:06:15,A_joined_axles,0,0.25x,,279.9963,,,,,,,,,,gait.csv
+playback_hung,playback_hung/20261225_231023_0.5x,2026-12-25T23:10:23,A_joined_axles,0,0.5x,,139.9983,,,,,,,,,,gait.csv
+playback_hung,playback_hung/20261225_233622_1.0x,2026-12-25T23:36:22,A_joined_axles,0,1.0x,,69.9946,,,,,,,,,,gait.csv
+playback_hung,playback_hung/20261230_140943_0.25x,2026-12-30T14:09:43,B_split_axles,0,0.25x,,45.1352,,,,,,,,,,gait.csv
+pose_check,pose_check/20261225_162840_zero_push,2026-12-25T16:28:40,A_joined_axles,0,zero_push,,,,,,,,,,20.009,,rows.csv
+pose_check,pose_check/20261225_162950_stand_push,2026-12-25T16:29:50,A_joined_axles,0,stand_push,,,,,,,,,,20.009,,rows.csv
+pose_check,pose_check/20261225_164728_zero_push,2026-12-25T16:47:28,A_joined_axles,0,zero_push,,,,,,,,,,20.007,,rows.csv
+pose_check,pose_check/20261225_164808_stand_push,2026-12-25T16:48:08,A_joined_axles,0,stand_push,,,,,,,,,,20.016,,rows.csv
+pose_check,pose_check/20261225_165224_zero_push,2026-12-25T16:52:24,A_joined_axles,0,zero_push,,,,,,,,,,20.01,,rows.csv
+pose_check,pose_check/20261225_170606_zero_push,2026-12-25T17:06:06,A_joined_axles,0,zero_push,,,,,,,,,,20.009,,rows.csv
+pose_check,pose_check/20261225_170648_stand_push,2026-12-25T17:06:48,A_joined_axles,0,stand_push,,,,,,,,,,20.006,,rows.csv
+pose_check,pose_check/20261225_200301_zero_push,2026-12-25T20:03:01,A_joined_axles,0,zero_push,,,,,,,,,,20.01,,rows.csv
+pose_check,pose_check/20261225_200338_stand_push,2026-12-25T20:03:38,A_joined_axles,0,stand_push,,,,,,,,,,20.011,,rows.csv
+pose_check,pose_check/20261225_201156_zero_push,2026-12-25T20:11:56,A_joined_axles,0,zero_push,,,,,,,,,,20.015,,rows.csv
+pose_check,pose_check/20261225_201308_stand_push,2026-12-25T20:13:08,A_joined_axles,0,stand_push,,,,,,,,,,20.011,,rows.csv
+pose_check,pose_check/20261225_201355_zero_push,2026-12-25T20:13:55,A_joined_axles,0,zero_push,,,,,,,,,,20.017,,rows.csv
+ready_pose,ready_pose/20261222_011842_go,2026-12-22T01:18:42,A_joined_axles,0,go,done,30.0097,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_011933_back,2026-12-22T01:19:33,A_joined_axles,0,back,done,30.0077,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_012341_go,2026-12-22T01:23:41,A_joined_axles,0,go,done,30.012,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_012433_back,2026-12-22T01:24:33,A_joined_axles,0,back,done,30.0109,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_013041_go,2026-12-22T01:30:41,A_joined_axles,0,go,done,30.0141,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_013153_back,2026-12-22T01:31:53,A_joined_axles,0,back,done,30.0014,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_013353_go,2026-12-22T01:33:53,A_joined_axles,0,go,aborted: IMU tilt changed 10.9 deg (> 10),18.7454,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_013646_go,2026-12-22T01:36:46,A_joined_axles,0,go,aborted: IMU tilt changed 10.1 deg (> 10),24.297,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_134108_go,2026-12-22T13:41:08,A_joined_axles,0,go,done,30.0011,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_134227_back,2026-12-22T13:42:27,A_joined_axles,0,back,done,30.0001,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_134341_go,2026-12-22T13:43:41,A_joined_axles,0,go,aborted: IMU tilt changed 10.1 deg (> 10),24.2542,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_135944_go,2026-12-22T13:59:44,A_joined_axles,0,go,done,30.0088,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_140022_back,2026-12-22T14:00:22,A_joined_axles,0,back,done,30.0167,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_140218_go,2026-12-22T14:02:18,A_joined_axles,0,go,done,30.0162,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_140330_back,2026-12-22T14:03:30,A_joined_axles,0,back,done,30.0102,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_212113_go,2026-12-22T21:21:13,A_joined_axles,0,go,done,30.0059,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_212149_back,2026-12-22T21:21:49,A_joined_axles,0,back,done,30.0143,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261222_233844_go,2026-12-22T23:38:44,A_joined_axles,0,go,done,30.0193,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261223_184858_go,2026-12-23T18:48:58,A_joined_axles,0,go,done,30.0059,,,,,,,,30.0,,move.csv
+ready_pose,ready_pose/20261225_201711_go,2026-12-25T20:17:11,A_joined_axles,0,go,done,30.0055,,,,,,,,30.0,,move.csv
+slow_gait,slow_gait/20261222_211804_enter,2026-12-22T21:18:04,A_joined_axles,0,enter,done,20.0093,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_211836_1_L_down,2026-12-22T21:18:36,A_joined_axles,0,1 L down,done,20.0192,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_211903_2_R_up,2026-12-22T21:19:03,A_joined_axles,0,2 R up,done,20.0113,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_211922_3_L_slide,2026-12-22T21:19:22,A_joined_axles,0,3 L slide,aborted: IMU tilt changed 26.4 deg (> 10),9.6815,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_212232_enter,2026-12-22T21:22:32,A_joined_axles,0,enter,done,20.0004,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_212301_1_L_down,2026-12-22T21:23:01,A_joined_axles,0,1 L down,done,20.0148,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_212324_2_R_up,2026-12-22T21:23:24,A_joined_axles,0,2 R up,done,20.0025,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_212405_3_L_slide,2026-12-22T21:24:05,A_joined_axles,0,3 L slide,aborted: IMU tilt changed 18.0 deg (> 10),8.0659,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_213033_enter,2026-12-22T21:30:33,A_joined_axles,0,enter,done,20.0179,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_213045_1_L_down,2026-12-22T21:30:45,A_joined_axles,0,1 L down,aborted: IMU tilt changed 10.8 deg (> 10),9.4767,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_213302_enter,2026-12-22T21:33:02,A_joined_axles,0,enter,done,20.0069,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_213327_1_L_down,2026-12-22T21:33:27,A_joined_axles,0,1 L down,done,20.003,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_213351_2_R_up,2026-12-22T21:33:51,A_joined_axles,0,2 R up,done,20.0134,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_213409_3_L_slide,2026-12-22T21:34:09,A_joined_axles,0,3 L slide,aborted: IMU tilt changed 11.3 deg (> 10),8.2478,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_213709_enter,2026-12-22T21:37:09,A_joined_axles,0,enter,done,20.0169,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_213754_1_L_down,2026-12-22T21:37:54,A_joined_axles,0,1 L down,done,20.0031,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_214801_enter,2026-12-22T21:48:01,A_joined_axles,0,enter,done,20.0013,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_214833_1_L_down,2026-12-22T21:48:33,A_joined_axles,0,1 L down,done,20.0008,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_214858_2_R_up,2026-12-22T21:48:58,A_joined_axles,0,2 R up,done,20.0097,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261222_214922_3_L_slide,2026-12-22T21:49:22,A_joined_axles,0,3 L slide,aborted: IMU tilt changed 10.3 deg (> 10),8.0506,,,,12.0,172.0,35.0,,20.0,,move.csv
+slow_gait,slow_gait/20261223_104337_enter,2026-12-23T10:43:37,A_joined_axles,0,enter,done,20.0121,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_104406_1_L_down,2026-12-23T10:44:06,A_joined_axles,0,1 L down,done,20.001,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_104435_2_R_up,2026-12-23T10:44:35,A_joined_axles,0,2 R up,done,20.0141,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_104508_3_L_slide,2026-12-23T10:45:08,A_joined_axles,0,3 L slide,done,20.0154,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_104549_1_R_down,2026-12-23T10:45:49,A_joined_axles,0,1 R down,done,20.004,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_104614_2_L_up,2026-12-23T10:46:14,A_joined_axles,0,2 L up,done,20.0011,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_104638_3_R_slide,2026-12-23T10:46:38,A_joined_axles,0,3 R slide,done,20.0091,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_104717_exit,2026-12-23T10:47:17,A_joined_axles,0,exit,done,20.0025,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_104936_enter,2026-12-23T10:49:36,A_joined_axles,0,enter,done,20.0044,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_105000_1_L_down,2026-12-23T10:50:00,A_joined_axles,0,1 L down,done,20.0128,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_105022_2_R_up,2026-12-23T10:50:22,A_joined_axles,0,2 R up,done,20.0036,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_105045_3_L_slide,2026-12-23T10:50:45,A_joined_axles,0,3 L slide,done,20.0069,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_105122_1_R_down,2026-12-23T10:51:22,A_joined_axles,0,1 R down,done,20.009,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_105145_2_L_up,2026-12-23T10:51:45,A_joined_axles,0,2 L up,done,20.0012,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_105220_3_R_slide,2026-12-23T10:52:20,A_joined_axles,0,3 R slide,done,20.0158,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_110350_enter,2026-12-23T11:03:50,A_joined_axles,0,enter,done,20.0145,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_110446_continuous_12_stages,2026-12-23T11:04:46,A_joined_axles,0,continuous 12 stages,aborted: IMU tilt changed 10.6 deg (> 10),51.6706,,,,12.0,172.0,35.0,both,240.0,,move.csv
+slow_gait,slow_gait/20261223_110556_enter,2026-12-23T11:05:56,A_joined_axles,0,enter,done,20.0185,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_110752_continuous_12_stages,2026-12-23T11:07:52,A_joined_axles,0,continuous 12 stages,aborted: IMU tilt changed 12.3 deg (> 10),110.0964,,,,12.0,172.0,35.0,both,240.0,,move.csv
+slow_gait,slow_gait/20261223_111038_enter,2026-12-23T11:10:38,A_joined_axles,0,enter,done,20.0087,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_111500_continuous_12_stages,2026-12-23T11:15:00,A_joined_axles,0,continuous 12 stages,aborted: STOP pressed,238.7575,,,,12.0,172.0,35.0,both,240.0,,move.csv
+slow_gait,slow_gait/20261223_122341_enter,2026-12-23T12:23:41,A_joined_axles,0,enter,done,20.0011,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_122730_continuous_12_stages,2026-12-23T12:27:30,A_joined_axles,0,continuous 12 stages,aborted: IMU tilt changed 20.4 deg (> 20),175.6268,,,,14.0,172.0,35.0,both,240.0,,move.csv
+slow_gait,slow_gait/20261223_122933_enter,2026-12-23T12:29:33,A_joined_axles,0,enter,done,20.0,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123013_1_L_down,2026-12-23T12:30:13,A_joined_axles,0,1 L down,done,20.0149,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123037_2_R_up,2026-12-23T12:30:37,A_joined_axles,0,2 R up,done,20.0086,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123059_3_L_slide,2026-12-23T12:30:59,A_joined_axles,0,3 L slide,done,20.003,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123121_1_R_down,2026-12-23T12:31:21,A_joined_axles,0,1 R down,done,20.0178,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123144_2_L_up,2026-12-23T12:31:44,A_joined_axles,0,2 L up,done,20.0114,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123212_3_R_slide,2026-12-23T12:32:12,A_joined_axles,0,3 R slide,done,20.0052,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123243_exit,2026-12-23T12:32:43,A_joined_axles,0,exit,done,20.0018,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123535_enter,2026-12-23T12:35:35,A_joined_axles,0,enter,done,20.0044,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_123943_continuous_12_stages,2026-12-23T12:39:43,A_joined_axles,0,continuous 12 stages,done,240.0133,,,,14.0,172.0,35.0,both,240.0,,move.csv
+slow_gait,slow_gait/20261223_185030_enter,2026-12-23T18:50:30,A_joined_axles,0,enter,done,20.0109,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261223_185136_continuous_12_stages,2026-12-23T18:51:36,A_joined_axles,0,continuous 12 stages,aborted: STOP pressed,60.8864,,,,12.0,172.0,35.0,both,240.0,,move.csv
+slow_gait,slow_gait/20261225_202559_enter,2026-12-25T20:25:59,A_joined_axles,0,enter,done,20.0092,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261225_202632_1_L_down,2026-12-25T20:26:32,A_joined_axles,0,1 L down,done,20.0096,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261225_202659_2_R_up,2026-12-25T20:26:59,A_joined_axles,0,2 R up,done,20.0159,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261225_202724_3_L_slide,2026-12-25T20:27:24,A_joined_axles,0,3 L slide,aborted: STOP pressed,15.1379,,,,12.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261226_001151_enter,2026-12-26T00:11:51,A_joined_axles,0,enter,done,20.0076,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261226_001214_1_L_down,2026-12-26T00:12:14,A_joined_axles,0,1 L down,done,20.0134,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261226_001235_2_R_up,2026-12-26T00:12:35,A_joined_axles,0,2 R up,done,20.0199,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261226_001314_3_L_slide,2026-12-26T00:13:14,A_joined_axles,0,3 L slide,aborted: IMU tilt changed 32.6 deg (> 20),15.5852,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261226_002254_enter,2026-12-26T00:22:54,A_joined_axles,0,enter,done,20.0014,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261226_002319_1_L_down,2026-12-26T00:23:19,A_joined_axles,0,1 L down,done,20.0133,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261226_002340_2_R_up,2026-12-26T00:23:40,A_joined_axles,0,2 R up,done,20.0006,,,,14.0,172.0,35.0,both,20.0,,move.csv
+slow_gait,slow_gait/20261226_004111_enter,2026-12-26T00:41:11,A_joined_axles,0,enter,done,20.0089,20.0089,,,14.0,172.0,35.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_004135_1_L_down,2026-12-26T00:41:35,A_joined_axles,0,1 L down,done,20.0068,20.0068,,,14.0,172.0,35.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_004202_2_R_up,2026-12-26T00:42:02,A_joined_axles,0,2 R up,aborted: IMU guard: lean change -3.1 deg did not recover in 15 s,10.8463,25.8279,,,14.0,172.0,35.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_004524_enter,2026-12-26T00:45:24,A_joined_axles,0,enter,done,20.0113,20.0113,,,12.0,172.0,35.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_004548_1_L_down,2026-12-26T00:45:48,A_joined_axles,0,1 L down,done,20.0018,20.0018,,,12.0,172.0,35.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_004611_2_R_up,2026-12-26T00:46:11,A_joined_axles,0,2 R up,aborted: IMU guard: lean change -8.0 deg (> 8) in 2 R up,14.9915,22.6156,,,12.0,172.0,35.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_005045_enter,2026-12-26T00:50:45,A_joined_axles,0,enter,done,20.0151,20.0151,,,12.0,172.0,35.0,both,20.0,comp flat guard,move.csv
+slow_gait,slow_gait/20261226_005215_enter,2026-12-26T00:52:15,A_joined_axles,0,enter,done,20.0145,20.0145,,,14.0,172.0,35.0,both,20.0,comp flat guard,move.csv
+slow_gait,slow_gait/20261226_005237_1_L_down,2026-12-26T00:52:37,A_joined_axles,0,1 L down,done,20.0022,20.0022,,,14.0,172.0,35.0,both,20.0,comp flat guard,move.csv
+slow_gait,slow_gait/20261226_005259_2_R_up,2026-12-26T00:52:59,A_joined_axles,0,2 R up,aborted: IMU guard: lean change -8.0 deg (> 8) in 2 R up,14.491,20.9269,,,14.0,172.0,35.0,both,20.0,comp flat guard,move.csv
+slow_gait,slow_gait/20261226_005811_enter,2026-12-26T00:58:11,A_joined_axles,0,enter,done,20.0082,20.0082,,,14.0,172.0,35.0,both,20.0,comp guard pelvis,move.csv
+slow_gait,slow_gait/20261226_005838_1_L_down,2026-12-26T00:58:38,A_joined_axles,0,1 L down,done,20.0006,20.0006,,,14.0,172.0,35.0,both,20.0,comp guard pelvis,move.csv
+slow_gait,slow_gait/20261226_005857_2_R_up,2026-12-26T00:58:57,A_joined_axles,0,2 R up,aborted: IMU guard: lean change -8.0 deg (> 8) in 2 R up,13.2521,18.0243,,,14.0,172.0,35.0,both,20.0,comp guard pelvis,move.csv
+slow_gait,slow_gait/20261226_011318_enter,2026-12-26T01:13:18,A_joined_axles,0,enter,done,20.0176,20.0176,,,10.0,174.0,40.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_011340_1_L_down,2026-12-26T01:13:40,A_joined_axles,0,1 L down,done,20.0071,20.0071,,,10.0,174.0,40.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_011403_2_R_up,2026-12-26T01:14:03,A_joined_axles,0,2 R up,done,20.0197,20.0197,,,10.0,174.0,40.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_011425_3_L_slide,2026-12-26T01:14:25,A_joined_axles,0,3 L slide,aborted: IMU tilt changed 21.2 deg (> 20),18.6082,18.6082,,,10.0,174.0,40.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_011642_enter,2026-12-26T01:16:42,A_joined_axles,0,enter,done,20.0121,20.0121,,,10.0,174.0,40.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_011830_1_L_down,2026-12-26T01:18:30,A_joined_axles,0,1 L down,done,20.0116,20.0116,,,10.0,174.0,40.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_011852_2_R_up,2026-12-26T01:18:52,A_joined_axles,0,2 R up,done,20.0137,20.0137,,,10.0,174.0,40.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_011949_3_L_slide,2026-12-26T01:19:49,A_joined_axles,0,3 L slide,done,20.0128,20.0128,,,10.0,174.0,40.0,both,20.0,comp guard,move.csv
+slow_gait,slow_gait/20261226_013754_enter,2026-12-26T01:37:54,A_joined_axles,0,enter,done,20.0029,20.0029,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261226_013816_1_L_down,2026-12-26T01:38:16,A_joined_axles,0,1 L down,done,20.0072,20.0072,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261226_013839_2_R_up,2026-12-26T01:38:39,A_joined_axles,0,2 R up,done,20.0072,20.0072,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261226_013904_3_L_slide,2026-12-26T01:39:04,A_joined_axles,0,3 L slide,done,20.0182,22.7216,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000351_enter,2026-12-27T00:03:51,A_joined_axles,0,enter,done,20.0024,20.0024,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000415_1_L_down,2026-12-27T00:04:15,A_joined_axles,0,1 L down,done,20.0062,20.0062,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000444_2_R_up,2026-12-27T00:04:44,A_joined_axles,0,2 R up,done,20.018,20.018,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000512_3_L_slide,2026-12-27T00:05:12,A_joined_axles,0,3 L slide,done,20.0081,22.2823,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000541_1_R_down,2026-12-27T00:05:41,A_joined_axles,0,1 R down,done,20.0189,20.0189,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000553_2_L_up,2026-12-27T00:05:53,A_joined_axles,0,2 L up,aborted: IMU guard: lean change +8.6 deg (> 8) in 2 L up,9.3928,9.7952,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000836_enter,2026-12-27T00:08:36,A_joined_axles,0,enter,done,20.0089,20.0089,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000901_1_L_down,2026-12-27T00:09:01,A_joined_axles,0,1 L down,done,20.0026,20.0026,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000928_2_R_up,2026-12-27T00:09:28,A_joined_axles,0,2 R up,done,20.0148,20.0148,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_000954_3_L_slide,2026-12-27T00:09:54,A_joined_axles,0,3 L slide,done,20.0201,22.1928,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_001020_1_R_down,2026-12-27T00:10:20,A_joined_axles,0,1 R down,done,20.0023,20.0023,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_001033_2_L_up,2026-12-27T00:10:33,A_joined_axles,0,2 L up,aborted: IMU guard: lean change +8.7 deg (> 8) in 2 L up,10.686,11.1886,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_001414_enter,2026-12-27T00:14:14,A_joined_axles,0,enter,done,20.0004,20.0004,,,10.0,174.0,40.0,both,20.0,comp guard land,move.csv
+slow_gait,slow_gait/20261227_002529_enter,2026-12-27T00:25:29,A_joined_axles,0,enter,done,20.0104,20.0104,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_002557_1_L_down,2026-12-27T00:25:57,A_joined_axles,0,1 L down,done,20.0124,20.0124,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_002619_2_R_up,2026-12-27T00:26:19,A_joined_axles,0,2 R up,done,20.0194,20.0194,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_002653_3_L_slide,2026-12-27T00:26:53,A_joined_axles,0,3 L slide,done,20.0035,22.6176,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_002723_1_R_down,2026-12-27T00:27:23,A_joined_axles,0,1 R down,done,20.0145,20.0145,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_003051_2_L_up,2026-12-27T00:30:51,A_joined_axles,0,2 L up,done,20.0197,20.0197,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_003125_3_R_slide,2026-12-27T00:31:25,A_joined_axles,0,3 R slide,aborted: IMU tilt changed 31.2 deg (> 20),11.2907,13.7058,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_004453_enter,2026-12-27T00:44:53,A_joined_axles,0,enter,done,20.005,20.005,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_004522_1_L_glide,2026-12-27T00:45:22,A_joined_axles,0,1 L glide,done,20.0132,23.0135,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_004605_2_R_glide,2026-12-27T00:46:05,A_joined_axles,0,2 R glide,done,20.0171,20.0171,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_004645_3_L_glide,2026-12-27T00:46:45,A_joined_axles,0,3 L glide,aborted: IMU guard: lean still changing after 15 s paused (change +1.7 deg),15.4104,30.3956,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_004841_enter,2026-12-27T00:48:41,A_joined_axles,0,enter,done,20.0104,20.0104,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_004915_1_L_glide,2026-12-27T00:49:15,A_joined_axles,0,1 L glide,done,20.0073,28.9926,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_004940_2_R_glide,2026-12-27T00:49:40,A_joined_axles,0,2 R glide,done,20.0129,22.6884,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_005003_3_L_glide,2026-12-27T00:50:03,A_joined_axles,0,3 L glide,aborted: IMU guard: lean change +8.0 deg (> 8) in 3 L glide,16.9735,20.0914,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_005709_enter,2026-12-27T00:57:09,A_joined_axles,0,enter,done,20.0175,20.0175,glide,,0.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_005906_continuous_12_stages,2026-12-27T00:59:06,A_joined_axles,0,continuous 12 stages,aborted: STOP pressed,103.62,108.7685,glide,,0.0,174.0,40.0,both,240.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_012943_continuous_6_stages_from_standing,2026-12-27T01:29:43,A_joined_axles,0,continuous 6 stages from standing,aborted: STOP pressed,63.1538,65.5668,glide,,0.0,174.0,40.0,both,98.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_013059_continuous_6_stages_from_standing,2026-12-27T01:30:59,A_joined_axles,0,continuous 6 stages from standing,aborted: STOP pressed,33.4005,41.3651,glide,,0.0,174.0,40.0,both,56.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_013245_continuous_6_stages_from_standing,2026-12-27T01:32:45,A_joined_axles,0,continuous 6 stages from standing,aborted: IMU guard: lean change +8.1 deg (> 8) in 3 L glide,41.996,45.8368,glide,,0.0,174.0,40.0,both,84.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261227_013433_continuous_6_stages_from_standing,2026-12-27T01:34:33,A_joined_axles,0,continuous 6 stages from standing,aborted: STOP pressed,68.9282,75.6028,glide,,0.0,174.0,40.0,both,84.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261229_221458_enter,2026-12-29T22:14:58,A_joined_axles,0,enter,done,20.0132,20.0132,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261229_221520_1_L_down,2026-12-29T22:15:20,A_joined_axles,0,1 L down,done,20.0149,20.0149,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261229_221540_2_R_up,2026-12-29T22:15:40,A_joined_axles,0,2 R up,done,20.0077,20.0077,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261229_221603_3_L_slide,2026-12-29T22:16:03,A_joined_axles,0,3 L slide,done,20.0158,22.0325,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261229_221644_1_R_down,2026-12-29T22:16:44,A_joined_axles,0,1 R down,done,20.0102,20.0102,,,10.0,174.0,40.0,both,20.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261229_222142_continuous_6_stages_from_standing,2026-12-29T22:21:42,A_joined_axles,0,continuous 6 stages from standing,aborted: STOP pressed,117.2298,127.9124,glide,,0.0,174.0,40.0,both,140.0,comp guard land precheck,move.csv
+slow_gait,slow_gait/20261229_222745_enter,2026-12-29T22:27:45,A_joined_axles,0,enter,done,20.0017,20.0017,,,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_222746_hold_after_enter,2026-12-29T22:27:46,A_joined_axles,1,hold_after_enter,,,,,,,,,,0.883,,hold.csv
+slow_gait,slow_gait/20261229_222805_1_L_down,2026-12-29T22:28:05,A_joined_axles,0,1 L down,done,20.0018,20.0018,,,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_222806_hold_after_1_L_down,2026-12-29T22:28:06,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,0.82,,hold.csv
+slow_gait,slow_gait/20261229_222826_2_R_up,2026-12-29T22:28:26,A_joined_axles,0,2 R up,done,20.0203,20.0203,,,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_222829_hold_after_2_R_up,2026-12-29T22:28:29,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,2.848,,hold.csv
+slow_gait,slow_gait/20261229_222850_3_L_slide,2026-12-29T22:28:50,A_joined_axles,0,3 L slide,done,20.0056,22.0918,,,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_222854_hold_after_3_L_slide,2026-12-29T22:28:54,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,3.642,,hold.csv
+slow_gait,slow_gait/20261229_222913_1_R_down,2026-12-29T22:29:13,A_joined_axles,0,1 R down,done,20.0181,20.0181,,,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_222925_hold_after_1_R_down,2026-12-29T22:29:25,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,12.552,,hold.csv
+slow_gait,slow_gait/20261229_222935_2_L_up,2026-12-29T22:29:35,A_joined_axles,0,2 L up,aborted: IMU guard: lean change +9.9 deg (> 8) in 2 L up,10.1975,10.4835,,,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_223908_enter,2026-12-29T22:39:08,A_joined_axles,0,enter,done,20.0005,20.0005,,sym1,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_223921_hold_after_enter,2026-12-29T22:39:21,A_joined_axles,1,hold_after_enter,,,,,,,,,,12.043,,hold.csv
+slow_gait,slow_gait/20261229_223940_1_L_down,2026-12-29T22:39:40,A_joined_axles,0,1 L down,done,20.0074,20.0074,,sym1,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_223941_hold_after_1_L_down,2026-12-29T22:39:41,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,0.822,,hold.csv
+slow_gait,slow_gait/20261229_224003_2_R_up,2026-12-29T22:40:03,A_joined_axles,0,2 R up,done,20.0009,22.8027,,sym1,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261229_224007_hold_after_2_R_up,2026-12-29T22:40:07,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,4.01,,hold.csv
+slow_gait,slow_gait/20261229_224018_3_L_slide,2026-12-29T22:40:18,A_joined_axles,0,3 L slide,aborted: IMU tilt changed 20.1 deg (> 20),9.2546,11.278,,sym1,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_002137_enter,2026-12-30T00:21:37,A_joined_axles,0,enter,done,20.005,20.005,,mix,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_002148_hold_after_enter,2026-12-30T00:21:48,A_joined_axles,1,hold_after_enter,,,,,,,,,,11.457,,hold.csv
+slow_gait,slow_gait/20261230_002207_1_L_down,2026-12-30T00:22:07,A_joined_axles,0,1 L down,done,20.0147,20.0147,,mix,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_002208_hold_after_1_L_down,2026-12-30T00:22:08,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,1.007,,hold.csv
+slow_gait,slow_gait/20261230_002228_2_R_up,2026-12-30T00:22:28,A_joined_axles,0,2 R up,done,20.0191,20.0191,,mix,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_002233_hold_after_2_R_up,2026-12-30T00:22:33,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,4.473,,hold.csv
+slow_gait,slow_gait/20261230_002254_3_L_slide,2026-12-30T00:22:54,A_joined_axles,0,3 L slide,done,20.007,22.0109,,mix,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_002300_hold_after_3_L_slide,2026-12-30T00:23:00,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,5.679,,hold.csv
+slow_gait,slow_gait/20261230_002319_1_R_down,2026-12-30T00:23:19,A_joined_axles,0,1 R down,done,20.0086,20.0086,,mix,10.0,174.0,40.0,both,20.0,comp guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_002429_hold_after_1_R_down,2026-12-30T00:24:29,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,72.021,,hold.csv
+slow_gait,slow_gait/20261230_003705_enter,2026-12-30T00:37:05,A_joined_axles,0,enter,done,20.0108,20.0108,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_003711_hold_after_enter,2026-12-30T00:37:11,A_joined_axles,1,hold_after_enter,,,,,,,,,,5.659,,hold.csv
+slow_gait,slow_gait/20261230_003730_1_L_down,2026-12-30T00:37:30,A_joined_axles,0,1 L down,done,20.0021,20.0021,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_003731_hold_after_1_L_down,2026-12-30T00:37:31,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,0.884,,hold.csv
+slow_gait,slow_gait/20261230_003751_2_R_up,2026-12-30T00:37:51,A_joined_axles,0,2 R up,done,20.0045,20.0045,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_003754_hold_after_2_R_up,2026-12-30T00:37:54,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,4.817,,hold.csv
+slow_gait,slow_gait/20261230_003823_3_L_slide,2026-12-30T00:38:23,A_joined_axles,0,3 L slide,aborted: IMU guard: lean change +9.0 deg (> 8) in 3 L slide,17.5109,28.3284,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck,move.csv
+slow_gait,slow_gait/20261230_004733_enter,2026-12-30T00:47:33,A_joined_axles,0,enter,done,20.0118,20.0118,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_004752_hold_after_enter,2026-12-30T00:47:52,A_joined_axles,1,hold_after_enter,,,,,,,,,,20.678,,hold.csv
+slow_gait,slow_gait/20261230_004812_1_L_down,2026-12-30T00:48:12,A_joined_axles,0,1 L down,done,20.0022,20.0022,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_004832_hold_after_1_L_down,2026-12-30T00:48:32,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,20.673,,hold.csv
+slow_gait,slow_gait/20261230_004851_2_R_up,2026-12-30T00:48:51,A_joined_axles,0,2 R up,done,20.0137,20.0137,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_004854_hold_after_2_R_up,2026-12-30T00:48:54,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,2.417,,hold.csv
+slow_gait,slow_gait/20261230_004916_3_L_slide,2026-12-30T00:49:16,A_joined_axles,0,3 L slide,done,20.0166,22.8028,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_004921_hold_after_3_L_slide,2026-12-30T00:49:21,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,5.558,,hold.csv
+slow_gait,slow_gait/20261230_004941_1_R_down,2026-12-30T00:49:41,A_joined_axles,0,1 R down,done,20.0046,20.0046,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_005146_enter,2026-12-30T00:51:46,A_joined_axles,0,enter,done,20.0121,20.0121,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_005202_hold_after_enter,2026-12-30T00:52:02,A_joined_axles,1,hold_after_enter,,,,,,,,,,17.363,,hold.csv
+slow_gait,slow_gait/20261230_005222_1_L_down,2026-12-30T00:52:22,A_joined_axles,0,1 L down,done,20.0159,20.0159,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_005227_hold_after_1_L_down,2026-12-30T00:52:27,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,5.796,,hold.csv
+slow_gait,slow_gait/20261230_005247_2_R_up,2026-12-30T00:52:47,A_joined_axles,0,2 R up,done,20.0012,20.0012,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_005252_hold_after_2_R_up,2026-12-30T00:52:52,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,4.54,,hold.csv
+slow_gait,slow_gait/20261230_005314_3_L_slide,2026-12-30T00:53:14,A_joined_axles,0,3 L slide,done,20.0087,23.1606,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_005322_hold_after_3_L_slide,2026-12-30T00:53:22,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,7.712,,hold.csv
+slow_gait,slow_gait/20261230_005340_1_R_down,2026-12-30T00:53:40,A_joined_axles,0,1 R down,done,20.0046,20.0046,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_005535_hold_after_1_R_down,2026-12-30T00:55:35,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,119.133,,hold.csv
+slow_gait,slow_gait/20261230_005948_enter,2026-12-30T00:59:48,A_joined_axles,0,enter,done,20.0147,20.0147,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_005949_hold_after_enter,2026-12-30T00:59:49,A_joined_axles,1,hold_after_enter,,,,,,,,,,1.373,,hold.csv
+slow_gait,slow_gait/20261230_010009_1_L_down,2026-12-30T01:00:09,A_joined_axles,0,1 L down,done,20.0057,20.0057,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_010010_hold_after_1_L_down,2026-12-30T01:00:10,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,0.76,,hold.csv
+slow_gait,slow_gait/20261230_010029_2_R_up,2026-12-30T01:00:29,A_joined_axles,0,2 R up,done,20.0041,20.0041,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_010030_hold_after_2_R_up,2026-12-30T01:00:30,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,1.317,,hold.csv
+slow_gait,slow_gait/20261230_010052_3_L_slide,2026-12-30T01:00:52,A_joined_axles,0,3 L slide,done,20.0198,22.7107,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_010053_hold_after_3_L_slide,2026-12-30T01:00:53,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,0.64,,hold.csv
+slow_gait,slow_gait/20261230_010113_1_R_down,2026-12-30T01:01:13,A_joined_axles,0,1 R down,done,20.0152,20.0152,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_010114_hold_after_1_R_down,2026-12-30T01:01:14,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,1.685,,hold.csv
+slow_gait,slow_gait/20261230_010135_2_L_up,2026-12-30T01:01:35,A_joined_axles,0,2 L up,done,20.0018,21.5141,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_010138_hold_after_2_L_up,2026-12-30T01:01:38,A_joined_axles,1,hold_after_2_L_up,,,,,,,,,,3.1,,hold.csv
+slow_gait,slow_gait/20261230_010149_3_R_slide,2026-12-30T01:01:49,A_joined_axles,0,3 R slide,aborted: IMU guard: lean change -8.8 deg (> 8) in 3 R slide,8.4349,10.5278,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_010510_continuous_6_stages_from_standing,2026-12-30T01:05:10,A_joined_axles,0,continuous 6 stages from standing,aborted: STOP pressed,102.503,105.1131,glide,sym1,0.0,174.0,40.0,both,140.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011107_enter,2026-12-30T01:11:07,A_joined_axles,0,enter,done,20.0026,20.0026,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011118_hold_after_enter,2026-12-30T01:11:18,A_joined_axles,1,hold_after_enter,,,,,,,,,,10.362,,hold.csv
+slow_gait,slow_gait/20261230_011138_1_L_down,2026-12-30T01:11:38,A_joined_axles,0,1 L down,done,20.0144,20.0144,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011139_hold_after_1_L_down,2026-12-30T01:11:39,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,1.181,,hold.csv
+slow_gait,slow_gait/20261230_011158_2_R_up,2026-12-30T01:11:58,A_joined_axles,0,2 R up,done,20.0164,20.0164,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011202_hold_after_2_R_up,2026-12-30T01:12:02,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,3.847,,hold.csv
+slow_gait,slow_gait/20261230_011224_3_L_slide,2026-12-30T01:12:24,A_joined_axles,0,3 L slide,done,20.013,23.2727,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011226_hold_after_3_L_slide,2026-12-30T01:12:26,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,2.112,,hold.csv
+slow_gait,slow_gait/20261230_011245_1_R_down,2026-12-30T01:12:45,A_joined_axles,0,1 R down,done,20.0204,20.0204,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011246_hold_after_1_R_down,2026-12-30T01:12:46,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,1.251,,hold.csv
+slow_gait,slow_gait/20261230_011306_2_L_up,2026-12-30T01:13:06,A_joined_axles,0,2 L up,done,20.0086,20.0086,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011308_hold_after_2_L_up,2026-12-30T01:13:08,A_joined_axles,1,hold_after_2_L_up,,,,,,,,,,1.437,,hold.csv
+slow_gait,slow_gait/20261230_011339_3_R_slide,2026-12-30T01:13:39,A_joined_axles,0,3 R slide,done,20.013,32.0155,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011414_hold_after_3_R_slide,2026-12-30T01:14:14,A_joined_axles,1,hold_after_3_R_slide,,,,,,,,,,36.237,,hold.csv
+slow_gait,slow_gait/20261230_011612_enter,2026-12-30T01:16:12,A_joined_axles,0,enter,done,20.0204,20.0204,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011623_hold_after_enter,2026-12-30T01:16:23,A_joined_axles,1,hold_after_enter,,,,,,,,,,10.403,,hold.csv
+slow_gait,slow_gait/20261230_011641_1_L_down,2026-12-30T01:16:41,A_joined_axles,0,1 L down,done,20.0122,20.0122,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011643_hold_after_1_L_down,2026-12-30T01:16:43,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,1.376,,hold.csv
+slow_gait,slow_gait/20261230_011703_2_R_up,2026-12-30T01:17:03,A_joined_axles,0,2 R up,done,20.0029,20.0029,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011705_hold_after_2_R_up,2026-12-30T01:17:05,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,3.283,,hold.csv
+slow_gait,slow_gait/20261230_011728_3_L_slide,2026-12-30T01:17:28,A_joined_axles,0,3 L slide,done,20.0185,23.0474,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011731_hold_after_3_L_slide,2026-12-30T01:17:31,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,2.972,,hold.csv
+slow_gait,slow_gait/20261230_011750_1_R_down,2026-12-30T01:17:50,A_joined_axles,0,1 R down,done,20.0062,20.0062,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011751_hold_after_1_R_down,2026-12-30T01:17:51,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,1.434,,hold.csv
+slow_gait,slow_gait/20261230_011810_2_L_up,2026-12-30T01:18:10,A_joined_axles,0,2 L up,done,20.0187,20.0187,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011813_hold_after_2_L_up,2026-12-30T01:18:13,A_joined_axles,1,hold_after_2_L_up,,,,,,,,,,3.053,,hold.csv
+slow_gait,slow_gait/20261230_011831_3_R_slide,2026-12-30T01:18:31,A_joined_axles,0,3 R slide,aborted: IMU guard: lean change -8.1 deg (> 8) in 3 R slide,11.7333,16.9963,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011941_enter,2026-12-30T01:19:41,A_joined_axles,0,enter,done,20.0186,20.0186,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_011942_hold_after_enter,2026-12-30T01:19:42,A_joined_axles,1,hold_after_enter,,,,,,,,,,2.133,,hold.csv
+slow_gait,slow_gait/20261230_012002_1_L_down,2026-12-30T01:20:02,A_joined_axles,0,1 L down,done,20.0111,20.0111,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012004_hold_after_1_L_down,2026-12-30T01:20:04,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,2.177,,hold.csv
+slow_gait,slow_gait/20261230_012023_2_R_up,2026-12-30T01:20:23,A_joined_axles,0,2 R up,done,20.0181,20.0181,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012024_hold_after_2_R_up,2026-12-30T01:20:24,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,0.946,,hold.csv
+slow_gait,slow_gait/20261230_012046_3_L_slide,2026-12-30T01:20:46,A_joined_axles,0,3 L slide,done,20.0099,23.1839,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012109_hold_after_3_L_slide,2026-12-30T01:21:09,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,22.599,,hold.csv
+slow_gait,slow_gait/20261230_012128_1_R_down,2026-12-30T01:21:28,A_joined_axles,0,1 R down,done,20.0079,20.0079,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012132_hold_after_1_R_down,2026-12-30T01:21:32,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,3.957,,hold.csv
+slow_gait,slow_gait/20261230_012151_2_L_up,2026-12-30T01:21:51,A_joined_axles,0,2 L up,done,20.0082,20.0082,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012154_hold_after_2_L_up,2026-12-30T01:21:54,A_joined_axles,1,hold_after_2_L_up,,,,,,,,,,3.334,,hold.csv
+slow_gait,slow_gait/20261230_012211_3_R_slide,2026-12-30T01:22:11,A_joined_axles,0,3 R slide,aborted: IMU guard: lean change -8.0 deg (> 8) in 3 R slide,11.3702,16.8197,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012620_enter,2026-12-30T01:26:20,A_joined_axles,0,enter,done,20.0112,20.0112,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012624_hold_after_enter,2026-12-30T01:26:24,A_joined_axles,1,hold_after_enter,,,,,,,,,,3.895,,hold.csv
+slow_gait,slow_gait/20261230_012643_1_L_down,2026-12-30T01:26:43,A_joined_axles,0,1 L down,done,20.0014,20.0014,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012655_hold_after_1_L_down,2026-12-30T01:26:55,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,11.949,,hold.csv
+slow_gait,slow_gait/20261230_012714_2_R_up,2026-12-30T01:27:14,A_joined_axles,0,2 R up,done,20.0182,20.0182,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012736_hold_after_2_R_up,2026-12-30T01:27:36,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,21.841,,hold.csv
+slow_gait,slow_gait/20261230_012758_3_L_slide,2026-12-30T01:27:58,A_joined_axles,0,3 L slide,done,20.011,23.373,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012811_hold_after_3_L_slide,2026-12-30T01:28:11,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,12.443,,hold.csv
+slow_gait,slow_gait/20261230_012830_1_R_down,2026-12-30T01:28:30,A_joined_axles,0,1 R down,done,20.0106,20.0106,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012831_hold_after_1_R_down,2026-12-30T01:28:31,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,0.886,,hold.csv
+slow_gait,slow_gait/20261230_012850_2_L_up,2026-12-30T01:28:50,A_joined_axles,0,2 L up,done,20.0038,20.0038,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_012853_hold_after_2_L_up,2026-12-30T01:28:53,A_joined_axles,1,hold_after_2_L_up,,,,,,,,,,3.223,,hold.csv
+slow_gait,slow_gait/20261230_012918_3_R_slide,2026-12-30T01:29:18,A_joined_axles,0,3 R slide,done,20.0123,26.3996,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck toe_press,move.csv
+slow_gait,slow_gait/20261230_013051_hold_after_3_R_slide,2026-12-30T01:30:51,A_joined_axles,1,hold_after_3_R_slide,,,,,,,,,,94.754,,hold.csv
+slow_gait,slow_gait/20261230_014055_enter,2026-12-30T01:40:55,A_joined_axles,0,enter,done,20.0159,20.0159,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_014126_hold_after_enter,2026-12-30T01:41:26,A_joined_axles,1,hold_after_enter,,,,,,,,,,31.166,,hold.csv
+slow_gait,slow_gait/20261230_014146_1_L_down,2026-12-30T01:41:46,A_joined_axles,0,1 L down,done,20.0051,20.0051,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_014147_hold_after_1_L_down,2026-12-30T01:41:47,A_joined_axles,1,hold_after_1_L_down,,,,,,,,,,1.726,,hold.csv
+slow_gait,slow_gait/20261230_014207_2_R_up,2026-12-30T01:42:07,A_joined_axles,0,2 R up,done,20.0081,20.0081,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_014208_hold_after_2_R_up,2026-12-30T01:42:08,A_joined_axles,1,hold_after_2_R_up,,,,,,,,,,0.47,,hold.csv
+slow_gait,slow_gait/20261230_014233_3_L_slide,2026-12-30T01:42:33,A_joined_axles,0,3 L slide,done,20.0113,26.1886,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_014234_hold_after_3_L_slide,2026-12-30T01:42:34,A_joined_axles,1,hold_after_3_L_slide,,,,,,,,,,0.936,,hold.csv
+slow_gait,slow_gait/20261230_014254_1_R_down,2026-12-30T01:42:54,A_joined_axles,0,1 R down,done,20.0107,20.0107,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_014255_hold_after_1_R_down,2026-12-30T01:42:55,A_joined_axles,1,hold_after_1_R_down,,,,,,,,,,0.57,,hold.csv
+slow_gait,slow_gait/20261230_014305_2_L_up,2026-12-30T01:43:05,A_joined_axles,0,2 L up,aborted: IMU guard: lean change +8.1 deg (> 8) in 2 L up,9.8945,10.3802,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_132922_enter,2026-12-30T13:29:22,B_split_axles,0,enter,done,20.0125,20.0125,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_132926_hold_after_enter,2026-12-30T13:29:26,B_split_axles,1,hold_after_enter,,,,,,,,,,4.281,,hold.csv
+slow_gait,slow_gait/20261230_132946_1_L_down,2026-12-30T13:29:46,B_split_axles,0,1 L down,done,20.0137,20.0137,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_132947_hold_after_1_L_down,2026-12-30T13:29:47,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.929,,hold.csv
+slow_gait,slow_gait/20261230_133007_2_R_up,2026-12-30T13:30:07,B_split_axles,0,2 R up,done,20.0175,20.0175,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_133010_hold_after_2_R_up,2026-12-30T13:30:10,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.326,,hold.csv
+slow_gait,slow_gait/20261230_133035_3_L_slide,2026-12-30T13:30:35,B_split_axles,0,3 L slide,done,20.0122,25.6495,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_133039_hold_after_3_L_slide,2026-12-30T13:30:39,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,3.48,,hold.csv
+slow_gait,slow_gait/20261230_133059_1_R_down,2026-12-30T13:30:59,B_split_axles,0,1 R down,done,20.0115,20.0115,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_133105_hold_after_1_R_down,2026-12-30T13:31:05,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,5.658,,hold.csv
+slow_gait,slow_gait/20261230_133125_2_L_up,2026-12-30T13:31:25,B_split_axles,0,2 L up,done,20.0054,20.0054,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_133139_hold_after_2_L_up,2026-12-30T13:31:39,B_split_axles,1,hold_after_2_L_up,,,,,,,,,,14.258,,hold.csv
+slow_gait,slow_gait/20261230_133212_3_R_slide,2026-12-30T13:32:12,B_split_axles,0,3 R slide,done,20.0171,33.0215,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_133215_hold_after_3_R_slide,2026-12-30T13:32:15,B_split_axles,1,hold_after_3_R_slide,,,,,,,,,,3.239,,hold.csv
+slow_gait,slow_gait/20261230_133512_enter,2026-12-30T13:35:12,B_split_axles,0,enter,done,20.0164,20.0164,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_133514_hold_after_enter,2026-12-30T13:35:14,B_split_axles,1,hold_after_enter,,,,,,,,,,2.203,,hold.csv
+slow_gait,slow_gait/20261230_133534_1_L_down,2026-12-30T13:35:34,B_split_axles,0,1 L down,done,20.0063,20.0063,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_133536_hold_after_1_L_down,2026-12-30T13:35:36,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,1.351,,hold.csv
+slow_gait,slow_gait/20261230_133558_2_R_up,2026-12-30T13:35:58,B_split_axles,0,2 R up,done,20.0035,22.468,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_133746_hold_after_2_R_up,2026-12-30T13:37:46,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,107.846,,hold.csv
+slow_gait,slow_gait/20261230_135128_enter,2026-12-30T13:51:28,B_split_axles,0,enter,done,20.0167,20.0167,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135131_hold_after_enter,2026-12-30T13:51:31,B_split_axles,1,hold_after_enter,,,,,,,,,,3.056,,hold.csv
+slow_gait,slow_gait/20261230_135151_1_L_down,2026-12-30T13:51:51,B_split_axles,0,1 L down,done,20.0066,20.0066,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135152_hold_after_1_L_down,2026-12-30T13:51:52,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.688,,hold.csv
+slow_gait,slow_gait/20261230_135212_2_R_up,2026-12-30T13:52:12,B_split_axles,0,2 R up,done,20.006,20.006,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135216_hold_after_2_R_up,2026-12-30T13:52:16,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,3.766,,hold.csv
+slow_gait,slow_gait/20261230_135241_3_L_slide,2026-12-30T13:52:41,B_split_axles,0,3 L slide,done,20.0161,25.1572,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135243_hold_after_3_L_slide,2026-12-30T13:52:43,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,2.388,,hold.csv
+slow_gait,slow_gait/20261230_135303_1_R_down,2026-12-30T13:53:03,B_split_axles,0,1 R down,done,20.0148,20.0148,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135305_hold_after_1_R_down,2026-12-30T13:53:05,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,1.531,,hold.csv
+slow_gait,slow_gait/20261230_135325_2_L_up,2026-12-30T13:53:25,B_split_axles,0,2 L up,done,20.0026,20.0026,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135326_hold_after_2_L_up,2026-12-30T13:53:26,B_split_axles,1,hold_after_2_L_up,,,,,,,,,,1.617,,hold.csv
+slow_gait,slow_gait/20261230_135354_3_R_slide,2026-12-30T13:53:54,B_split_axles,0,3 R slide,done,20.0092,27.5168,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135407_hold_after_3_R_slide,2026-12-30T13:54:07,B_split_axles,1,hold_after_3_R_slide,,,,,,,,,,12.622,,hold.csv
+slow_gait,slow_gait/20261230_135737_enter,2026-12-30T13:57:37,B_split_axles,0,enter,done,20.0076,20.0076,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135739_hold_after_enter,2026-12-30T13:57:39,B_split_axles,1,hold_after_enter,,,,,,,,,,2.558,,hold.csv
+slow_gait,slow_gait/20261230_135759_1_L_down,2026-12-30T13:57:59,B_split_axles,0,1 L down,done,20.0151,20.0151,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135802_hold_after_1_L_down,2026-12-30T13:58:02,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,2.635,,hold.csv
+slow_gait,slow_gait/20261230_135822_2_R_up,2026-12-30T13:58:22,B_split_axles,0,2 R up,done,20.0153,20.0153,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135828_hold_after_2_R_up,2026-12-30T13:58:28,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,5.698,,hold.csv
+slow_gait,slow_gait/20261230_135853_3_L_slide,2026-12-30T13:58:53,B_split_axles,0,3 L slide,done,20.0048,24.954,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135855_hold_after_3_L_slide,2026-12-30T13:58:55,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,1.781,,hold.csv
+slow_gait,slow_gait/20261230_135915_1_R_down,2026-12-30T13:59:15,B_split_axles,0,1 R down,done,20.0122,20.0122,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135916_hold_after_1_R_down,2026-12-30T13:59:16,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,1.41,,hold.csv
+slow_gait,slow_gait/20261230_135936_2_L_up,2026-12-30T13:59:36,B_split_axles,0,2 L up,done,20.0009,20.0009,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_135939_hold_after_2_L_up,2026-12-30T13:59:39,B_split_axles,1,hold_after_2_L_up,,,,,,,,,,2.835,,hold.csv
+slow_gait,slow_gait/20261230_140006_3_R_slide,2026-12-30T14:00:06,B_split_axles,0,3 R slide,done,20.0135,27.2669,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_140009_hold_after_3_R_slide,2026-12-30T14:00:09,B_split_axles,1,hold_after_3_R_slide,,,,,,,,,,2.149,,hold.csv
+slow_gait,slow_gait/20261230_140029_1_L_down,2026-12-30T14:00:29,B_split_axles,0,1 L down,done,20.0182,20.0182,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_140118_hold_after_1_L_down,2026-12-30T14:01:18,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,49.434,,hold.csv
+slow_gait,slow_gait/20261230_140533_enter,2026-12-30T14:05:33,B_split_axles,0,enter,done,20.0186,20.0186,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_140538_hold_after_enter,2026-12-30T14:05:38,B_split_axles,1,hold_after_enter,,,,,,,,,,5.663,,hold.csv
+slow_gait,slow_gait/20261230_140558_1_L_down,2026-12-30T14:05:58,B_split_axles,0,1 L down,done,20.0144,20.0144,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_140559_hold_after_1_L_down,2026-12-30T14:05:59,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.691,,hold.csv
+slow_gait,slow_gait/20261230_140619_2_R_up,2026-12-30T14:06:19,B_split_axles,0,2 R up,done,20.0159,20.0159,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_140622_hold_after_2_R_up,2026-12-30T14:06:22,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.639,,hold.csv
+slow_gait,slow_gait/20261230_140647_3_L_slide,2026-12-30T14:06:47,B_split_axles,0,3 L slide,done,20.0032,24.7468,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_140647_hold_after_3_L_slide,2026-12-30T14:06:47,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,0.807,,hold.csv
+slow_gait,slow_gait/20261230_140707_1_R_down,2026-12-30T14:07:07,B_split_axles,0,1 R down,done,20.0132,20.0132,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_140709_hold_after_1_R_down,2026-12-30T14:07:09,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,1.538,,hold.csv
+slow_gait,slow_gait/20261230_140729_2_L_up,2026-12-30T14:07:29,B_split_axles,0,2 L up,done,20.0183,20.0183,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_140730_hold_after_2_L_up,2026-12-30T14:07:30,B_split_axles,1,hold_after_2_L_up,,,,,,,,,,0.991,,hold.csv
+slow_gait,slow_gait/20261230_140743_3_R_slide,2026-12-30T14:07:43,B_split_axles,0,3 R slide,aborted: IMU guard: lean change -8.2 deg (> 8) in 3 R slide,9.9163,13.377,moonwalk,mix,10.0,174.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_142023_enter,2026-12-30T14:20:23,B_split_axles,0,enter,done,20.0195,20.0195,moonwalk,mix,10.0,174.0,40.0,all,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_142025_hold_after_enter,2026-12-30T14:20:25,B_split_axles,1,hold_after_enter,,,,,,,,,,1.132,,hold.csv
+slow_gait,slow_gait/20261230_142045_1_L_down,2026-12-30T14:20:45,B_split_axles,0,1 L down,done,20.0098,20.0098,moonwalk,mix,10.0,174.0,40.0,all,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_142045_hold_after_1_L_down,2026-12-30T14:20:45,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.508,,hold.csv
+slow_gait,slow_gait/20261230_142105_2_R_up,2026-12-30T14:21:05,B_split_axles,0,2 R up,done,20.0069,20.0069,moonwalk,mix,10.0,174.0,40.0,all,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_142111_hold_after_2_R_up,2026-12-30T14:21:11,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,6.01,,hold.csv
+slow_gait,slow_gait/20261230_142136_3_L_slide,2026-12-30T14:21:36,B_split_axles,0,3 L slide,done,20.0144,25.0882,moonwalk,mix,10.0,174.0,40.0,all,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_142137_hold_after_3_L_slide,2026-12-30T14:21:37,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,0.93,,hold.csv
+slow_gait,slow_gait/20261230_142157_1_R_down,2026-12-30T14:21:57,B_split_axles,0,1 R down,done,20.0128,20.0128,moonwalk,mix,10.0,174.0,40.0,all,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_142211_hold_after_1_R_down,2026-12-30T14:22:11,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,13.249,,hold.csv
+slow_gait,slow_gait/20261230_143715_continuous_6_stages_from_standing,2026-12-30T14:37:15,B_split_axles,0,continuous 6 stages from standing,aborted: STOP pressed,78.352,85.81,glide,sym1,0.0,174.0,40.0,both,140.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_235740_enter,2026-12-30T23:57:40,B_split_axles,0,enter,done,20.0118,20.0118,moonwalk,mix,15.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_235746_hold_after_enter,2026-12-30T23:57:46,B_split_axles,1,hold_after_enter,,,,,,,,,,6.276,,hold.csv
+slow_gait,slow_gait/20261230_235808_1_L_down,2026-12-30T23:58:08,B_split_axles,0,1 L down,done,20.0095,22.403,moonwalk,mix,15.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_235812_hold_after_1_L_down,2026-12-30T23:58:12,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,3.249,,hold.csv
+slow_gait,slow_gait/20261230_235832_2_R_up,2026-12-30T23:58:32,B_split_axles,0,2 R up,done,20.0141,20.0141,moonwalk,mix,15.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_235834_hold_after_2_R_up,2026-12-30T23:58:34,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.136,,hold.csv
+slow_gait,slow_gait/20261230_235902_3_L_slide,2026-12-30T23:59:02,B_split_axles,0,3 L slide,done,20.0093,27.3283,moonwalk,mix,15.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261230_235906_hold_after_3_L_slide,2026-12-30T23:59:06,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,3.945,,hold.csv
+slow_gait,slow_gait/20261230_235928_1_R_down,2026-12-30T23:59:28,B_split_axles,0,1 R down,done,20.0123,22.7712,moonwalk,mix,15.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000016_hold_after_1_R_down,2026-12-31T00:00:16,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,46.992,,hold.csv
+slow_gait,slow_gait/20261231_000155_enter,2026-12-31T00:01:55,B_split_axles,0,enter,done,20.004,20.004,moonwalk,mix,18.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000204_hold_after_enter,2026-12-31T00:02:04,B_split_axles,1,hold_after_enter,,,,,,,,,,8.707,,hold.csv
+slow_gait,slow_gait/20261231_000226_1_L_down,2026-12-31T00:02:26,B_split_axles,0,1 L down,done,20.0091,22.22,moonwalk,mix,18.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000250_hold_after_1_L_down,2026-12-31T00:02:50,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,23.598,,hold.csv
+slow_gait,slow_gait/20261231_000310_2_R_up,2026-12-31T00:03:10,B_split_axles,0,2 R up,done,20.0028,20.0028,moonwalk,mix,18.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000316_hold_after_2_R_up,2026-12-31T00:03:16,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,5.93,,hold.csv
+slow_gait,slow_gait/20261231_000341_3_L_slide,2026-12-31T00:03:41,B_split_axles,0,3 L slide,done,20.0193,25.4103,moonwalk,mix,18.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000347_hold_after_3_L_slide,2026-12-31T00:03:47,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,5.637,,hold.csv
+slow_gait,slow_gait/20261231_000411_1_R_down,2026-12-31T00:04:11,B_split_axles,0,1 R down,done,20.0133,24.2814,moonwalk,mix,18.0,172.0,40.0,both,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000439_hold_after_1_R_down,2026-12-31T00:04:39,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,27.179,,hold.csv
+slow_gait,slow_gait/20261231_000643_enter,2026-12-31T00:06:43,B_split_axles,0,enter,done,20.0126,20.0126,moonwalk,mix,15.0,174.0,40.0,pad_only,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000644_hold_after_enter,2026-12-31T00:06:44,B_split_axles,1,hold_after_enter,,,,,,,,,,0.949,,hold.csv
+slow_gait,slow_gait/20261231_000704_1_L_down,2026-12-31T00:07:04,B_split_axles,0,1 L down,done,20.0173,20.0173,moonwalk,mix,15.0,174.0,40.0,pad_only,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000707_hold_after_1_L_down,2026-12-31T00:07:07,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,2.857,,hold.csv
+slow_gait,slow_gait/20261231_000727_2_R_up,2026-12-31T00:07:27,B_split_axles,0,2 R up,done,20.0144,20.0144,moonwalk,mix,15.0,174.0,40.0,pad_only,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_000729_hold_after_2_R_up,2026-12-31T00:07:29,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,1.29,,hold.csv
+slow_gait,slow_gait/20261231_000742_3_L_slide,2026-12-31T00:07:42,B_split_axles,0,3 L slide,aborted: IMU guard: lean change +8.1 deg (> 8) in 3 L slide,11.0681,13.222,moonwalk,mix,15.0,174.0,40.0,pad_only,20.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001020_enter,2026-12-31T00:10:20,B_split_axles,0,enter,done,8.0063,8.0063,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001021_hold_after_enter,2026-12-31T00:10:21,B_split_axles,1,hold_after_enter,,,,,,,,,,0.829,,hold.csv
+slow_gait,slow_gait/20261231_001029_1_L_down,2026-12-31T00:10:29,B_split_axles,0,1 L down,done,8.0048,8.0048,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001031_hold_after_1_L_down,2026-12-31T00:10:31,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,1.071,,hold.csv
+slow_gait,slow_gait/20261231_001039_2_R_up,2026-12-31T00:10:39,B_split_axles,0,2 R up,done,8.0041,8.0041,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001039_hold_after_2_R_up,2026-12-31T00:10:39,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,0.528,,hold.csv
+slow_gait,slow_gait/20261231_001049_3_L_slide,2026-12-31T00:10:49,B_split_axles,0,3 L slide,aborted: IMU guard: lean change +8.4 deg (> 8) in 3 L slide,4.7484,9.6554,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001345_enter,2026-12-31T00:13:45,B_split_axles,0,enter,done,8.0199,8.0199,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001348_hold_after_enter,2026-12-31T00:13:48,B_split_axles,1,hold_after_enter,,,,,,,,,,2.157,,hold.csv
+slow_gait,slow_gait/20261231_001358_1_L_down,2026-12-31T00:13:58,B_split_axles,0,1 L down,done,8.0181,10.1683,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001359_hold_after_1_L_down,2026-12-31T00:13:59,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.526,,hold.csv
+slow_gait,slow_gait/20261231_001407_2_R_up,2026-12-31T00:14:07,B_split_axles,0,2 R up,done,8.0074,8.0074,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001407_hold_after_2_R_up,2026-12-31T00:14:07,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,0.588,,hold.csv
+slow_gait,slow_gait/20261231_001417_3_L_slide,2026-12-31T00:14:17,B_split_axles,0,3 L slide,aborted: IMU guard: lean change +8.1 deg (> 8) in 3 L slide,4.5657,9.4156,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001520_enter,2026-12-31T00:15:20,B_split_axles,0,enter,done,8.0011,8.0011,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001525_hold_after_enter,2026-12-31T00:15:25,B_split_axles,1,hold_after_enter,,,,,,,,,,4.812,,hold.csv
+slow_gait,slow_gait/20261231_001535_1_L_down,2026-12-31T00:15:35,B_split_axles,0,1 L down,done,8.0015,10.0731,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001546_hold_after_1_L_down,2026-12-31T00:15:46,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,10.246,,hold.csv
+slow_gait,slow_gait/20261231_001554_2_R_up,2026-12-31T00:15:54,B_split_axles,0,2 R up,done,8.0046,8.0046,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001556_hold_after_2_R_up,2026-12-31T00:15:56,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.158,,hold.csv
+slow_gait,slow_gait/20261231_001607_3_L_slide,2026-12-31T00:16:07,B_split_axles,0,3 L slide,aborted: IMU guard: lean change +8.9 deg (> 8) in 3 L slide,4.7094,10.9646,moonwalk,mix,15.0,174.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001712_enter,2026-12-31T00:17:12,B_split_axles,0,enter,done,8.0026,8.0026,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001713_hold_after_enter,2026-12-31T00:17:13,B_split_axles,1,hold_after_enter,,,,,,,,,,1.676,,hold.csv
+slow_gait,slow_gait/20261231_001724_1_L_down,2026-12-31T00:17:24,B_split_axles,0,1 L down,done,8.0074,10.1814,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001725_hold_after_1_L_down,2026-12-31T00:17:25,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,1.371,,hold.csv
+slow_gait,slow_gait/20261231_001733_2_R_up,2026-12-31T00:17:33,B_split_axles,0,2 R up,done,8.0043,8.0043,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_001738_hold_after_2_R_up,2026-12-31T00:17:38,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,4.392,,hold.csv
+slow_gait,slow_gait/20261231_001746_3_L_slide,2026-12-31T00:17:46,B_split_axles,0,3 L slide,aborted: IMU guard: lean change +8.6 deg (> 8) in 3 L slide,4.2248,7.928,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002009_enter,2026-12-31T00:20:09,B_split_axles,0,enter,done,8.0201,8.0201,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002013_hold_after_enter,2026-12-31T00:20:13,B_split_axles,1,hold_after_enter,,,,,,,,,,3.545,,hold.csv
+slow_gait,slow_gait/20261231_002024_1_L_down,2026-12-31T00:20:24,B_split_axles,0,1 L down,done,8.0061,10.4805,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002029_hold_after_1_L_down,2026-12-31T00:20:29,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,5.655,,hold.csv
+slow_gait,slow_gait/20261231_002037_2_R_up,2026-12-31T00:20:37,B_split_axles,0,2 R up,done,8.006,8.006,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002039_hold_after_2_R_up,2026-12-31T00:20:39,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,1.733,,hold.csv
+slow_gait,slow_gait/20261231_002050_3_L_slide,2026-12-31T00:20:50,B_split_axles,0,3 L slide,aborted: IMU guard: lean change +8.7 deg (> 8) in 3 L slide,4.5671,11.2068,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002144_enter,2026-12-31T00:21:44,B_split_axles,0,enter,done,8.0162,8.0162,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002150_hold_after_enter,2026-12-31T00:21:50,B_split_axles,1,hold_after_enter,,,,,,,,,,4.993,,hold.csv
+slow_gait,slow_gait/20261231_002158_1_L_down,2026-12-31T00:21:58,B_split_axles,0,1 L down,done,8.0067,8.0067,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002201_hold_after_1_L_down,2026-12-31T00:22:01,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,3.304,,hold.csv
+slow_gait,slow_gait/20261231_002209_2_R_up,2026-12-31T00:22:09,B_split_axles,0,2 R up,done,8.0042,8.0042,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002210_hold_after_2_R_up,2026-12-31T00:22:10,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,0.527,,hold.csv
+slow_gait,slow_gait/20261231_002218_3_L_slide,2026-12-31T00:22:18,B_split_axles,0,3 L slide,aborted: IMU guard: lean change +8.7 deg (> 8) in 3 L slide,4.3071,8.2102,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002245_enter,2026-12-31T00:22:45,B_split_axles,0,enter,done,8.0056,8.0056,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002246_hold_after_enter,2026-12-31T00:22:46,B_split_axles,1,hold_after_enter,,,,,,,,,,1.131,,hold.csv
+slow_gait,slow_gait/20261231_002254_1_L_down,2026-12-31T00:22:54,B_split_axles,0,1 L down,done,8.0096,8.0096,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002312_hold_after_1_L_down,2026-12-31T00:23:12,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,17.674,,hold.csv
+slow_gait,slow_gait/20261231_002320_2_R_up,2026-12-31T00:23:20,B_split_axles,0,2 R up,done,8.0113,8.0113,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_002324_hold_after_2_R_up,2026-12-31T00:23:24,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,4.149,,hold.csv
+slow_gait,slow_gait/20261231_002341_3_L_slide,2026-12-31T00:23:41,B_split_axles,0,3 L slide,aborted: IMU guard: lean still changing after 15 s paused (change +1.9 deg),-0.0003,16.3348,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_003340_enter,2026-12-31T00:33:40,B_split_axles,0,enter,done,8.0131,8.0131,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_003341_hold_after_enter,2026-12-31T00:33:41,B_split_axles,1,hold_after_enter,,,,,,,,,,1.675,,hold.csv
+slow_gait,slow_gait/20261231_003353_1_L_down,2026-12-31T00:33:53,B_split_axles,0,1 L down,done,8.007,11.8314,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_003354_hold_after_1_L_down,2026-12-31T00:33:54,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.404,,hold.csv
+slow_gait,slow_gait/20261231_003402_2_R_up,2026-12-31T00:34:02,B_split_axles,0,2 R up,done,8.0155,8.0155,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_003405_hold_after_2_R_up,2026-12-31T00:34:05,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.403,,hold.csv
+slow_gait,slow_gait/20261231_003416_3_L_slide,2026-12-31T00:34:16,B_split_axles,0,3 L slide,aborted: IMU guard: lean change +8.1 deg (> 8) in 3 L slide,3.9918,11.868,moonwalk,mix,18.0,172.0,40.0,pad_only,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_003638_continuous_6_stages_from_standing,2026-12-31T00:36:38,B_split_axles,0,continuous 6 stages from standing,aborted: STOP pressed,64.2327,70.7299,glide,sym1,0.0,174.0,40.0,both,70.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004045_enter,2026-12-31T00:40:45,B_split_axles,0,enter,done,8.0051,8.0051,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004053_hold_after_enter,2026-12-31T00:40:53,B_split_axles,1,hold_after_enter,,,,,,,,,,8.37,,hold.csv
+slow_gait,slow_gait/20261231_004105_1_L_down,2026-12-31T00:41:05,B_split_axles,0,1 L down,done,8.0054,11.2445,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004106_hold_after_1_L_down,2026-12-31T00:41:06,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.947,,hold.csv
+slow_gait,slow_gait/20261231_004114_2_R_up,2026-12-31T00:41:14,B_split_axles,0,2 R up,done,8.0053,8.0053,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004118_hold_after_2_R_up,2026-12-31T00:41:18,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,4.208,,hold.csv
+slow_gait,slow_gait/20261231_004139_3_L_slide,2026-12-31T00:41:39,B_split_axles,0,3 L slide,done,8.0077,20.5225,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004141_hold_after_3_L_slide,2026-12-31T00:41:41,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,1.11,,hold.csv
+slow_gait,slow_gait/20261231_004151_1_R_down,2026-12-31T00:41:51,B_split_axles,0,1 R down,done,8.0056,10.6206,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004203_hold_after_1_R_down,2026-12-31T00:42:03,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,12.174,,hold.csv
+slow_gait,slow_gait/20261231_004320_enter,2026-12-31T00:43:20,B_split_axles,0,enter,done,8.0016,8.0016,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004322_hold_after_enter,2026-12-31T00:43:22,B_split_axles,1,hold_after_enter,,,,,,,,,,1.856,,hold.csv
+slow_gait,slow_gait/20261231_004334_1_L_down,2026-12-31T00:43:34,B_split_axles,0,1 L down,done,8.0091,11.8715,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004336_hold_after_1_L_down,2026-12-31T00:43:36,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,1.855,,hold.csv
+slow_gait,slow_gait/20261231_004347_2_R_up,2026-12-31T00:43:47,B_split_axles,0,2 R up,done,8.007,10.9642,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004350_hold_after_2_R_up,2026-12-31T00:43:50,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.76,,hold.csv
+slow_gait,slow_gait/20261231_004412_3_L_slide,2026-12-31T00:44:12,B_split_axles,0,3 L slide,done,8.0062,21.1856,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004416_hold_after_3_L_slide,2026-12-31T00:44:16,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,4.269,,hold.csv
+slow_gait,slow_gait/20261231_004425_1_R_down,2026-12-31T00:44:25,B_split_axles,0,1 R down,done,8.0088,8.0088,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004427_hold_after_1_R_down,2026-12-31T00:44:27,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,1.976,,hold.csv
+slow_gait,slow_gait/20261231_004435_2_L_up,2026-12-31T00:44:35,B_split_axles,0,2 L up,done,8.0071,8.0071,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004439_hold_after_2_L_up,2026-12-31T00:44:39,B_split_axles,1,hold_after_2_L_up,,,,,,,,,,3.907,,hold.csv
+slow_gait,slow_gait/20261231_004442_3_R_slide,2026-12-31T00:44:42,B_split_axles,0,3 R slide,aborted: IMU guard: lean change -9.6 deg (> 8) in 3 R slide,1.1464,3.4999,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004625_enter,2026-12-31T00:46:25,B_split_axles,0,enter,done,8.0044,8.0044,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004629_hold_after_enter,2026-12-31T00:46:29,B_split_axles,1,hold_after_enter,,,,,,,,,,3.545,,hold.csv
+slow_gait,slow_gait/20261231_004639_1_L_down,2026-12-31T00:46:39,B_split_axles,0,1 L down,done,8.0036,9.8931,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004642_hold_after_1_L_down,2026-12-31T00:46:42,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,2.396,,hold.csv
+slow_gait,slow_gait/20261231_004650_2_R_up,2026-12-31T00:46:50,B_split_axles,0,2 R up,done,8.0036,8.0036,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004653_hold_after_2_R_up,2026-12-31T00:46:53,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.941,,hold.csv
+slow_gait,slow_gait/20261231_004712_3_L_slide,2026-12-31T00:47:12,B_split_axles,0,3 L slide,done,8.0081,18.2908,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004714_hold_after_3_L_slide,2026-12-31T00:47:14,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,2.497,,hold.csv
+slow_gait,slow_gait/20261231_004722_1_R_down,2026-12-31T00:47:22,B_split_axles,0,1 R down,done,8.0099,8.0099,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004734_hold_after_1_R_down,2026-12-31T00:47:34,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,11.697,,hold.csv
+slow_gait,slow_gait/20261231_004742_2_L_up,2026-12-31T00:47:42,B_split_axles,0,2 L up,done,8.0061,8.0061,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_004744_hold_after_2_L_up,2026-12-31T00:47:44,B_split_axles,1,hold_after_2_L_up,,,,,,,,,,1.07,,hold.csv
+slow_gait,slow_gait/20261231_004750_3_R_slide,2026-12-31T00:47:50,B_split_axles,0,3 R slide,aborted: IMU guard: lean change -9.5 deg (> 8) in 3 R slide,2.3346,6.2351,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_005214_enter,2026-12-31T00:52:14,B_split_axles,0,enter,done,8.0201,8.0201,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_005234_hold_after_enter,2026-12-31T00:52:34,B_split_axles,1,hold_after_enter,,,,,,,,,,19.36,,hold.csv
+slow_gait,slow_gait/20261231_005244_1_L_down,2026-12-31T00:52:44,B_split_axles,0,1 L down,done,8.0005,10.1311,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_005247_hold_after_1_L_down,2026-12-31T00:52:47,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,2.638,,hold.csv
+slow_gait,slow_gait/20261231_005255_2_R_up,2026-12-31T00:52:55,B_split_axles,0,2 R up,done,8.0059,8.0059,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_005256_hold_after_2_R_up,2026-12-31T00:52:56,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,1.312,,hold.csv
+slow_gait,slow_gait/20261231_005315_3_L_slide,2026-12-31T00:53:15,B_split_axles,0,3 L slide,done,8.003,18.285,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_005318_hold_after_3_L_slide,2026-12-31T00:53:18,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,2.457,,hold.csv
+slow_gait,slow_gait/20261231_005326_1_R_down,2026-12-31T00:53:26,B_split_axles,0,1 R down,done,8.0052,8.0052,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_005343_hold_after_1_R_down,2026-12-31T00:53:43,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,16.702,,hold.csv
+slow_gait,slow_gait/20261231_005345_2_L_up,2026-12-31T00:53:45,B_split_axles,0,2 L up,aborted: IMU guard: lean change +8.2 deg (> 8) in 2 L up,1.9095,2.3915,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_010936_enter,2026-12-31T01:09:36,B_split_axles,0,enter,done,8.0014,8.0014,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_010939_hold_after_enter,2026-12-31T01:09:39,B_split_axles,1,hold_after_enter,,,,,,,,,,2.999,,hold.csv
+slow_gait,slow_gait/20261231_010949_1_L_down,2026-12-31T01:09:49,B_split_axles,0,1 L down,done,8.0093,10.0223,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_010954_hold_after_1_L_down,2026-12-31T01:09:54,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,4.21,,hold.csv
+slow_gait,slow_gait/20261231_011002_2_R_up,2026-12-31T01:10:02,B_split_axles,0,2 R up,done,8.0169,8.0169,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_011003_hold_after_2_R_up,2026-12-31T01:10:03,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,1.374,,hold.csv
+slow_gait,slow_gait/20261231_011025_3_L_slide,2026-12-31T01:10:25,B_split_axles,0,3 L slide,done,8.0053,21.4741,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_011032_hold_after_3_L_slide,2026-12-31T01:10:32,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,6.908,,hold.csv
+slow_gait,slow_gait/20261231_011041_1_R_down,2026-12-31T01:10:41,B_split_axles,0,1 R down,done,8.0173,8.0173,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_011053_hold_after_1_R_down,2026-12-31T01:10:53,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,12.196,,hold.csv
+slow_gait,slow_gait/20261231_011828_enter,2026-12-31T01:18:28,B_split_axles,0,enter,done,8.0128,8.0128,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_011829_hold_after_enter,2026-12-31T01:18:29,B_split_axles,1,hold_after_enter,,,,,,,,,,0.766,,hold.csv
+slow_gait,slow_gait/20261231_011839_1_L_down,2026-12-31T01:18:39,B_split_axles,0,1 L down,done,8.005,9.9367,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_011842_hold_after_1_L_down,2026-12-31T01:18:42,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,2.879,,hold.csv
+slow_gait,slow_gait/20261231_011850_2_R_up,2026-12-31T01:18:50,B_split_axles,0,2 R up,done,8.0166,8.0166,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_011856_hold_after_2_R_up,2026-12-31T01:18:56,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,5.301,,hold.csv
+slow_gait,slow_gait/20261231_011923_3_L_slide,2026-12-31T01:19:23,B_split_axles,0,3 L slide,done,8.0131,27.0545,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_011924_hold_after_3_L_slide,2026-12-31T01:19:24,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,0.873,,hold.csv
+slow_gait,slow_gait/20261231_011941_1_R_down,2026-12-31T01:19:41,B_split_axles,0,1 R down,aborted: IMU guard: lean change -8.3 deg (> 8) in 1 R down,6.9568,16.4711,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_012605_enter,2026-12-31T01:26:05,B_split_axles,0,enter,done,8.0184,8.0184,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_012608_hold_after_enter,2026-12-31T01:26:08,B_split_axles,1,hold_after_enter,,,,,,,,,,2.155,,hold.csv
+slow_gait,slow_gait/20261231_012618_1_L_down,2026-12-31T01:26:18,B_split_axles,0,1 L down,done,8.0065,10.3602,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_012620_hold_after_1_L_down,2026-12-31T01:26:20,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,2.335,,hold.csv
+slow_gait,slow_gait/20261231_012632_2_R_up,2026-12-31T01:26:32,B_split_axles,0,2 R up,done,8.0062,11.2856,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_012634_hold_after_2_R_up,2026-12-31T01:26:34,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,1.431,,hold.csv
+slow_gait,slow_gait/20261231_012654_3_L_slide,2026-12-31T01:26:54,B_split_axles,0,3 L slide,done,8.0083,20.805,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_012700_hold_after_3_L_slide,2026-12-31T01:27:00,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,5.457,,hold.csv
+slow_gait,slow_gait/20261231_012708_1_R_down,2026-12-31T01:27:08,B_split_axles,0,1 R down,done,8.0101,8.0101,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_012747_hold_after_1_R_down,2026-12-31T01:27:47,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,37.461,,hold.csv
+slow_gait,slow_gait/20261231_012753_2_L_up,2026-12-31T01:27:53,B_split_axles,0,2 L up,aborted: IMU guard: lean change +8.1 deg (> 8) in 2 L up,2.9167,6.7799,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_013125_enter,2026-12-31T01:31:25,B_split_axles,0,enter,done,8.0152,8.0152,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_013136_hold_after_enter,2026-12-31T01:31:36,B_split_axles,1,hold_after_enter,,,,,,,,,,10.905,,hold.csv
+slow_gait,slow_gait/20261231_013146_1_L_down,2026-12-31T01:31:46,B_split_axles,0,1 L down,done,8.0056,10.0571,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_013147_hold_after_1_L_down,2026-12-31T01:31:47,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.768,,hold.csv
+slow_gait,slow_gait/20261231_013155_2_R_up,2026-12-31T01:31:55,B_split_axles,0,2 R up,done,8.0109,8.0109,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_013157_hold_after_2_R_up,2026-12-31T01:31:57,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,1.796,,hold.csv
+slow_gait,slow_gait/20261231_013218_3_L_slide,2026-12-31T01:32:18,B_split_axles,0,3 L slide,done,8.0031,20.8984,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_013226_hold_after_3_L_slide,2026-12-31T01:32:26,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,8.288,,hold.csv
+slow_gait,slow_gait/20261231_013235_1_R_down,2026-12-31T01:32:35,B_split_axles,0,1 R down,done,8.0194,8.0194,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_013437_hold_after_1_R_down,2026-12-31T01:34:37,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,119.963,,hold.csv
+slow_gait,slow_gait/20261231_014353_enter,2026-12-31T01:43:53,B_split_axles,0,enter,done,8.0002,8.0002,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_014357_hold_after_enter,2026-12-31T01:43:57,B_split_axles,1,hold_after_enter,,,,,,,,,,4.037,,hold.csv
+slow_gait,slow_gait/20261231_014407_1_L_down,2026-12-31T01:44:07,B_split_axles,0,1 L down,done,8.0145,10.1378,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_014408_hold_after_1_L_down,2026-12-31T01:44:08,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,1.25,,hold.csv
+slow_gait,slow_gait/20261231_014416_2_R_up,2026-12-31T01:44:16,B_split_axles,0,2 R up,done,8.0181,8.0181,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_014424_hold_after_2_R_up,2026-12-31T01:44:24,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,7.637,,hold.csv
+slow_gait,slow_gait/20261231_014446_3_L_slide,2026-12-31T01:44:46,B_split_axles,0,3 L slide,done,8.0191,20.9557,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_014450_hold_after_3_L_slide,2026-12-31T01:44:50,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,4.427,,hold.csv
+slow_gait,slow_gait/20261231_014458_1_R_down,2026-12-31T01:44:58,B_split_axles,0,1 R down,done,8.0038,8.0038,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_014459_hold_after_1_R_down,2026-12-31T01:44:59,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,0.829,,hold.csv
+slow_gait,slow_gait/20261231_014510_2_L_up,2026-12-31T01:45:10,B_split_axles,0,2 L up,done,8.0094,11.0853,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press,move.csv
+slow_gait,slow_gait/20261231_014523_hold_after_2_L_up,2026-12-31T01:45:23,B_split_axles,1,hold_after_2_L_up,,,,,,,,,,12.905,,hold.csv
+slow_gait,slow_gait/20261231_015351_enter,2026-12-31T01:53:51,B_split_axles,0,enter,done,8.0096,8.0096,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015353_hold_after_enter,2026-12-31T01:53:53,B_split_axles,1,hold_after_enter,,,,,,,,,,0.998,,hold.csv
+slow_gait,slow_gait/20261231_015403_1_L_down,2026-12-31T01:54:03,B_split_axles,0,1 L down,done,8.0077,10.3208,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015405_hold_after_1_L_down,2026-12-31T01:54:05,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,1.795,,hold.csv
+slow_gait,slow_gait/20261231_015413_2_R_up,2026-12-31T01:54:13,B_split_axles,0,2 R up,done,8.0089,8.0089,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015415_hold_after_2_R_up,2026-12-31T01:54:15,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.517,,hold.csv
+slow_gait,slow_gait/20261231_015437_3_L_slide,2026-12-31T01:54:37,B_split_axles,0,3 L slide,done,8.0198,21.0394,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015439_hold_after_3_L_slide,2026-12-31T01:54:39,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,1.774,,hold.csv
+slow_gait,slow_gait/20261231_015447_1_R_down,2026-12-31T01:54:47,B_split_axles,0,1 R down,done,8.0069,8.0069,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015452_hold_after_1_R_down,2026-12-31T01:54:52,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,4.512,,hold.csv
+slow_gait,slow_gait/20261231_015455_2_L_up,2026-12-31T01:54:55,B_split_axles,0,2 L up,aborted: IMU guard: lean change +8.1 deg (> 8) in 2 L up,3.3735,3.534,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015550_enter,2026-12-31T01:55:50,B_split_axles,0,enter,done,8.0043,8.0043,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015552_hold_after_enter,2026-12-31T01:55:52,B_split_axles,1,hold_after_enter,,,,,,,,,,1.976,,hold.csv
+slow_gait,slow_gait/20261231_015602_1_L_down,2026-12-31T01:56:02,B_split_axles,0,1 L down,done,8.0076,10.0423,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015604_hold_after_1_L_down,2026-12-31T01:56:04,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,1.37,,hold.csv
+slow_gait,slow_gait/20261231_015612_2_R_up,2026-12-31T01:56:12,B_split_axles,0,2 R up,done,8.0078,8.0078,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015612_hold_after_2_R_up,2026-12-31T01:56:12,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,0.528,,hold.csv
+slow_gait,slow_gait/20261231_015631_3_L_slide,2026-12-31T01:56:31,B_split_axles,0,3 L slide,done,8.0067,18.2899,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015633_hold_after_3_L_slide,2026-12-31T01:56:33,B_split_axles,1,hold_after_3_L_slide,,,,,,,,,,1.832,,hold.csv
+slow_gait,slow_gait/20261231_015641_1_R_down,2026-12-31T01:56:41,B_split_axles,0,1 R down,done,8.0089,8.0089,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_015713_hold_after_1_R_down,2026-12-31T01:57:13,B_split_axles,1,hold_after_1_R_down,,,,,,,,,,31.247,,hold.csv
+slow_gait,slow_gait/20261231_020022_enter,2026-12-31T02:00:22,B_split_axles,0,enter,done,8.0022,8.0022,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_020024_hold_after_enter,2026-12-31T02:00:24,B_split_axles,1,hold_after_enter,,,,,,,,,,1.735,,hold.csv
+slow_gait,slow_gait/20261231_020034_1_L_down,2026-12-31T02:00:34,B_split_axles,0,1 L down,done,8.0101,9.9816,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_020035_hold_after_1_L_down,2026-12-31T02:00:35,B_split_axles,1,hold_after_1_L_down,,,,,,,,,,0.89,,hold.csv
+slow_gait,slow_gait/20261231_020043_2_R_up,2026-12-31T02:00:43,B_split_axles,0,2 R up,done,8.0069,8.0069,moonwalk,mix,18.0,174.0,40.0,both,8.0,comp down_pelvis flat_keep guard heel_down hip_comp land precheck slide_slow slow_mid toe_press up_flat,move.csv
+slow_gait,slow_gait/20261231_020046_hold_after_2_R_up,2026-12-31T02:00:46,B_split_axles,1,hold_after_2_R_up,,,,,,,,,,2.64,,hold.csv
+stand_hold,stand_hold/20261216_001306,2026-12-16T00:13:06,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261216_001712,2026-12-16T00:17:12,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261219_203116,2026-12-19T20:31:16,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261219_203226,2026-12-19T20:32:26,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261219_203507,2026-12-19T20:35:07,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261219_210413,2026-12-19T21:04:13,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261221_181334,2026-12-21T18:13:34,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261221_181625,2026-12-21T18:16:25,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261221_182202,2026-12-21T18:22:02,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261221_182559,2026-12-21T18:25:59,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261221_183443,2026-12-21T18:34:43,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261221_183659,2026-12-21T18:36:59,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261221_183755,2026-12-21T18:37:55,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_010433,2026-12-22T01:04:33,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_010821,2026-12-22T01:08:21,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_010907,2026-12-22T01:09:07,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_011301,2026-12-22T01:13:01,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_011520,2026-12-22T01:15:20,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_011800,2026-12-22T01:18:00,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_012307,2026-12-22T01:23:07,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_012956,2026-12-22T01:29:56,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_013324,2026-12-22T01:33:24,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_013559,2026-12-22T01:35:59,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_014017,2026-12-22T01:40:17,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_134029,2026-12-22T13:40:29,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_134313,2026-12-22T13:43:13,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_135902,2026-12-22T13:59:02,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_140107,2026-12-22T14:01:07,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_211740,2026-12-22T21:17:40,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_212037,2026-12-22T21:20:37,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_213242,2026-12-22T21:32:42,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_213649,2026-12-22T21:36:49,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_213856,2026-12-22T21:38:56,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_214739,2026-12-22T21:47:39,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_232540,2026-12-22T23:25:40,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_232855,2026-12-22T23:28:55,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_233414,2026-12-22T23:34:14,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_233634,2026-12-22T23:36:34,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261222_233752,2026-12-22T23:37:52,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_104309,2026-12-23T10:43:09,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_104814,2026-12-23T10:48:14,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_104916,2026-12-23T10:49:16,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_105826,2026-12-23T10:58:26,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_110315,2026-12-23T11:03:15,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_110534,2026-12-23T11:05:34,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_111018,2026-12-23T11:10:18,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_122316,2026-12-23T12:23:16,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_122829,2026-12-23T12:28:29,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_123353,2026-12-23T12:33:53,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_184646,2026-12-23T18:46:46,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_185010,2026-12-23T18:50:10,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261223_185215,2026-12-23T18:52:15,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261224_202831,2026-12-24T20:28:31,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_162023,2026-12-25T16:20:23,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_162925,2026-12-25T16:29:25,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_163645,2026-12-25T16:36:45,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_163924,2026-12-25T16:39:24,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_164300,2026-12-25T16:43:00,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_164815,2026-12-25T16:48:15,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_170646,2026-12-25T17:06:46,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_200339,2026-12-25T20:03:39,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_201108,2026-12-25T20:11:08,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_201241,2026-12-25T20:12:41,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_201639,2026-12-25T20:16:39,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_202537,2026-12-25T20:25:37,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_205921,2026-12-25T20:59:21,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_211435,2026-12-25T21:14:35,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_211950,2026-12-25T21:19:50,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_214730,2026-12-25T21:47:30,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261225_214805,2026-12-25T21:48:05,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_001131,2026-12-26T00:11:31,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_002234,2026-12-26T00:22:34,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_004051,2026-12-26T00:40:51,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_004504,2026-12-26T00:45:04,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_005025,2026-12-26T00:50:25,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_005155,2026-12-26T00:51:55,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_005751,2026-12-26T00:57:51,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_011219,2026-12-26T01:12:19,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_011621,2026-12-26T01:16:21,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261226_013734,2026-12-26T01:37:34,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_000122,2026-12-27T00:01:22,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_000331,2026-12-27T00:03:31,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_000644,2026-12-27T00:06:44,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_000742,2026-12-27T00:07:42,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_001353,2026-12-27T00:13:53,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_002347,2026-12-27T00:23:47,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_004432,2026-12-27T00:44:32,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_004821,2026-12-27T00:48:21,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_005648,2026-12-27T00:56:48,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_012836,2026-12-27T01:28:36,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_013016,2026-12-27T01:30:16,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_013158,2026-12-27T01:31:58,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261227_013317,2026-12-27T01:33:17,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261229_221438,2026-12-29T22:14:38,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261229_221804,2026-12-29T22:18:04,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261229_221937,2026-12-29T22:19:37,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261229_222726,2026-12-29T22:27:26,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261229_223846,2026-12-29T22:38:46,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_002118,2026-12-30T00:21:18,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_003642,2026-12-30T00:36:42,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_004109,2026-12-30T00:41:09,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_004714,2026-12-30T00:47:14,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_005126,2026-12-30T00:51:26,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_005929,2026-12-30T00:59:29,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_010328,2026-12-30T01:03:28,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_011049,2026-12-30T01:10:49,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_011552,2026-12-30T01:15:52,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_011921,2026-12-30T01:19:21,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_012602,2026-12-30T01:26:02,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_013436,2026-12-30T01:34:36,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_014035,2026-12-30T01:40:35,A_joined_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_132902,2026-12-30T13:29:02,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_133452,2026-12-30T13:34:52,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_135108,2026-12-30T13:51:08,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_135717,2026-12-30T13:57:17,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_140513,2026-12-30T14:05:13,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_142000,2026-12-30T14:20:00,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_143513,2026-12-30T14:35:13,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_143549,2026-12-30T14:35:49,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261230_235714,2026-12-30T23:57:14,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_000135,2026-12-31T00:01:35,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_000623,2026-12-31T00:06:23,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_000920,2026-12-31T00:09:20,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_001337,2026-12-31T00:13:37,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_001512,2026-12-31T00:15:12,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_001704,2026-12-31T00:17:04,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_002001,2026-12-31T00:20:01,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_002136,2026-12-31T00:21:36,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_002237,2026-12-31T00:22:37,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_003331,2026-12-31T00:33:31,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_003526,2026-12-31T00:35:26,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_003944,2026-12-31T00:39:44,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_004312,2026-12-31T00:43:12,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_004617,2026-12-31T00:46:17,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_005206,2026-12-31T00:52:06,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_010928,2026-12-31T01:09:28,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_011820,2026-12-31T01:18:20,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_012557,2026-12-31T01:25:57,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_013116,2026-12-31T01:31:16,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_014345,2026-12-31T01:43:45,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_015343,2026-12-31T01:53:43,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_015542,2026-12-31T01:55:42,B_split_axles,0,,,,,,,,,,,,,hold.csv
+stand_hold,stand_hold/20261231_015907,2026-12-31T01:59:07,B_split_axles,0,,,,,,,,,,,,,hold.csv
+step_response,step_response/20261225_210503_ID1_R_hip_pitch,2026-12-25T21:05:03,A_joined_axles,0,ID1_R_hip_pitch,done,,,,,,,,,,,samples.csv
+step_response,step_response/20261225_210556_ID2_R_knee_pitch,2026-12-25T21:05:56,A_joined_axles,0,ID2_R_knee_pitch,done,,,,,,,,,,,samples.csv
+step_response,step_response/20261225_210647_ID3_R_ankle_pitch,2026-12-25T21:06:47,A_joined_axles,0,ID3_R_ankle_pitch,done,,,,,,,,,,,samples.csv
+step_response,step_response/20261225_210740_ID4_L_hip_pitch,2026-12-25T21:07:40,A_joined_axles,0,ID4_L_hip_pitch,done,,,,,,,,,,,samples.csv
+step_response,step_response/20261225_210830_ID5_L_knee_pitch,2026-12-25T21:08:30,A_joined_axles,0,ID5_L_knee_pitch,done,,,,,,,,,,,samples.csv
+step_response,step_response/20261225_210923_ID6_L_ankle_pitch,2026-12-25T21:09:23,A_joined_axles,0,ID6_L_ankle_pitch,done,,,,,,,,,,,samples.csv

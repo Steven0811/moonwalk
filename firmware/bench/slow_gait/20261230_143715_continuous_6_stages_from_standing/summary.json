@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-30T14:35:49",
+  "step": "continuous 6 stages from standing",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "gait": "glide",
+    "play_model": "sym1",
+    "D": 40.0,
+    "theta": 0.0,
+    "H": 174.0,
+    "toe_on_axle": "both",
+    "min_margin_mm": 12.24,
+    "ranges": {
+      "hip": [
+        10.1,
+        22.3
+      ],
+      "knee": [
+        22.2,
+        32.3
+      ],
+      "ankle": [
+        -0.1,
+        21.0
+      ]
+    },
+    "max_tau_nm": 0.058,
+    "play_deg": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "n": 20
+  },
+  "result": {
+    "step": "continuous 6 stages from standing",
+    "outcome": "aborted: STOP pressed",
+    "ran_s": 78.352,
+    "duration_s": 140.0,
+    "peak_joint_dps": 1.75,
+    "planned_min_margin_mm": 12.24,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 1.922,
+        "max_temp_C": 27
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 2.037,
+        "max_temp_C": 27
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 1.494,
+        "max_temp_C": 29
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 1.609,
+        "max_temp_C": 28
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 1.079,
+        "max_temp_C": 27
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 1.142,
+        "max_temp_C": 27
+      }
+    },
+    "max_imu_tilt_change_deg": 6.08,
+    "assist": {
+      "settings": {
+        "comp": true,
+        "hover_mm": 1.0,
+        "guard": true,
+        "guard_deg": 3.0,
+        "pelvis": false,
+        "land": true,
+        "precheck": true,
+        "glide_pelvis": false,
+        "hip_comp": true,
+        "down_pelvis": true,
+        "toe_press": true,
+        "slow_mid": true
+      },
+      "toe_lever_mm": 33.0,
+      "max_abs_comp_deg": {
+        "L": 1.877,
+        "R": 0.877
+      },
+      "max_hover_deg": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "max_abs_pelvis_hold_deg": 0.0,
+      "max_abs_toe_press_deg": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "max_abs_lean_change_deg": 4.1,
+      "guard_events": [
+        {
+          "stage": "0 R glide",
+          "t_s": 12.35,
+          "lean_change_deg": 3.02,
+          "backoff_deg": null
+        },
+        {
+          "stage": "3 L glide",
+          "t_s": 71.13,
+          "lean_change_deg": -3.24,
+          "backoff_deg": null
+        }
+      ],
+      "paused_s": 7.46,
+      "precheck": null,
+      "lean_ready_deg": null,
+      "landings": [],
+      "hip_comp_released": [
+        {
+          "stage": "1 L glide",
+          "s": 0.83,
+          "lean_change_deg": 1.1,
+          "offset_deg": {
+            "L": -0.55,
+            "R": 0.55
+          }
+        },
+        {
+          "stage": "2 R glide",
+          "s": 0.873,
+          "lean_change_deg": 1.0,
+          "offset_deg": {
+            "L": 0.61,
+            "R": -0.43
+          }
+        },
+        {
+          "stage": "3 L glide",
+          "s": 0.806,
+          "lean_change_deg": 1.11,
+          "offset_deg": {
+            "L": -0.1,
+            "R": 0.1
+          }
+        }
+      ],
+      "slow_mid_extra_s": 0.0,
+      "down_pelvis_ref": null,
+      "wall_s": 85.81
+    },
+    "max_abs_err_deg_note": "error = reading - planned target (the goal sent includes the assist offset)",
+    "continuous": {
+      "stages_planned": 7,
+      "stages_run_to": 7,
+      "stage_s": 20.0,
+      "junction_speed": 0.5,
+      "start_pos": 0,
+      "from_standing": true,
+      "stage_reached": "3 L glide",
+      "stopped_early": false
+    }
+  }
+}

@@ -141,13 +141,14 @@
     touches). Undo works for stages 1 and 2 only (a slide cannot roll forward). Leave to standing from a ready pose (after
     stage 3 or 6). Space = STOP (torque off — hold the robot).</p>
   <div class="row">
-    <label>step <input type="number" id="slD" value="35" min="20" max="40" step="5"> mm</label>
-    <label>toe <input type="number" id="slTh" value="12" min="10" max="14" step="1"> °</label>
-    <label>hip <input type="number" id="slH" value="172" min="170" max="176" step="1"> mm</label>
+    <label>step <input type="number" id="slD" autocomplete="off" value="40" min="20" max="40" step="5"> mm</label>
+    <label>toe <input type="number" id="slTh" autocomplete="off" value="10" min="10" max="18" step="1"> °</label>
+    <label>hip <input type="number" id="slH" autocomplete="off" value="174" min="170" max="176" step="1"> mm</label>
     <label>per stage <input type="number" id="slT" value="20" min="8" max="180" step="2"> s</label>
     <label>pause <input type="number" id="slP" value="2" min="0" max="30" step="1"> s</label>
-    <label>toe support model <select id="slModel"><option value="both">robust (pad and front axle)</option><option value="pad">toe pad (cad)</option><option value="axle">front axle only</option></select></label>
-    <button id="slPlan">Plan</button>
+    <label>toe support model <select id="slModel"><option value="both" selected>robust (pad and front axle) (default)</option><option value="all">robust + toe pad alone</option><option value="pad_only">toe pad alone, front wheel lifted (not robust: every L slide planned with it tipped forward, 2026-12-31)</option><option value="pad">toe pad (cad)</option><option value="axle">front axle only</option></select></label>
+    <label>play model <select id="slPlay" autocomplete="off"><option value="mix" selected>mixed: R-up half 0…+3°, L-up half 0…+2° (default)</option><option value="mid">body back 0…+2°</option><option value="sym1">symmetric ±1°</option><option value="back3">body back 0…+3° (old)</option><option value="none">none (nominal)</option></select></label>
+    <button id="slPlan">Plan</button><span class="note">default 40 / 10 / 174, play mixed</span>
   </div>
   <div class="row">
     <button id="slEnter">Standing → ready</button>
@@ -165,12 +166,72 @@
     <span class="note">uses “per stage” as the time of each stage; from a ready pose; ends at a ready pose (1 cycle = 6 stages, 0.5 = 3);
       “Stop after this stage” = stop at the next ready pose</span>
   </div>
+  <div class="row">
+    <b>Assists:</b>
+    <label><input type="checkbox" id="slPre" checked autocomplete="off"> pre-check before “up” (lean ≤ +1° vs the other side's “up” start, else vs ready; heels down) and before “slide” (lean within ±1.5° of the “up” start)</label>
+    <label><input type="checkbox" id="slLand" checked> toe landing before each slide (2 s)</label>
+    <label><input type="checkbox" id="slPelvis" autocomplete="off"> IMU: hold pelvis lean with both ankles (in “up”)</label>
+    <label><input type="checkbox" id="slComp" checked> ankle stop-short comp (≤ 4°)</label>
+    <label><input type="checkbox" id="slHip" checked autocomplete="off"> hip stop-short comp at the end of each slide (last 20 %; released if the lean moves &gt; 1°)</label>
+    <label><input type="checkbox" id="slSlowMid" checked autocomplete="off"> slow “3 R slide” 3× over s 0.4–0.7 (the R-slide tip-back window)</label>
+    <label><input type="checkbox" id="slHeelDown" checked autocomplete="off"> press a raised heel down at the end of each “down” (from s 0.7, heel up &gt; 0.75° → dorsiflex that ankle, ≤ 1°/s, ≤ 3°; faded out in the next “up”)</label>
+    <label><input type="checkbox" id="slUpFlat" checked autocomplete="off"> keep the flat foot of each “up” down (heel up &gt; 0.75° → dorsiflex that ankle, ≤ 1°/s, ≤ 3°, also while the guard pauses; carried into the next “slide” as that foot’s flat keep, faded out in the next “down”)</label>
+    <label><input type="checkbox" id="slFlatKeep" checked autocomplete="off"> keep the sliding foot flat in each “slide” (heel up &gt; 0.75° → dorsiflex that ankle, ≤ 1°/s, ≤ 3°; faded out in the next “down”)</label>
+    <label><input type="checkbox" id="slSlideSlow" checked autocomplete="off"> run every “slide” 2.5× slower (8 s → 20 s; the 8 s slides jerked and tipped forward)</label>
+    <label><input type="checkbox" id="slPress" checked autocomplete="off"> toe press in each slide (support foot to −11° world pitch, or to the plan’s toe angle if larger, extra plantarflexion ≤ 4°)</label>
+    <label><input type="checkbox" id="slDown" checked autocomplete="off"> IMU: in “down” (last 30 %), pull the pelvis lean back to the other side’s “up” start with both ankles (kept through “up”, faded out at 1°/s from the start of the next “slide”; the toe press waits for it) (band ±0.75°; off until that reference exists; stops at toe up &gt; 1.5° or heel up &gt; 1.5° vs the plan)</label>
+    <label>toe hover in “up” <input type="number" id="slHover" value="1.0" min="0" max="2" step="0.5"> mm</label>
+    <label><input type="checkbox" id="slGuard" checked> IMU guard in “up”, “slide” and “down”, pause at</label>
+    <label><input type="number" id="slGuardDeg" value="3" min="2" max="8" step="0.5"> ° lean change</label>
+    <button id="slAssist">Apply</button>
+    <span class="note" id="slAssistNow"></span>
+    <span class="note" id="slPreNow"></span>
+  </div>
   <div class="grid">
     <div><span>position</span><b id="slPos">—</b></div>
     <div><span>now</span><b id="slNow">—</b></div>
     <div><span>last stage</span><b id="slLast">—</b></div>
   </div>
   <div id="slTable"></div>
+</section>
+<section id="glide" class="card">
+  <div class="top"><span class="name">Glide — wheel test, both feet flat (no toe)</span><span class="pill" id="glPill">—</span></div>
+  <p class="note">Both feet stay flat on all four wheels. Each stage the front foot rolls back 2 × step, past the other foot,
+    which grips on its locked one-way wheels. “Run from standing” starts at the standing pose (after the stand test): the
+    R foot first glides back one step (the ready pose), then the stages run without stopping; it ends at a ready pose
+    (after stage 3 or 6). Shares the slow-moonwalk engine: only one of the two panels can hold a plan at a time.
+    Space = STOP (torque off — hold the robot).</p>
+  <div class="row">
+    <label>step <input type="number" id="glD" autocomplete="off" value="40" min="20" max="40" step="5"> mm</label>
+    <label>hip <input type="number" id="glH" autocomplete="off" value="174" min="170" max="176" step="1"> mm</label>
+    <label>per stage <input type="number" id="glT" autocomplete="off" value="20" min="8" max="180" step="2"> s</label>
+    <label>play model <select id="glPlay" autocomplete="off"><option value="sym1" selected>symmetric ±1° (default)</option><option value="back3">body back 0…+3°</option><option value="none">none (nominal)</option></select></label>
+    <button id="glPlan">Plan</button>
+  </div>
+  <div class="row">
+    <label>cycles <input type="number" id="glCyc" autocomplete="off" value="1" min="0.5" max="50" step="0.5"></label>
+    <label>speed through joins <select id="glJn" autocomplete="off"><option value="0">0 (stop at each join)</option><option value="0.25">0.25</option><option value="0.5" selected>0.5</option><option value="0.75">0.75</option><option value="1">1 (constant)</option></select></label>
+    <button id="glGo">Run from standing</button>
+    <button id="glGoReady">Run from this ready pose</button>
+    <button id="glStop">Stop at the next ready pose</button>
+    <button id="glExit">Ready → standing</button>
+  </div>
+  <div class="row">
+    <b>Assists:</b>
+    <label><input type="checkbox" id="glPelvis" autocomplete="off"> IMU: hold pelvis lean with both ankles (reference = lean at the start of the run)</label>
+    <label><input type="checkbox" id="glGuard" checked autocomplete="off"> IMU guard, pause at</label>
+    <label><input type="number" id="glGuardDeg" autocomplete="off" value="3" min="2" max="8" step="0.5"> ° lean change</label>
+    <label><input type="checkbox" id="glComp" checked autocomplete="off"> ankle stop-short comp</label>
+    <label><input type="checkbox" id="glHip" checked autocomplete="off"> hip stop-short comp at the end of each glide (last 20 %)</label>
+    <button id="glAssist">Apply</button>
+    <span class="note" id="glAssistNow"></span>
+  </div>
+  <div class="grid">
+    <div><span>position</span><b id="glPos">—</b></div>
+    <div><span>now</span><b id="glNow">—</b></div>
+    <div><span>last run</span><b id="glLast">—</b></div>
+  </div>
+  <div id="glTable"></div>
 </section>
 <section id="sag" class="card">
   <div class="top"><span class="name">Pose check — goal vs servo reading vs IMU (sag / backlash)</span><span class="pill" id="sgPill">—</span></div>
@@ -508,9 +569,10 @@ document.getElementById("rdBackBtn").onclick = () => post({ action: "ready_back"
 function renderSlow(d) {
   const $ = (id) => document.getElementById(id), S = d.slow;
   if (!S) return;
-  const moving = !!S.current, P = S.plan, pos = S.pos;
-  $("slPill").textContent = S.state; $("slPill").className = "pill" + (moving ? " on" : S.state === "aborted" ? " bad" : "");
-  $("slPlan").disabled = moving;
+  const P = S.plan && S.plan.gait === "glide" ? null : S.plan, pos = P ? S.pos : null;
+  const moving = !!S.current || (S.plan && S.plan.gait === "glide" && S.pos != null);
+  $("slPill").textContent = S.plan && S.plan.gait === "glide" ? "glide plan loaded (press Plan here at standing to switch back)" : S.state; $("slPill").className = "pill" + (moving ? " on" : S.state === "aborted" ? " bad" : "");
+  $("slPlan").disabled = moving || (S.plan && S.plan.gait === "glide" && !!S.current);
   $("slEnter").disabled = moving || !P || pos != null;
   $("slNext").disabled = $("slRun").disabled = moving || !P || pos == null;
   $("slUndo").disabled = moving || pos == null || !S.n_done || (P && P.stages[(pos + 5) % 6].slide);
@@ -524,12 +586,20 @@ function renderSlow(d) {
   const C = S.current;
   $("slNow").textContent = !C ? "—" : `${C.label}: ${(C.progress * 100).toFixed(0)} % of ${C.T.toFixed(0)} s (peak ${C.peak_dps}°/s) · ` +
     (C.cont ? `stage ${C.cont.stage} (${C.cont.k}/${C.cont.n_end}${C.cont.stopping ? ", stopping at the next ready pose" : ""}) · ` : "") +
-    `planned margin ${C.margin_mm.toFixed(1)} mm · IMU tilt change ${C.tilt_change_deg == null ? "—" : C.tilt_change_deg.toFixed(1) + "°"}`;
+    `planned margin ${C.margin_mm.toFixed(1)} mm · IMU tilt change ${C.tilt_change_deg == null ? "—" : C.tilt_change_deg.toFixed(1) + "°"}` +
+    (C.assist ? ` · lean change ${C.assist.lean_change_deg == null ? "—" : (C.assist.lean_change_deg >= 0 ? "+" : "") + C.assist.lean_change_deg.toFixed(1) + "°"}` +
+      (C.assist.paused ? " · ⏸ GUARD PAUSED" : "") + (C.assist.landing ? " · ⬇ TOE LANDING" : "") + (C.assist.progress_rate != null && C.assist.progress_rate < 0.99 ? ` · 🐢 ${C.assist.progress_rate}× speed` : "") + ` · ankle offset L ${C.assist.offset_deg.L}° / R ${C.assist.offset_deg.R}°` +
+      ` (comp ${C.assist.comp_deg.L} / ${C.assist.comp_deg.R}, pelvis offset ${C.assist.pelvis_deg}°, pelvis vs ref ${C.assist.pelvis_err_deg ?? "—"}°, toe press L ${C.assist.press_deg ? C.assist.press_deg.L : "—"} / R ${C.assist.press_deg ? C.assist.press_deg.R : "—"}°) · guard events ${C.assist.events}` : "");
+  const A = S.assist;
+  const Q = S.precheck, f1 = v => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(1);
+  $("slPreNow").textContent = `ready lean ${f1(S.lean_ready)}°` + (!Q ? "" : ` · pre-check ${Q.stage} at ${Q.wall}: ${Q.ok ? "ok" : "REFUSED — " + Q.reason}` +
+    ` (lean ${f1(Q.lean_vs_ready_deg)}° vs ${Q.ref_name || "ready"}, feet L ${f1(Q.feet_deg.L)}° / R ${f1(Q.feet_deg.R)}°)`);
+  if (A) $("slAssistNow").textContent = `active: hip comp ${A.hip_comp ? "on" : "off"}, down pelvis pull ${A.down_pelvis ? "on" : "off"}, toe press ${A.toe_press ? "on" : "off"}, R-slide slow-down ${A.slow_mid ? "on" : "off"}, slide 2.5× slower ${A.slide_slow ? "on" : "off"}, slider flat ${A.flat_keep ? "on" : "off"}, heel down ${A.heel_down ? "on" : "off"}, up flat ${A.up_flat ? "on" : "off"}, pre-check ${A.precheck ? "on" : "off"}, landing ${A.land ? "on" : "off"}, pelvis hold ${A.pelvis ? "on" : "off"}, comp ${A.comp ? "on" : "off"}, hover ${A.hover_mm} mm, guard ${A.guard ? "on " + A.guard_deg + "°" : "off"}`;
   const L = S.last;
   $("slLast").textContent = !L ? "—" : `${L.step}: ${L.outcome}, ${L.ran_s.toFixed(1)} s, max tilt change ${L.max_imu_tilt_change_deg ?? "—"}° → ${L.path}`;
   let t = S.preview_error ? `<p class="fail">plan failed: ${S.preview_error}</p>` : "";
   if (P) {
-    t += `<p>${P.toe_model} · step ${P.D} mm, toe ${P.theta}°, hip ${P.H} mm · min static margin ${P.min_margin_mm.toFixed(1)} mm · ` +
+    t += `<p>${P.gait === "glide" ? "<b>GLIDE wheel test</b> (both feet flat, no toe)" : P.toe_model} · play ${P.play_model || "?"} (${(P.play_deg || []).join(", ")}°) · step ${P.D} mm, toe ${P.theta}°, hip ${P.H} mm · min static margin ${P.min_margin_mm.toFixed(1)} mm · ` +
       `max torque ≈ ${P.max_tau_nm} N·m (rated 0.216) · knee ${P.ranges.knee.join("…")}°, ankle ${P.ranges.ankle.join("…")}° · ` +
       `${P.back_per_cycle_mm} mm back per cycle</p><table><tr><th>stage</th>` + P.stages.map((s, i) =>
         `<th style="${i === pos ? "outline:2px solid var(--accent)" : ""}">${s.name}</th>`).join("") + "</tr>" +
@@ -537,6 +607,35 @@ function renderSlow(d) {
       "<tr><td>max torque N·m</td>" + P.stages.map((s) => `<td>${s.max_tau_nm}</td>`).join("") + "</tr></table>";
   }
   $("slTable").innerHTML = t;
+}
+function renderGlide(d) {
+  const $ = (id) => document.getElementById(id), S = d.slow;
+  if (!S) return;
+  const mine = !!(S.plan && S.plan.gait === "glide"), P = mine ? S.plan : null, pos = mine ? S.pos : null;
+  const C = mine ? S.current : null, busy = !!S.current, f1 = v => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(1);
+  $("glPill").textContent = mine ? S.state : (S.plan ? "moonwalk plan loaded — press Plan here at standing" : "no plan");
+  $("glPill").className = "pill" + (C ? " on" : mine && S.state === "aborted" ? " bad" : "");
+  $("glPlan").disabled = busy || (S.plan && !mine && S.pos != null);
+  $("glGo").disabled = busy || !P || pos != null;
+  $("glGoReady").disabled = busy || !P || !(pos === 0 || pos === 3);
+  $("glExit").disabled = busy || !P || !(pos === 0 || pos === 3);
+  $("glStop").disabled = !(C && C.cont && !C.cont.stopping);
+  $("glPos").textContent = !mine ? "—" : pos == null ? (S.state === "aborted" ? "unknown (aborted) — recover by hand, then stand test" : "standing (or not in the gait)") :
+    `next: stage ${P.stages[pos].name}` + (pos === 0 ? " (ready pose, L in front)" : pos === 3 ? " (ready pose, R in front)" : "") + ` · ${S.n_done} stages done`;
+  $("glNow").textContent = !C ? "—" : `${C.label}: ${(C.progress * 100).toFixed(0)} % of ${C.T.toFixed(0)} s (peak ${C.peak_dps}°/s) · ` +
+    (C.cont ? `stage ${C.cont.stage} (${C.cont.k}/${C.cont.n_end}${C.cont.stopping ? ", stopping at the next ready pose" : ""}) · ` : "") +
+    `planned margin ${C.margin_mm.toFixed(1)} mm` +
+    (C.assist ? ` · lean change ${f1(C.assist.lean_change_deg)}°` + (C.assist.paused ? " · ⏸ GUARD PAUSED" : "") +
+      ` · pelvis vs start ${f1(C.assist.pelvis_err_deg)}°, pelvis hold ${C.assist.pelvis_deg}°` +
+      ` · ankle offset L ${C.assist.offset_deg.L}° / R ${C.assist.offset_deg.R}° · guard events ${C.assist.events}` : "");
+  const A = S.assist;
+  if (A) $("glAssistNow").textContent = `active: pelvis hold ${A.glide_pelvis ? "on" : "off"}, hip comp ${A.hip_comp ? "on" : "off"}, guard ${A.guard ? "on " + A.guard_deg + "°" : "off"}, comp ${A.comp ? "on" : "off"}`;
+  const L = mine ? S.last : null;
+  $("glLast").textContent = !L ? "—" : `${L.step}: ${L.outcome}, ${L.ran_s.toFixed(1)} s, max tilt change ${L.max_imu_tilt_change_deg ?? "—"}° → ${L.path}`;
+  let t = mine && S.preview_error ? `<p class="fail">plan failed: ${S.preview_error}</p>` : "";
+  if (P) t += `<p>play ${P.play_model || "?"} · step ${P.D} mm, hip ${P.H} mm · min static margin ${P.min_margin_mm.toFixed(1)} mm · max torque ≈ ${P.max_tau_nm} N·m · ` +
+    `knee ${P.ranges.knee.join("…")}°, ankle ${P.ranges.ankle.join("…")}° · ${P.back_per_cycle_mm} mm back per cycle</p>`;
+  $("glTable").innerHTML = t;
 }
 const slv = (id) => +document.getElementById(id).value;
 function renderSag(d) {
@@ -576,8 +675,17 @@ document.getElementById("sgAxis").onclick = () => post({ action: "sag_axis" });
 document.getElementById("sgRec").onclick = () => post({ action: "sag_record", label: document.getElementById("sgLabel").value, duration_s: 5 });
 document.getElementById("sgPush").onclick = () => post({ action: "sag_record", label: document.getElementById("sgLabel").value, duration_s: 20, push: true });
 document.getElementById("sgCancel").onclick = () => post({ action: "sag_cancel" });
-document.getElementById("slPlan").onclick = () => post({ action: "slow_plan", D: slv("slD"), theta: slv("slTh"), H: slv("slH"), stage_s: slv("slT"), pause_s: slv("slP"), toe_model: document.getElementById("slModel").value });
+document.getElementById("slPlan").onclick = () => post({ action: "slow_plan", D: slv("slD"), theta: slv("slTh"), H: slv("slH"), stage_s: slv("slT"), pause_s: slv("slP"), toe_model: document.getElementById("slModel").value, gait: "moonwalk", play_model: document.getElementById("slPlay").value });
 document.getElementById("slCont").onclick = () => post({ action: "slow_cont", cycles: slv("slCyc"), stage_s: slv("slT"), junction: +document.getElementById("slJn").value });
+document.getElementById("slAssist").onclick = () => post({ action: "slow_assist", precheck: document.getElementById("slPre").checked, land: document.getElementById("slLand").checked, pelvis: document.getElementById("slPelvis").checked, comp: document.getElementById("slComp").checked, hip_comp: document.getElementById("slHip").checked,
+  down_pelvis: document.getElementById("slDown").checked, toe_press: document.getElementById("slPress").checked, slow_mid: document.getElementById("slSlowMid").checked, slide_slow: document.getElementById("slSlideSlow").checked, flat_keep: document.getElementById("slFlatKeep").checked, heel_down: document.getElementById("slHeelDown").checked, up_flat: document.getElementById("slUpFlat").checked, hover_mm: slv("slHover"), guard: document.getElementById("slGuard").checked, guard_deg: slv("slGuardDeg") });
+document.getElementById("glPlan").onclick = () => post({ action: "slow_plan", gait: "glide", D: slv("glD"), H: slv("glH"), stage_s: slv("glT"), toe_model: "both", play_model: document.getElementById("glPlay").value });
+document.getElementById("glGo").onclick = () => post({ action: "slow_cont", from_stand: true, cycles: slv("glCyc"), stage_s: slv("glT"), junction: +document.getElementById("glJn").value });
+document.getElementById("glGoReady").onclick = () => post({ action: "slow_cont", cycles: slv("glCyc"), stage_s: slv("glT"), junction: +document.getElementById("glJn").value });
+document.getElementById("glStop").onclick = () => post({ action: "slow_stop" });
+document.getElementById("glExit").onclick = () => post({ action: "slow_exit" });
+document.getElementById("glAssist").onclick = () => post({ action: "slow_assist", glide_pelvis: document.getElementById("glPelvis").checked,
+  guard: document.getElementById("glGuard").checked, guard_deg: slv("glGuardDeg"), comp: document.getElementById("glComp").checked, hip_comp: document.getElementById("glHip").checked });
 document.getElementById("slEnter").onclick = () => post({ action: "slow_enter" });
 document.getElementById("slNext").onclick = () => post({ action: "slow_next", count: 1 });
 document.getElementById("slRun").onclick = () => post({ action: "slow_next", count: slv("slN") });
@@ -736,6 +844,7 @@ async function poll() {
     renderGait(last);
     renderReady(last);
     renderSlow(last);
+    renderGlide(last);
     renderSag(last);
     renderBench(last);
   } catch (e) {
