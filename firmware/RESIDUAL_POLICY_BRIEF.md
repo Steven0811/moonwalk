@@ -12,6 +12,11 @@ runs now: toe angle 18°, hip height 174 mm, 8 s per stage, plan `mix`, toe supp
 planned on the training side. This brief instead takes the firmware's stage plan as the reference. Confirm with
 the user before choosing the train version number or dropping either target.
 
+**User decision (2026-12-31): train for the robot as it is now.** That means the split-axle wheels and the
+cad/v7 r1 feet. The wheel-set redesign (WHEEL_REDESIGN.md) and any foot change are on hold; there is no new cad
+version for this work. The sim must represent the as-built robot on the training side, using contact, friction and
+compliance parameters and their randomisation, calibrated on the existing logs.
+
 House rules are unchanged: cad/v1–v7 and train/v1–v17 are frozen. Work in a new train version with its own snapshot.
 
 ---
@@ -97,12 +102,16 @@ Points 2 and 4 suggest that dynamics or compliance are missing from the static m
 
 No run falls between 2026-12-30 01:43 and 13:29, so the split time is unambiguous.
 
-### 3.2 Not all of it is in git
+### 3.2 Raw CSVs: transferred outside git
 `.gitignore` keeps the raw CSVs of `slow_gait/`, `stand_hold/`, `gait_hung/` and `ready_pose/` on the laptop. Only their `summary.json` files are in git. Sizes:
 - epoch B: slow_gait 36.8 MB, stand_hold 3.4 MB
 - epoch A: slow_gait 64.9 MB, stand_hold 21.7 MB
 
-**Ask the user** to transfer the raw CSVs you need (a tarball). Do not assume they are in the repository.
+**The user transferred the raw CSVs to the training computer on 2026-12-31, outside git.**
+- Check that every run folder in `dataset_index.csv` has its `move.csv` / `hold.csv` / `gait.csv`, as the `files`
+  column lists them.
+- Report anything missing to the user.
+- Runs logged after this transfer are not included; ask for them when needed.
 
 ### 3.3 `move.csv` columns (slow gait, one row per control loop)
 - `t_s`: stage time; it stops while the guard pauses. `wall_s`: wall clock. `s`: stage progress 0–1.
@@ -136,7 +145,11 @@ No run falls between 2026-12-30 01:43 and 13:29, so the split time is unambiguou
    - Drive the sim with the logged commands (§3.3) from the logged start pose. Compare joint readings, foot world pitch, lean and gyro.
    - Fit the servo model on epoch A + B (HANDBACK §4.2 table is the starting point: latency 9–15 ms, Kp 2.3–3.2, dead band, ~2° ankle play after the encoder).
    - Fit the wheel and contact model on epoch B only: per-wheel one-way vs free, cantilever compliance, rolling resistance, stick-slip on sandpaper, toe-pad friction and its touch-down.
-   - If the split-axle wheels cannot be represented without changing the URDF geometry, report it. Geometry goes through cad (WHEEL_REDESIGN.md), not around it.
+   - Per the user's decision, model the as-built split-axle wheels on the training side. The URDF has one wheel link
+     per set; approximate the per-set behaviour with that link's friction, one-way and compliance parameters. The
+     behaviour to cover: one wheel locked, one free, both cantilevered.
+   - If no setting of those parameters reproduces the logs, stop and report the measured gap and what the model
+     would need. Do not change the URDF geometry, and do not open a cad version: the user put cad changes on hold.
 2. **Acceptance before any training.** Proposed thresholds; confirm with the user:
    - Hung playback (`playback_hung/`): sim vs real joint reading RMS ≤ 1°, p99 ≤ 2° per joint. The effective lag matches 39–50 ms (HANDBACK §3.12).
    - Floor replay, epoch B 18°: stages that completed on the robot do not fall in the sim.
