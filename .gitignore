@@ -26,3 +26,6 @@ firmware/bench/gait_hung/**/*.csv
 firmware/bench/slow_gait/**/*.csv
 firmware/bench/ready_pose/**/*.csv
 firmware/bench/stand_hold/**/*.csv
+
+# firmware/wifi_latency: local Wi-Fi credentials
+firmware/wifi_latency/include/wifi_config.h

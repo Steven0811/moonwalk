@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-27T01:31:58",
+  "step": "continuous 6 stages from standing",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "gait": "glide",
+    "D": 40.0,
+    "theta": 0.0,
+    "H": 174.0,
+    "toe_on_axle": "both",
+    "min_margin_mm": 11.15,
+    "ranges": {
+      "hip": [
+        7.3,
+        22.0
+      ],
+      "knee": [
+        26.0,
+        32.3
+      ],
+      "ankle": [
+        4.0,
+        22.2
+      ]
+    },
+    "max_tau_nm": 0.071,
+    "play_deg": [
+      0.0,
+      3.0
+    ],
+    "n": 20
+  },
+  "result": {
+    "step": "continuous 6 stages from standing",
+    "outcome": "aborted: IMU guard: lean change +8.1 deg (> 8) in 3 L glide",
+    "ran_s": 41.996,
+    "duration_s": 84.0,
+    "peak_joint_dps": 2.67,
+    "planned_min_margin_mm": 11.13,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 1.241,
+        "max_temp_C": 26
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 1.664,
+        "max_temp_C": 26
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 1.67,
+        "max_temp_C": 28
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 1.207,
+        "max_temp_C": 27
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 1.01,
+        "max_temp_C": 26
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 1.055,
+        "max_temp_C": 26
+      }
+    },
+    "max_imu_tilt_change_deg": 13.16,
+    "assist": {
+      "settings": {
+        "comp": true,
+        "hover_mm": 1.0,
+        "guard": true,
+        "guard_deg": 3.0,
+        "pelvis": false,
+        "land": true,
+        "precheck": true,
+        "glide_pelvis": false
+      },
+      "toe_lever_mm": 33.0,
+      "max_abs_comp_deg": {
+        "L": 1.796,
+        "R": 0.774
+      },
+      "max_hover_deg": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "max_abs_pelvis_hold_deg": 0.0,
+      "max_abs_lean_change_deg": 8.14,
+      "guard_events": [
+        {
+          "stage": "0 R glide",
+          "t_s": 6.95,
+          "lean_change_deg": 3.02,
+          "backoff_deg": null
+        },
+        {
+          "stage": "3 L glide",
+          "t_s": 44.13,
+          "lean_change_deg": -3.07,
+          "backoff_deg": null
+        }
+      ],
+      "paused_s": 3.84,
+      "precheck": null,
+      "lean_ready_deg": null,
+      "landings": [],
+      "wall_s": 45.8368
+    },
+    "max_abs_err_deg_note": "error = reading - planned target (the goal sent includes the assist offset)",
+    "continuous": {
+      "stages_planned": 7,
+      "stages_run_to": 7,
+      "stage_s": 12.0,
+      "junction_speed": 0.5,
+      "start_pos": 0,
+      "from_standing": true,
+      "stage_reached": "3 L glide",
+      "stopped_early": false
+    }
+  }
+}

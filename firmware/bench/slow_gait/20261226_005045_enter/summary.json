@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-26T00:50:25",
+  "step": "enter",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "D": 35.0,
+    "theta": 12.0,
+    "H": 172.0,
+    "toe_on_axle": "both",
+    "min_margin_mm": 7.46,
+    "ranges": {
+      "hip": [
+        5.5,
+        28.5
+      ],
+      "knee": [
+        29.5,
+        44.8
+      ],
+      "ankle": [
+        -0.5,
+        26.0
+      ]
+    },
+    "max_tau_nm": 0.092
+  },
+  "result": {
+    "step": "enter",
+    "outcome": "done",
+    "ran_s": 20.0151,
+    "duration_s": 20.0,
+    "peak_joint_dps": 2.92,
+    "planned_min_margin_mm": 14.47,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 1.351,
+        "max_temp_C": 29
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 0.598,
+        "max_temp_C": 31
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 2.776,
+        "max_temp_C": 34
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 0.656,
+        "max_temp_C": 29
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 1.401,
+        "max_temp_C": 31
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 1.406,
+        "max_temp_C": 30
+      }
+    },
+    "max_imu_tilt_change_deg": 6.09,
+    "assist": {
+      "settings": {
+        "comp": true,
+        "hover_mm": 1.0,
+        "guard": true,
+        "guard_deg": 3.0,
+        "flat": true
+      },
+      "toe_lever_mm": 33.0,
+      "max_abs_comp_deg": {
+        "L": 2.054,
+        "R": 1.393
+      },
+      "max_hover_deg": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "max_abs_flat_deg": {
+        "L": 1.146,
+        "R": 1.009
+      },
+      "max_abs_lean_change_deg": 3.16,
+      "guard_events": [],
+      "paused_s": 0.0,
+      "wall_s": 20.0151
+    },
+    "max_abs_err_deg_note": "error = reading - planned target (the goal sent includes the assist offset)"
+  }
+}

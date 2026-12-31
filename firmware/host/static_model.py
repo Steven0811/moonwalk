@@ -68,7 +68,15 @@ WR = 6.0
 # toe pad: first collision box of the foot (front strip)
 _c = L["L_foot"].findall("collision")[0]
 _o = v3(_c.find("origin").get("xyz")); _s = v3(_c.find("geometry")[0].get("size"))
-PAD = [(_o[1] - _s[1] / 2, _o[2] - _s[2] / 2), (_o[1] + _s[1] / 2, _o[2] - _s[2] / 2)]   # (y, z) bottom rear / front edge
+# 2026-12-30: the pad box is rolled about x in the URDF (rpy 0.314 = the 18 deg wedge face, level with the floor at
+# 18 deg plantarflexion). Before this date the roll was ignored (bottom face parallel to the sole): the pad FRONT edge
+# touched first (9.69 deg) and stayed the only pad contact, ~8 mm ahead of the real REAR edge contact (10.0 deg).
+_rpy = [float(v) for v in (_c.find("origin").get("rpy") or "0 0 0").split()]
+PAD_ROLL_DEG = math.degrees(_rpy[0])
+def _pad_pt(ly, lz):
+    y, z = R(math.radians(PAD_ROLL_DEG), ly, lz)
+    return (_o[1] + y, _o[2] + z)
+PAD = [_pad_pt(-_s[1] / 2, -_s[2] / 2), _pad_pt(_s[1] / 2, -_s[2] / 2)]   # (y, z) bottom rear / front edge
 HIPX = {"L": org("L_hip_pitch")[0], "R": org("R_hip_pitch")[0]}
 FOOT_HALF_W = 20.0      # wheels at +-20 mm across the foot (URDF wheel spheres)
 
@@ -140,9 +148,19 @@ def static(q, pelvis_pitch=0.0, tol=0.5, toe_on_axle=False):
     if toe_on_axle == "both":            # robust: the worse of 'pad bears' and 'front axle bears'
         a, b = static(q, pelvis_pitch, tol, False), static(q, pelvis_pitch, tol, True)
         return a if a["margin"] <= b["margin"] else b
+    if toe_on_axle == "all":             # robust: worst of pad (+ wheels in tol), front axle only, pad only
+        rs = [static(q, pelvis_pitch, tol, v) for v in (False, True, "pad_only")]
+        return min(rs, key=lambda r: r["margin"])
     legs, com, m = body(q, pelvis_pitch)
     z0, cs = contacts(legs, tol)
-    if toe_on_axle:
+    if toe_on_axle == "pad_only":
+        # 2026-12-30: with the toe press the support foot sits at -11.5..-12.5 deg, past the 9.69 deg switch-over:
+        # it stands on its toe pad alone, its front wheel lifted. The support edge then runs diagonally from the
+        # pad to the other foot's rear wheel (R slide 14:07 fell back over it at 2.9 mm, measured joints + IMU lean)
+        for s in "LR":
+            if any(n.startswith(f"{s}_pad") for _, _, n in cs):
+                cs = [c for c in cs if not (c[2].startswith(f"{s}_") and "wheel" in c[2])]
+    elif toe_on_axle:
         for s in "LR":
             if any(n.startswith(f"{s}_pad") for _, _, n in cs):
                 cs = [c for c in cs if not c[2].startswith(f"{s}_pad")]
@@ -153,3 +171,28 @@ def static(q, pelvis_pitch=0.0, tol=0.5, toe_on_axle=False):
     names = sorted(set(n.split("_", 1)[0] + ":" + n.split("_", 1)[1] for _, _, n in cs))
     return {"com": com, "mass": m, "floor_z": z0, "contacts": names, "hull": H, "margin": margin(H, (com[0], com[1])),
             "legs": legs, "z_gap": {s: min(z for y, z in legs[s]["pts"].values()) - z0 for s in "LR"}}
+
+
+# --- robustness to the ankle play seen on the real robot (2026-12-26) ---
+# Standing, the real body sits ~2-3 deg back of what the joint readings say while the soles stay flat on the floor:
+# the play is after the ankle encoders (both feet stay down, the closed chain takes up the rest). Modelled as the CoM
+# moved back by (CoM height above the floor) * tan(d), contacts unchanged (1 deg ~ 2.2 mm at the 128 mm CoM height).
+# PLAY_DEG = the d values checked (+ = body back); the robust margin is the smallest margin over them.
+# (0.0,) = the nominal model (old behaviour).
+PLAY_DEG = (0.0,)
+
+
+def static_robust(q, tol=0.5, toe_on_axle=False, play=None):
+    """static() at the nominal pose, with 'margin' replaced by the worst margin over the play cases (and
+    'margin_nominal' / 'margin_by_play' added)."""
+    ds = PLAY_DEG if play is None else play
+    if toe_on_axle in ("both", "all"):    # worst of the toe models, each with its own play cases
+        vs = (False, True) if toe_on_axle == "both" else (False, True, "pad_only")
+        return min((static_robust(q, tol, v, ds) for v in vs), key=lambda r: r["margin"])
+    nom = static(q, 0.0, tol, toe_on_axle)
+    h = nom["com"][2] - nom["floor_z"]
+    by = {d: (nom["margin"] if d == 0.0 else
+              margin(nom["hull"], (nom["com"][0], nom["com"][1] - h * math.tan(math.radians(d))))) for d in ds}
+    out = dict(nom)
+    out.update(margin_nominal=nom["margin"], margin_by_play=by, margin=min(by.values()))
+    return out

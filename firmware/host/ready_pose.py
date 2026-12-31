@@ -20,7 +20,7 @@ import json
 import math
 import pathlib
 
-from static_model import FA, PAD, SHANK, THIGH, WR, R, static
+from static_model import FA, PAD, SHANK, THIGH, WR, R, static_robust as static
 
 PARAMS = pathlib.Path(__file__).resolve().parents[1] / "handoff" / "data" / "params.json"
 LIM = {"hip": (-28.0, 88.0), "knee": (2.0, 118.0), "ankle": (-33.0, 28.0)}   # calibration.yaml soft limits
@@ -50,6 +50,21 @@ def _switch():
 TH_SW, PAD_EDGE = _switch()
 
 
+def _flat():
+    """Plantarflexion at which the other pad edge reaches the floor, pivoting about PAD_EDGE (the wedge face lies
+    flat): 18 deg for the cad/v7 r1 pad (2026-12-30, with the URDF roll of the pad box)."""
+    o = 1 - PAD_EDGE
+    for i in range(int(TH_SW * 100), 9001):
+        th = i * 0.01
+        a = math.radians(-th)
+        if R(a, PAD[o][0], PAD[o][1])[1] <= R(a, PAD[PAD_EDGE][0], PAD[PAD_EDGE][1])[1] + 1e-6:
+            return th
+    return None
+
+
+TH_FLAT = _flat()
+
+
 def foot_place(theta, y_axle):
     """Ankle (y, z above the floor) and foot pitch for plantarflexion theta >= 0, front axle at y_axle (the pivot up
     to the switch angle, then the pad edge that touched)."""
@@ -62,6 +77,15 @@ def foot_place(theta, y_axle):
     ank0 = (y_axle - ry, WR - rz)
     py, pz = R(a0, *PAD[PAD_EDGE])
     pad = (ank0[0] + py, ank0[1] + pz)
+    if TH_FLAT is not None and theta > TH_FLAT:      # past the flat face: pivot about the other pad edge
+        a1 = math.radians(-TH_FLAT)
+        qy, qz = R(a1, *PAD[PAD_EDGE])
+        ank1 = (pad[0] - qy, pad[1] - qz)
+        o = PAD[1 - PAD_EDGE]
+        py, pz = R(a1, *o)
+        pad2 = (ank1[0] + py, ank1[1] + pz)
+        qy, qz = R(a, *o)
+        return (pad2[0] - qy, pad2[1] - qz), -theta
     qy, qz = R(a, *PAD[PAD_EDGE])
     return (pad[0] - qy, pad[1] - qz), -theta
 
@@ -105,7 +129,7 @@ def best_pelvis(d_back, theta, H, toe, lo=-60.0, hi=40.0, step=0.5):
 def plan(toe="L", back_mm=30.0, theta_deg=14.0, hip_mm=172.0, n=60, toe_on_axle=None):
     global TOE_ON_AXLE
     if toe_on_axle is not None:
-        TOE_ON_AXLE = toe_on_axle if toe_on_axle == "both" else bool(toe_on_axle)
+        TOE_ON_AXLE = toe_on_axle if toe_on_axle in ("both", "all", "pad_only") else bool(toe_on_axle)
     p = json.loads(PARAMS.read_text())
     stand = [math.degrees(v) for v in p["q_stand_rad"][:3]]
     H0 = None

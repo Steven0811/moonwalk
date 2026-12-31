@@ -84,9 +84,11 @@ import bisect
 
 from ready_pose import plan as ready_plan
 from slow_gait import STAGE_NAMES
-from slow_gait import build_plan as slow_build_plan
+from slow_gait import build_plan as slow_build_plan, build_glide_plan as slow_build_glide_plan
+from slow_gait import build_mixed_plan as slow_build_mixed_plan
 from rule_gait import JOINT_ORDER, RuleGait
 import bench_tools
+import static_model
 
 HERE = pathlib.Path(__file__).resolve().parent
 FIRMWARE = HERE.parent
@@ -141,10 +143,146 @@ READY_START_TOL_DEG = 1.0        # commanded pose must be this close to the path
 READY_TILT_ABORT_DEG = 20.0      # IMU gravity direction change that aborts the move (user 2026-12-23: was 10)
 READY_MISS_LIMIT = 3
 READY_BLEND_DEG = 3.0            # a path may start up to this far from where the robot is: the gap is blended out
-SLOW_DEFAULT = {"D": 35.0, "theta": 12.0, "H": 172.0, "stage_s": 20.0, "pause_s": 2.0, "toe_model": "both"}
+SLOW_PLAY_MODELS = {   # body play the plan is made robust to (deg, + = body back; static_model.static_robust)
+    "sym1": ((-1.0, 0.0, 1.0), "symmetric +-1 deg (both ankle linkages tight, from 2026-12-29)"),
+    "back3": ((0.0, 3.0), "body back 0..+3 deg (loose L ankle, 2026-12-26)"),
+    "none": ((0.0,), "none (nominal model)"),
+    "mid": ((0.0, 1.0, 2.0), "body back 0..+2 deg (between back3 and sym1, from 2026-12-30)"),
+    "mix": (None, "mixed: R-up half body back 0..+3, L-up half 0..+2 (moonwalk only; pelvis moves in the down stages)")}
+# mix halves (2026-12-30 01:01: the L-up half with sym1 tipped 3 deg back in L up; with back3 (12-29) it fell forward)
+MIX_PLAY_A, MIX_PLAY_B = "back3", "mid"
+SLOW_PLAY_DEFAULT = "sym1"   # 2026-12-29: every L up with "back3" fell forward at the L heel lift; back3 moves the
+#                              pelvis forward (L up margin at 3 deg forward 6.5 mm vs 9.3 mm with sym1)
+SLOW_PLAN_PLAY_DEG = SLOW_PLAY_MODELS[SLOW_PLAY_DEFAULT][0]
+PLAN_LOCK = threading.Lock()   # one plan at a time: static_model.PLAY_DEG is a module global (two overlapping Plan
+#                                requests could mix two play settings in one plan)
+SLOW_DEFAULT = {"D": 40.0, "theta": 10.0, "H": 174.0, "stage_s": 20.0, "pause_s": 2.0, "toe_model": "both",
+                "gait": "moonwalk", "play_model": "mix"}   # 2026-12-29: sym1 fell back at the end of R up
+# 2026-12-26: plans are made robust to the ankle play (analysis/slow_gait_robust.md): the pelvis track maximises the
+# worse margin of 0 and 3 deg of body-back play; 20 samples per stage (with 30 the robust track trips the 10 mm
+# pelvis-jump check). D 40 / toe 10 / hip 174 is the best of the sweep (7.2 mm at 3 deg vs 1.3 for D 35 / 12 / 172).
+SLOW_PLAN_N = 20
+SLOW_OFFSET_HEADROOM_DEG = 0.5   # assist offsets never push an ankle goal closer than this to its soft limit
 SLOW_CONT_DEFAULT = {"cycles": 2, "junction": 0.5}   # continuous slow gait
 SLOW_CONT_JUNCTIONS = (0.0, 0.25, 0.5, 0.75, 1.0)   # joint-path speed kept at a stage join, as a fraction of the mean
 SLOW_CONT_MAX_CYCLES = 50
+
+# Slow-gait assists (user 2026-12-26, after the robot tipped back in "2 R up": the rising foot's toe pad, 19.5 mm
+# ahead of the support foot's rear axle, was driven into the floor and levered the robot back over that axle).
+#   comp  : ankle stop-short compensation from the encoder: on a FLAT foot (planned foot pitch |phi| <= 1 deg, faded out
+#           by 3 deg) the goal sent to the servo is pushed past the target until the reading is within the dead band.
+#   hover : in "2 X up" the toe of foot X is planned to hover hover_mm above the floor (ankle dorsiflexed by
+#           hover_mm / TOE_LEVER_MM rad, ramped in over the first 30 % of the stage) and is let down again over the
+#           first 30 % of the next stage (the slide), so the toe lands by gravity instead of being pushed down.
+#   guard : in "2 X up", if the IMU pelvis lean moves more than guard_deg from the stage start, the stage pauses and the
+#           rising ankle backs off 1 deg (at most 2 deg in all). It resumes once the lean has STOPPED changing
+#           (|rate| < GUARD_STEADY_DPS for GUARD_STEADY_S: the robot settled into a new pose, e.g. the ~2 deg of ankle
+#           play taken up when the heel lifts, user 2026-12-26); the next pause needs GUARD_RETRIGGER_DEG more than the
+#           lean change at the last pause. Aborts (holding) beyond GUARD_ABORT_DEG, or if the lean is still changing
+#           after GUARD_MAX_PAUSE_S.
+#   pelvis: IMU loop in "2 X up" that holds the pelvis lean at its value at the stage start through BOTH ankles (the
+#           same offset on both, so the feet keep their pitch and the closed chain is not strained): lean back ->
+#           dorsiflex, which carries the heavy body forward over the feet (ankle strategy). Dead band PELVIS_DEADBAND_DEG,
+#           <= PELVIS_MAX_RATE_DPS, |offset| <= PELVIS_LIMIT_DEG; runs while the guard pauses; the offset is kept (not
+#           integrated) in the other stages and reset by Standing -> ready.
+#           (Replaces the 'flat' loop of 2026-12-26 00:50, which kept the support foot flat by plantarflexing it and so
+#           tipped the body further back: lean change -3 deg already at 28 % of R up, log 20261226_005259_2_R_up.)
+#   land  : toe landing at the start of every slide (user 2026-12-26: at the start of "3 L slide" the R toe foot, still
+#           hovering, was dragged FORWARD while the L foot stayed; the L foot only slid once the R toe bore weight).
+#           The progress is held while the hover is taken out over LAND_S and the toe foot's ankle is brought to its
+#           target by the stop-short compensation (which also runs on the toe foot for the rest of the slide); the
+#           slide starts once that ankle is within LAND_ERR_DEG, at the latest after LAND_MAX_S. The IMU guard watches
+#           the landing too (a pause holds the landing).
+SLOW_ASSIST_DEFAULT = {"comp": True, "hover_mm": 1.0, "guard": True, "guard_deg": 3.0, "pelvis": False, "land": True,
+                       "precheck": True, "glide_pelvis": False,
+                       "hip_comp": True, "down_pelvis": True, "toe_press": True,
+                       "slow_mid": True, "slide_slow": True, "flat_keep": True, "heel_down": True,
+                       "up_flat": True}
+# pelvis off by default (2026-12-26 00:58: with the L foot unloaded it only lifted the L toe, lean still -8 deg)
+SLOW_ASSIST_LIMITS = {"hover_mm": (0.0, 2.0), "guard_deg": (2.0, 8.0)}
+TOE_LEVER_MM = 33.0          # toe pad front edge ahead of the ankle axis with the foot pitched -12..-14 deg (cad/v7 r1)
+COMP_DEADBAND_DEG = 0.3      # |target - reading| left alone (resolution 0.088 deg)
+COMP_GAIN_PER_S = 2.0        # compensation rate per deg beyond the dead band
+COMP_MAX_RATE_DPS = 2.0
+COMP_LIMIT_DEG = 3.0
+COMP_LIMIT_SIDE_DEG = {"L": 4.0, "R": 4.0}   # 2026-12-31: R too (sat at 3.0 at the 15 deg toe, 23:57 run); 2026-12-30: L ankle comp sat at -3.0 through the R slide (R needed <= 1.4 in the L slide): larger L play
+GUARD_STEADY_DPS = 0.3        # lean rate counted as "settled" ...
+GUARD_STEADY_S = 1.5          # ... for this long -> resume
+GUARD_RATE_WINDOW_S = 0.5     # lean rate = change over this window (lean itself is low-passed ~0.1 s)
+GUARD_RETRIGGER_DEG = 1.5
+GUARD_ABORT_DEG = 8.0
+GUARD_BACKOFF_DEG = 1.0
+GUARD_BACKOFF_MAX_DEG = 2.0
+GUARD_BACKOFF_RATE_DPS = 1.0
+GUARD_MAX_PAUSE_S = 15.0
+PELVIS_DEADBAND_DEG = 0.5
+PELVIS_GAIN_PER_S = 2.0
+PELVIS_MAX_RATE_DPS = 3.0
+PELVIS_LIMIT_DEG = 5.0
+ASSIST_CARRY_S = 2.0
+SLOW_MID_STAGES = ("3 R slide",)   # slow_mid (user 2026-12-30): every R slide tipped back 6-9 deg within 1 s at s 0.54-0.63
+SLOW_MID_FROM, SLOW_MID_TO = 0.4, 0.7   # (01:13, 01:18, 01:21, 01:29; fell twice): the pelvis passes behind the L ankle
+SLOW_MID_FACTOR = 3.0              # there (its torque reverses). Progress runs SLOW_MID_FACTOR times slower in this window,
+SLOW_MID_RAMP = 0.05               # ramped in / out over SLOW_MID_RAMP of the stage at both edges
+SLIDE_SLOW_FACTOR = 2.5          # slide_slow (user 2026-12-31): every slide stage runs this many times slower. The 8 s L slides
+SLIDE_SLOW_RAMP = 0.05             # (00:10-00:22, 15/18 deg) all tipped forward with the slide jerking (ay std 0.032-0.052 g,
+#                                    yaw up to 32 dps); the 20 s L slides and the stand -> ready R glide (6 mm/s, 0.017-0.031 g)
+#                                    were smooth. Ramped in / out over SLIDE_SLOW_RAMP of the stage at both edges.
+TOE_PRESS_TARGET_DEG = -11.0   # 2026-12-30 14:3x: -12 -> -11 (user: in the successful slides the toe foot stood on its front wheel AND the pad edge; past ~12 deg the front wheel lifts, pad alone tipped back at 14:07)
+# toe press (user 2026-12-30: "the toe pad never touched; the support foot stood on its
+TOE_PRESS_DEADBAND_DEG = 0.5   # front wheels only and slipped"): in a slide, after the toe landing, the toe foot's
+TOE_PRESS_GAIN_PER_S = 1.0     # world pitch (IMU lean + measured joints) is pulled to this (pad starts to touch at
+TOE_PRESS_MAX_RATE_DPS = 1.0   # 9.7 deg, front edge 1 mm into the floor at 12 deg; 00:22 L slide: R foot -7.4..-8.5
+TOE_PRESS_LIMIT_DEG = 4.0      # deg in its first half) by extra plantarflexion of that ankle, 0..-LIMIT deg; held
+#                                while the guard pauses, faded out over the first 30 % of that foot's next "down".
+LAND_S = 2.0
+LAND_MAX_S = 5.0
+PRE_LEAN_FWD_DEG = 1.0     # pre-check before an "up" stage: refuse if the pelvis leans this much more forward than at
+PRE_HEEL_DEG = 1.0         # the ready pose, or if either foot's heel is already up (world foot pitch < -this);
+PRE_SLIDE_LEAN_DEG = 1.5   # 2026-12-31: 2.0 -> 1.5 (00:44 R slide started at -1.99 vs the L up start, tipped back). Before a slide: |lean - lean at the start of the up stage before it| (2026-12-30 01:01: L up
+#                            ended 3.0 deg further back, the R slide then fell backward at s 0.33)
+#                            2026-12-27 00:05 / 00:10: L up began at +1.3 / +2.2 deg vs the ready pose with the R foot at
+#                            -1.8 / -2.0 deg (already rocked onto the front wheels after a failed L slide) and fell forward
+HIP_COMP_FROM = 0.8        # slide / glide stages: from this progress the hips integrate out their stop-short error
+HIP_COMP_DEADBAND_DEG = 0.3   # (2026-12-29 22:16: both hips ended the L slide ~1 deg short; finishing that 1 deg
+HIP_COMP_GAIN_PER_S = 2.0     # in the hold afterwards tipped the robot 3.3 deg forward onto the L front wheel)
+HIP_COMP_MAX_RATE_DPS = 1.0
+HIP_COMP_LIMIT_DEG = 1.5
+HIP_COMP_FADE = 0.2        # ... and the offset fades out over the first 20 % of the next stage
+HIP_COMP_LEAN_STOP_DEG = 1.0  # 2026-12-30 00:22: at s 0.96 of "3 L slide" the pelvis pitched +4.5 deg forward in 1.5 s
+HIP_COMP_RELEASE_DPS = 2.0    # with the hips on target; the full hip offset then pushed the hips 0.7-0.9 deg past it.
+#                               Once the lean moved more than this from its value at the start of the comp window, the
+#                               offset is released toward 0 at this rate (and no longer integrated) for that stage.
+DOWN_PELVIS_DEADBAND_DEG = 0.75  # "1 X down": pull the pelvis lean back toward the pre-check reference of the next up
+#                               stage (the start of X up, else the ready pose) through both ankles, beyond this band
+#                               (2026-12-30 00:23: R down kept the +4.7 deg forward lean left by the L slide, so the
+#                               pre-check refused L up at +2.5 deg). Same gain / rate / limit as the pelvis hold; the
+#                               offset is kept (not integrated) through the following stages until the next down stage.
+DOWN_PELVIS_FROM = 0.7      # 2026-12-30 13:35: the lean dips ~1.5 deg while the toe foot comes down (s 0.3-0.6) and
+DOWN_PELVIS_HEEL_UP_DEG = 1.5  # 2026-12-31 (15 deg run, 1 R down): pulling back drove the offset to -5 and tilted both
+#                               feet heel-up 4.4-4.8 deg instead of the body; no more pull back once a foot is this far
+#                               below its planned pitch (world pitch - plan, heel up -)
+DOWN_PELVIS_TOE_UP_DEG = 1.5   # recovers by itself; integrating that dip dorsiflexed both ankles 5 deg (limit) and left
+#                               the L toe 5.9 deg up. Now: integrate only from s >= DOWN_PELVIS_FROM, only against the
+#                               mirrored up-stage reference (never the ready pose: that is a toe pose), and never push
+#                               further toward toe-up once a foot's world pitch exceeds DOWN_PELVIS_TOE_UP_DEG.
+FLAT_KEEP_DEADBAND_DEG = 0.75   # flat_keep: in a slide, heel-up of the sliding foot (world pitch - plan) beyond this is
+FLAT_KEEP_GAIN_PER_S = 1.0       # taken out by dorsiflexing that ankle (heel down, body back), at most this rate and
+FLAT_KEEP_MAX_RATE_DPS = 1.0     # limit; kept to the end of the slide, faded out over the first 30 % of the next down
+FLAT_KEEP_LIMIT_DEG = 3.0        # stage
+HEEL_DOWN_FROM = 0.7             # heel_down: in "1 X down" from this progress, a foot whose heel is up by more than the
+HEEL_DOWN_DEADBAND_DEG = 0.75    # dead band (world pitch - plan) is dorsiflexed (rear wheel down), at most this rate and
+HEEL_DOWN_GAIN_PER_S = 1.0       # limit; kept into the next up stage and faded out over its first 30 %
+HEEL_DOWN_MAX_RATE_DPS = 1.0
+HEEL_DOWN_LIMIT_DEG = 3.0
+SLIDE_PELVIS_FADE_DPS = 1.0  # 2026-12-31: the down pull's offset (both ankles) is kept through the up stage, then faded to 0
+#                               at this rate from the start of the slide (its toe landing included); the toe press waits
+#                               until it is 0. 00:44 / 00:46: a -2.6..-2.7 deg pull kept into the R slide, plus the toe
+#                               press, tipped it back at its start. Clamping the pull to 1 deg behind the ready lean
+#                               instead (00:52) left L up 0.9 deg further forward, and it tipped forward at s 0.09.
+HOLD_LOG_HZ = 20.0         # the hold between slow-gait moves is logged too (until the next move, at most:)
+HOLD_LOG_MAX_S = 120.0
+LAND_ERR_DEG = 0.5         # an offset left from the previous move is faded out over this time
 
 
 def cont_profile(tau: float, alpha: float) -> float:
@@ -152,9 +290,15 @@ def cont_profile(tau: float, alpha: float) -> float:
     return (1.0 - alpha) * tau * tau * tau * (10 - 15 * tau + 6 * tau * tau) + alpha * tau
 
 
-SLOW_TOE_MODELS = {"both": "robust: worse of toe pad and front axle", "pad": "toe pad bears (cad geometry)",
+# (2026-12-31: the automatic switch to pad_only from 12 deg was removed. Every L slide planned with pad_only (00:07-00:34,
+# 15/18 deg, 8 and 20 s) tipped forward at s 0.44-0.59, where the front-axle-only margin of the measured pose was -3..-5.5
+# mm; the "both" plans (23:59, 00:03, 20 s) kept it at +6.7..+7.1 mm and finished. The real forward edge acts like the
+# front axle even with the front wheel lifted.)
+SLOW_TOE_MODELS = {"pad_only": "toe pad alone bears, front wheel lifted (use with toe 12-18 deg)",
+                   "all": "robust: worst of toe pad, front axle and toe pad alone (front wheel lifted)",
+                   "both": "robust: worse of toe pad and front axle", "pad": "toe pad bears (cad geometry)",
                    "axle": "front axle bears (conservative)"}
-SLOW_LIMITS = {"D": (20.0, 40.0), "theta": (10.0, 14.0), "H": (170.0, 176.0), "stage_s": (8.0, 180.0),
+SLOW_LIMITS = {"D": (20.0, 40.0), "theta": (10.0, 18.0), "H": (170.0, 176.0), "stage_s": (8.0, 180.0),
                "pause_s": (0.0, 30.0)}
 
 # Register names for the EEPROM backup. verified = used by servo_console on the HD-1910;
@@ -591,7 +735,8 @@ class Controller:
         # slow moonwalk: pos = index of the next stage (0 = at the L-toe ready pose, 3 = at the R-toe ready pose)
         self.slow: dict = {"plan": None, "preview_error": None, "params": dict(SLOW_DEFAULT), "pos": None,
                            "state": "not started", "auto": 0, "next_t": None, "done": [], "last": None,
-                     "cont": dict(SLOW_CONT_DEFAULT)}
+                     "cont": dict(SLOW_CONT_DEFAULT), "assist": dict(SLOW_ASSIST_DEFAULT), "lean_ready": None, "precheck": None, "up_lean": {},
+                     "adj": self._assist_fresh()}
         # step 3 bench: step response and Kp from sag
         self.steptest: dict | None = None
         self.step_last: dict | None = None
@@ -1311,6 +1456,8 @@ class Controller:
             tilt = self._tilt_change(C)
             if tilt is not None and tilt > READY_TILT_ABORT_DEG:
                 return self._ready_abort(f"IMU tilt changed {tilt:.1f} deg (> {READY_TILT_ABORT_DEG:.0f})")
+            if C.get("kind") == "slow" and not self._assist_tick(C, t0):
+                return
         # t0 is taken at the top of the loop, before the command that started this move: clamp to [0, 1]
         if C.get("cont"):   # continuous slow gait: u is in stage units (stage k spans [k, k+1])
             K = C["cont"]
@@ -1323,6 +1470,8 @@ class Controller:
         else:
             x = min(1.0, max(0.0, (t0 - C["t0"]) / C["T"])) if C["T"] > 1e-3 else 1.0
             s = x * x * x * (10 - 15 * x + 6 * x * x)
+        if "guard" in C:
+            C["guard"]["s_prev"] = s
         if "u" in C:
             u = C["u"]
             i = min(max(bisect.bisect_right(u, s) - 1, 0), len(u) - 2)
@@ -1343,19 +1492,50 @@ class Controller:
                 phi = L["phi"][0] + (L["phi"][1] - L["phi"][0]) * s
                 a_end = L["a_end"]
             sh, sk, sa = (self.state.get(j["id"], {}) for j in (jh, jk, ja))
-            if x >= 1.0:
+            if x >= 1.0 and "guard" not in C:
                 ad = L["a"][C["cont"]["end_idx"][C["cont"]["n_end"] - 1]] if C.get("cont") else a_end
-            else:
+            elif x >= 1.0 and not (sh.get("ok") and sk.get("ok")):
+                ad = L["a"][C["cont"]["end_idx"][C["cont"]["n_end"] - 1]] if C.get("cont") else a_end
+            else:   # slow gait keeps this flat-sole formula on its last tick too (2026-12-27 00:50: switching to the
+                #     planned ankle there stepped the front ankle by 1-2 deg at every stage end)
                 hm = self.to_deg(jh, sh["pos"]) if sh.get("ok") else hd   # MEASURED hip / knee when available
                 km = self.to_deg(jk, sk["pos"]) if sk.get("ok") else kd
                 ad = self._clamp_deg(a, phi - (hm - km))
+            ad_cmd, hd_cmd = ad, hd
+            if "guard" in C:   # slow-gait assists: ankle offset on top of the planned / flat-sole target
+                side = h[0]
+                ch = (self.to_deg(jh, sh["pos"]) - self.to_deg(jk, sk["pos"]) + self.to_deg(ja, sa["pos"])
+                      if sh.get("ok") and sk.get("ok") and sa.get("ok") else None)
+                Ao = self._assist_offset(C, side, s, phi, ad, self.to_deg(ja, sa["pos"]) if sa.get("ok") else None, t0,
+                                         ch)
+                # headroom: the offset may not push the goal past (soft limit - headroom) anywhere in this stage
+                # (2026-12-26 00:58: hover + back-off + pelvis held the R ankle goal at the 28 deg limit, so the
+                # planned plantarflexion never reached the servo); +1 deg for the measured-hip/knee ankle formula
+                kst = min(int(s), len(C["a_peak"][side]) - 1) if C.get("cont") else 0
+                cap = (self.joint_by_name(a)["soft_limit_deg"][1] - SLOW_OFFSET_HEADROOM_DEG
+                       - (C["a_peak"][side][kst] + 1.0))
+                off_used = min(Ao["off"], max(0.0, cap))
+                self.slow["adj"]["last_off"][side] = off_used
+                ad_cmd = self._clamp_deg(a, ad + off_used)
+                hip_off = self._hip_comp(C, side, s, hd, self.to_deg(jh, sh["pos"]) if sh.get("ok") else None)
+                hd_cmd = self._clamp_deg(h, hd + hip_off)
             if row is not None:
                 for j, d, st in ((jh, hd, sh), (jk, kd, sk), (ja, ad, sa)):
                     row[f"{j['name']}_target_deg"] = round(d, 3)
                     row[f"{j['name']}_meas_deg"] = round(self.to_deg(j, st["pos"]), 3) if st.get("ok") else None
                     row[f"{j['name']}_temp_C"] = st.get("temp")
                     row[f"{j['name']}_current_unverified"] = st.get("current_unverified")
-            for j, d in ((jh, hd), (jk, kd), (ja, ad)):
+                if "guard" in C:
+                    row[f"{a}_goal_sent_deg"] = round(ad_cmd, 3)
+                    row[f"{a}_comp_deg"] = round(Ao["comp"], 3)
+                    row[f"{a}_hover_deg"] = round(Ao["hover"], 3)
+                    row[f"{a}_pelvis_hold_deg"] = round(Ao["flat"] - Ao["press"] - Ao.get("keep", 0.0), 3)
+                    row[f"{a}_toe_press_deg"] = round(Ao["press"], 3)
+                    row[f"{a}_flat_keep_deg"] = round(Ao.get("keep", 0.0), 3)
+                    row[f"{a}_offset_capped_deg"] = round(Ao["off"] - off_used, 3)
+                    row[f"{h}_hip_comp_deg"] = round(hd_cmd - hd, 3)
+                    row[f"{side}_foot_world_pitch_deg"] = None if Ao["foot_world"] is None else round(Ao["foot_world"], 3)
+            for j, d in ((jh, hd_cmd), (jk, kd), (ja, ad_cmd)):
                 if not math.isfinite(d):
                     self.log(f"{C['label']}: non-finite target for {j['name']}, move aborted")
                     self._coord_stop()
@@ -1374,12 +1554,419 @@ class Controller:
                 row[f"imu_gyr_{ax}_dps"] = round(imu["gyr_corr_dps"][k3], 3) if imu else None
             tilt = self._tilt_change(C)
             row["imu_tilt_change_deg"] = None if tilt is None else round(tilt, 3)
+            if "guard" in C:
+                G = C["guard"]
+                row["wall_s"] = round(t0 - G["t_wall0"], 4)
+                row["lean_deg"] = None if (lv := self._lean_now()) is None else round(lv, 3)
+                row["lean_change_deg"] = None if G["lean_change"] is None else round(G["lean_change"], 3)
+                row["guard_paused"] = int(G["paused"])
+                row["landing"] = int(bool(G.get("land")) and not G["land"]["done"])
+                row["lean_rate_dps"] = None if G.get("lean_rate") is None else round(G["lean_rate"], 3)
+                row["progress_rate"] = round(G.get("rate_k", 1.0), 3)
             C["rows"].append(row)
             C["progress"] = s / C["cont"]["n_end"] if C.get("cont") else s
         if x >= 1.0:
             self.coord = None
             if "u" in C:
                 (self._slow_finish if C["kind"] == "slow" else self._ready_finish)(C)
+
+    # --- slow-gait assists (comp / hover / guard, see SLOW_ASSIST_DEFAULT) ---
+    @staticmethod
+    def _assist_fresh() -> dict:
+        return {"comp": {"L": 0.0, "R": 0.0}, "pelvis": 0.0, "backoff": {"L": 0.0, "R": 0.0}, "backoff_goal": {"L": 0.0, "R": 0.0},
+                "last_off": {"L": 0.0, "R": 0.0}}
+
+    @staticmethod
+    def _slow_stage_at(C: dict, s: float) -> tuple[str, float]:
+        """(stage name, progress within the stage) of a slow-gait move at path progress s."""
+        K = C.get("cont")
+        if K:
+            k = min(int(s), K["n_end"] - 1)
+            return K["names"][k], s - k
+        return C["step"], s
+
+    @staticmethod
+    def _up_side(name: str) -> str | None:
+        p = name.split()
+        return p[1] if len(p) == 3 and p[2] == "up" else None
+
+    def _lean_now(self) -> float | None:
+        a = self.sag["acc_f"]
+        ls = lean_side(a, self.sag["mount"]) if a else None
+        return ls[0] if ls else None
+
+    def _assist_tick(self, C: dict, t0: float) -> bool:
+        """Once per loop of a slow-gait move, before the progress is computed. Runs the IMU guard: while paused the
+        move's clock is held (C['t0'] moves with t0). Returns False if the move was aborted."""
+        G = C["guard"]
+        A = G["assist"]
+        dt = max(0.0, min(0.1, t0 - G["t_prev"])) if G["t_prev"] is not None else 0.0
+        G["t_prev"] = t0
+        name, sl = self._slow_stage_at(C, G["s_prev"])
+        lean = self._lean_now()
+        G["lean"] = lean
+        if name != G["stage"]:                      # new stage: new lean reference
+            G.update(stage=name, lean0=lean, trigger=A["guard_deg"], hist=[], fp0={})
+            p = name.split()
+            if A.get("land") and len(p) == 3 and p[2] == "slide":
+                G["land"] = {"side": "R" if p[1] == "L" else "L", "t": 0.0, "done": False}
+                self.log(f"{name}: toe landing ({G['land']['side']} foot) before the slide")
+            else:
+                G["land"] = None
+            up = self._up_side(name)
+            if up:
+                adj = self.slow["adj"]
+                adj["backoff"][up] = adj["backoff_goal"][up] = 0.0
+        if G["lean0"] is None and lean is not None:
+            G["lean0"] = lean
+        dl = None if lean is None or G["lean0"] is None else lean - G["lean0"]
+        G["lean_change"] = dl
+        G["max_abs_lean_change"] = max(G["max_abs_lean_change"], abs(dl)) if dl is not None else G["max_abs_lean_change"]
+        up = self._up_side(name)
+        H = G.setdefault("hist", [])
+        if lean is not None:
+            H.append((t0, lean))
+            while len(H) > 2 and H[1][0] <= t0 - GUARD_RATE_WINDOW_S:
+                H.pop(0)
+        rate = ((H[-1][1] - H[0][1]) / (H[-1][0] - H[0][0])
+                if len(H) >= 2 and H[-1][0] - H[0][0] >= 0.8 * GUARD_RATE_WINDOW_S else None)
+        G["lean_rate"] = rate
+        Ld = G.get("land")
+        landing = bool(Ld) and not Ld["done"]
+        glide = len(name.split()) == 3 and name.split()[2] == "glide"
+        slide = len(name.split()) == 3 and name.split()[2] == "slide"
+        down = len(name.split()) == 3 and name.split()[2] == "down"
+        watch = up or landing or glide or slide or down   # where the guard acts (glide: the wheel-test gait; slide: from
+        #                                               2026-12-30, the L slide tipped +6.3 deg unwatched at its end;
+        #                                               down: 2026-12-30 14:21, 1 R down pitched +12 deg unwatched)
+        if A["guard"] and watch and dl is not None and abs(dl) > GUARD_ABORT_DEG:
+            self._ready_abort(f"IMU guard: lean change {dl:+.1f} deg (> {GUARD_ABORT_DEG:g}) in {name}")
+            return False
+        if landing:
+            if not G["paused"]:
+                C["t0"] += dt                       # hold the progress while the toe lands
+                Ld["t"] += dt
+            err = G.get("toe_err", {}).get(Ld["side"])
+            if (Ld["t"] >= LAND_S and err is not None and abs(err) <= LAND_ERR_DEG) or Ld["t"] >= LAND_MAX_S:
+                Ld["done"] = True
+                G.setdefault("landings", []).append({"stage": name, "s": round(Ld["t"], 2),
+                                                     "toe_err_deg": None if err is None else round(err, 2)})
+                self.log(f"{name}: {Ld['side']} toe landed in {Ld['t']:.1f} s (ankle error "
+                         f"{'—' if err is None else format(err, '+.2f')} deg), sliding")
+        rate_k = 1.0                                # slow_mid: progress rate in the mid-slide window
+        if A.get("slow_mid") and name in SLOW_MID_STAGES and SLOW_MID_FROM <= sl <= SLOW_MID_TO:
+            sm_ = lambda v: (lambda y: y * y * (3 - 2 * y))(max(0.0, min(1.0, v)))  # noqa: E731
+            w = min(sm_((sl - SLOW_MID_FROM) / SLOW_MID_RAMP), sm_((SLOW_MID_TO - sl) / SLOW_MID_RAMP))
+            rate_k = 1.0 - (1.0 - 1.0 / SLOW_MID_FACTOR) * w
+            if not G["paused"] and not landing:
+                C["t0"] += dt * (1.0 - rate_k)      # the move's clock runs at rate_k
+                G["slowmo_s"] = G.get("slowmo_s", 0.0) + dt * (1.0 - rate_k)
+        if A.get("slide_slow") and slide:
+            sm_ = lambda v: (lambda y: y * y * (3 - 2 * y))(max(0.0, min(1.0, v)))  # noqa: E731
+            w = min(sm_(sl / SLIDE_SLOW_RAMP), sm_((1.0 - sl) / SLIDE_SLOW_RAMP))
+            k_sl = 1.0 - (1.0 - 1.0 / SLIDE_SLOW_FACTOR) * w
+            if not G["paused"] and not landing:
+                C["t0"] += dt * rate_k * (1.0 - k_sl)   # on top of slow_mid
+                G["slideslow_s"] = G.get("slideslow_s", 0.0) + dt * rate_k * (1.0 - k_sl)
+            rate_k *= k_sl
+        G["rate_k"] = rate_k
+        if G["paused"]:
+            C["t0"] += dt                           # hold the progress
+            G["paused_s"] += dt
+            steady = rate is not None and abs(rate) < GUARD_STEADY_DPS
+            G["calm_s"] = G["calm_s"] + dt if steady else 0.0
+            if G["calm_s"] >= GUARD_STEADY_S:
+                G["paused"] = False
+                G["trigger"] = max(G["trigger"], abs(dl if dl is not None else 0.0) + GUARD_RETRIGGER_DEG)
+                self.log(f"IMU guard: lean settled at {dl if dl is not None else float('nan'):+.1f} deg, {name} resumes "
+                         f"(next pause beyond {G['trigger']:.1f} deg)")
+            elif t0 - G["pause_t"] > GUARD_MAX_PAUSE_S:
+                self._ready_abort(f"IMU guard: lean still changing after {GUARD_MAX_PAUSE_S:.0f} s paused "
+                                  f"(change {dl if dl is not None else float('nan'):+.1f} deg)")
+                return False
+        elif A["guard"] and watch and dl is not None and abs(dl) > G.get("trigger", A["guard_deg"]):
+            adj = self.slow["adj"]
+            if up:
+                adj["backoff_goal"][up] = min(GUARD_BACKOFF_MAX_DEG, adj["backoff_goal"][up] + GUARD_BACKOFF_DEG)
+            G.update(paused=True, pause_t=t0, calm_s=0.0, trigger=abs(dl) + GUARD_RETRIGGER_DEG)
+            G["events"].append({"stage": name + (" (landing)" if landing else ""), "t_s": round(t0 - G["t_wall0"], 2),
+                                "lean_change_deg": round(dl, 2), "backoff_deg": adj["backoff_goal"][up] if up else None})
+            self.log(f"IMU guard: {name}{' landing' if landing else ''} paused, pelvis lean changed {dl:+.1f} deg"
+                     + (f"; {up} ankle backs off to {adj['backoff_goal'][up]:.0f} deg" if up else ""))
+        adj = self.slow["adj"]
+        for sd in "LR":                              # back-off ramps toward its goal
+            b, g = adj["backoff"][sd], adj["backoff_goal"][sd]
+            adj["backoff"][sd] = b + max(-GUARD_BACKOFF_RATE_DPS * dt, min(GUARD_BACKOFF_RATE_DPS * dt, g - b))
+        if G.get("lean_move0") is None and lean is not None:
+            G["lean_move0"] = lean                    # glide pelvis hold: whole-move reference (stage refs reset)
+        dlp, band = None, PELVIS_DEADBAND_DEG
+        pn = name.split()
+        down = len(pn) == 3 and pn[2] == "down"
+        if A.get("pelvis") and up:
+            dlp = dl
+        elif A.get("glide_pelvis") and glide and lean is not None:
+            dlp = lean - G["lean_move0"]              # both feet flat and loaded: both ankles move the pelvis
+        integ = True
+        if dlp is None and A.get("down_pelvis") and down and lean is not None:
+            nxt = "R" if pn[1] == "L" else "L"                               # next: "2 <nxt> up"
+            mir = self.slow.get("up_last", {}).get("R" if nxt == "L" else "L")   # latest mirrored up start only
+            ref_name = f"the start of {'R' if nxt == 'L' else 'L'} up" if mir is not None else None
+            G["down_ref"] = {"stage": name, "ref_deg": None if mir is None else round(mir, 2),
+                             "ref_name": ref_name or "none (no mirrored up stage yet: no pull)"}
+            if mir is not None:
+                dlp, band = lean - mir, DOWN_PELVIS_DEADBAND_DEG
+                integ = sl >= DOWN_PELVIS_FROM
+        G["pelvis_err"] = dlp
+        if dlp is not None and integ and abs(dlp) > band:      # lean back -> dorsiflex both ankles
+            ex = abs(dlp) - band
+            pv = adj["pelvis"] - math.copysign(min(PELVIS_MAX_RATE_DPS, PELVIS_GAIN_PER_S * ex) * dt, dlp)
+            fw = [v for v in G.get("fpw", {}).values() if v is not None]
+            if down and pv > adj["pelvis"] and fw and max(fw) > DOWN_PELVIS_TOE_UP_DEG:
+                pv = adj["pelvis"]                   # a toe is already up: no more dorsiflexion
+            dv = [v for v in G.get("fpw_dev", {}).values() if v is not None]
+            if down and pv < adj["pelvis"] and dv and min(dv) < -DOWN_PELVIS_HEEL_UP_DEG:
+                pv = adj["pelvis"]                   # a heel is already up: no more pull back
+            adj["pelvis"] = max(-PELVIS_LIMIT_DEG, min(PELVIS_LIMIT_DEG, pv))
+        if slide and A.get("down_pelvis") and not A.get("pelvis") and not G["paused"] and adj["pelvis"] != 0.0:
+            G.setdefault("slide_fade_from", round(adj["pelvis"], 3))
+            st_ = SLIDE_PELVIS_FADE_DPS * dt
+            adj["pelvis"] = 0.0 if abs(adj["pelvis"]) <= st_ else adj["pelvis"] - math.copysign(st_, adj["pelvis"])
+        if not (A.get("pelvis") or A.get("glide_pelvis") or A.get("down_pelvis")):
+            adj["pelvis"] = 0.0
+        G["dt"] = dt
+        return True
+
+    def _hip_comp(self, C: dict, side: str, s: float, hd: float, hm: float | None) -> float:
+        """Hip offset (deg) of a slow-gait move: integrates the hip's stop-short error over the last 20 % of a slide /
+        glide stage (the planned foot spread is reached while the stage still moves, not later in the hold), then
+        fades out over the start of the next stage of a continuous run (a new move blends it out as a start gap)."""
+        G, adj = C["guard"], self.slow["adj"]
+        name, sl = self._slow_stage_at(C, s)
+        p = name.split()
+        hc = adj.setdefault("hip", {"L": 0.0, "R": 0.0})
+        stg, carry, last = G.setdefault("hip_stage", {}), G.setdefault("hip_carry", {}), G.setdefault("hip_last", {})
+        if stg.get(side) != name:
+            carry[side] = last.get(side, 0.0)          # 0 at the start of a move
+            stg[side], hc[side] = name, 0.0
+        sm = lambda v: (lambda y: y * y * (3 - 2 * y))(max(0.0, min(1.0, v)))  # noqa: E731
+        slide = len(p) == 3 and p[2] in ("slide", "glide")
+        w = sm((sl - HIP_COMP_FROM) / 0.1) if slide and G["assist"].get("hip_comp") else 0.0
+        H = G.setdefault("hip_cur", {"stage": None})   # per stage (names repeat in a continuous run)
+        if H["stage"] != name:
+            H.clear()
+            H.update(stage=name, lean0=None, released=False)
+        if w > 0.0:
+            lean = G.get("lean")
+            if H["lean0"] is None and lean is not None:
+                H["lean0"] = lean
+            if (not H["released"] and lean is not None and H["lean0"] is not None
+                    and abs(lean - H["lean0"]) > HIP_COMP_LEAN_STOP_DEG):
+                H["released"] = True
+                G.setdefault("hip_release", []).append(
+                    {"stage": name, "s": round(sl, 3), "lean_change_deg": round(lean - H["lean0"], 2),
+                     "offset_deg": {sd: round(v, 2) for sd, v in hc.items()}})
+                self.log(f"{name}: pelvis lean moved {lean - H['lean0']:+.1f} deg in the hip-comp window "
+                         f"(s {sl:.2f}), hip comp released")
+        if H["released"]:
+            step = HIP_COMP_RELEASE_DPS * G["dt"]
+            hc[side] = hc[side] - max(-step, min(step, hc[side]))
+        elif w > 0.0 and hm is not None and not G["paused"]:
+            e = hd - hm
+            ex = abs(e) - HIP_COMP_DEADBAND_DEG
+            if ex > 0:
+                v = hc[side] + math.copysign(min(HIP_COMP_MAX_RATE_DPS, HIP_COMP_GAIN_PER_S * ex) * G["dt"], e)
+                hc[side] = max(-HIP_COMP_LIMIT_DEG, min(HIP_COMP_LIMIT_DEG, v))
+        off = w * hc[side] + carry.get(side, 0.0) * (1.0 - sm(sl / HIP_COMP_FADE))
+        last[side] = off
+        return off
+
+    # --- hold log: what the robot does between slow-gait moves (2026-12-29: it tipped 3.3 deg unlogged) ---
+    def _hold_start(self, C: dict) -> None:
+        if self.slow.get("hold"):
+            self._hold_save()
+        self.slow["hold"] = {"after": C["step"], "t0": time.perf_counter(), "rows": [], "next_t": 0.0,
+                             "date": dt.datetime.now().isoformat(timespec="seconds")}
+
+    def _hold_tick(self, t0: float) -> None:
+        H = self.slow.get("hold")
+        if not H:
+            return
+        if (self.coord or self.gait_active() or (self.test and self.test.get("phase") == "moving")
+                or t0 - H["t0"] > HOLD_LOG_MAX_S):
+            self._hold_save()
+            return
+        if t0 < H["next_t"]:
+            return
+        H["next_t"] = t0 + 1.0 / HOLD_LOG_HZ
+        row = {"t_s": round(t0 - H["t0"], 3)}
+        for j in self.joints:
+            st = self.state.get(j["id"], {})
+            c = self.cmd.get(j["id"]) if isinstance(self.cmd, dict) else self.cmd[j["id"]]
+            row[f"{j['name']}_goal_deg"] = None if c is None else round(self.to_deg(j, c), 3)
+            row[f"{j['name']}_meas_deg"] = round(self.to_deg(j, st["pos"]), 3) if st.get("ok") else None
+            row[f"{j['name']}_current_unverified"] = st.get("current_unverified")
+        lean = self._lean_now()
+        row["lean_deg"] = None if lean is None else round(lean, 3)
+        for sd in "LR":
+            v = self._foot_world_now(sd, lean)
+            row[f"{sd}_foot_world_pitch_deg"] = None if v is None else round(v, 3)
+        imu = self.imu.get("data") if self.imu["ok"] else None
+        for k3, ax in enumerate("xyz"):
+            row[f"imu_acc_{ax}_g"] = round(imu["acc_g"][k3], 4) if imu else None
+            row[f"imu_gyr_{ax}_dps"] = round(imu["gyr_corr_dps"][k3], 3) if imu else None
+        H["rows"].append(row)
+
+    def _hold_save(self) -> None:
+        H = self.slow.pop("hold", None)
+        if not H or not H["rows"]:
+            return
+        rows = H["rows"]
+        out = BENCH / "slow_gait" / f"{stamp()}_hold_after_{H['after'].replace(' ', '_')}"
+        out.mkdir(parents=True, exist_ok=True)
+        with open(out / "hold.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            w.writerows(rows)
+        col = lambda k: [r[k] for r in rows if r.get(k) is not None]  # noqa: E731
+        ln = col("lean_deg")
+        moved = {}
+        for j in self.joints:
+            m = col(f"{j['name']}_meas_deg")
+            moved[j["name"]] = round(m[-1] - m[0], 3) if m else None
+        summ = {"after": H["after"], "date": H["date"], "duration_s": rows[-1]["t_s"],
+                "lean_deg": None if not ln else {"start": ln[0], "end": ln[-1], "min": min(ln), "max": max(ln)},
+                "lean_change_deg": None if not ln else round(ln[-1] - ln[0], 3),
+                "foot_world_pitch_deg": {sd: (lambda v: None if not v else {"start": v[0], "end": v[-1], "min": min(v)})(
+                    col(f"{sd}_foot_world_pitch_deg")) for sd in "LR"},
+                "joint_meas_change_deg": moved}
+        (out / "summary.json").write_text(json.dumps(summ, indent=2))
+        if ln and abs(ln[-1] - ln[0]) > 1.0:
+            self.log(f"hold after {H['after']}: pelvis lean changed {ln[-1] - ln[0]:+.1f} deg in {rows[-1]['t_s']:.0f} s "
+                     f"(logged {out.name})")
+
+    def _assist_offset(self, C: dict, side: str, s: float, phi: float, ad: float, meas: float | None,
+                       t0: float, chain: float | None = None) -> dict:
+        """Ankle offset (deg, added to the goal) for one leg of a slow-gait move at path progress s."""
+        adj, G = self.slow["adj"], C["guard"]
+        A = G["assist"]
+        name, sl = self._slow_stage_at(C, s)
+        hd = math.degrees(A["hover_mm"] / TOE_LEVER_MM)
+        r = lambda v: (lambda x: x * x * (3 - 2 * x))(max(0.0, min(1.0, v / 0.3)))  # noqa: E731 smoothstep, 30 %
+        hov, p = 0.0, name.split()
+        b = adj["backoff"][side]
+        if self._up_side(name) == side and not name.startswith("undo"):
+            hov = hd * r(sl) + b
+        elif len(p) == 3 and p[2] == "slide" and p[1] != side and G.get("land"):
+            Ld = G["land"]                               # landing: hover out over LAND_S with the progress held
+            f = 1.0 if Ld["done"] else min(1.0, Ld["t"] / LAND_S)
+            hov = (hd + b) * (1.0 - r(0.3 * f))
+            if Ld["done"]:
+                adj["backoff"][side] = adj["backoff_goal"][side] = 0.0
+        elif ((len(p) == 3 and p[2] == "slide" and p[1] != side)
+              or (p[0] == "undo" and self._up_side(" ".join(p[1:])) == side)):
+            hov = (hd + b) * (1.0 - r(sl))
+            if sl >= 0.3:
+                adj["backoff"][side] = adj["backoff_goal"][side] = 0.0
+        w = max(0.0, min(1.0, (3.0 - abs(phi)) / 2.0))
+        if A.get("land") and len(p) == 3 and p[2] == "slide" and p[1] != side:
+            w = 1.0                                      # toe foot of a slide: stop-short comp on (landing + slide)
+        elif A.get("land") and len(p) == 3 and p[2] == "down" and p[1] == side:
+            w = max(w, 1.0 - r(sl))                      # ... faded out as that foot comes down flat
+        lean = G.get("lean")
+        fpw = None if chain is None or lean is None else -lean + chain   # world foot pitch, toe up + (logged)
+        pr = adj.setdefault("press", {"L": 0.0, "R": 0.0})
+        toe_slide = len(p) == 3 and p[2] == "slide" and p[1] != side
+        if toe_slide and A.get("toe_press"):
+            Ld = G.get("land")
+            if (not Ld or Ld["done"]) and not G["paused"] and fpw is not None and adj["pelvis"] == 0.0:
+                tgt = min(TOE_PRESS_TARGET_DEG, -float((self.slow.get("plan") or {}).get("theta") or 0.0))
+                e = tgt - fpw                             # < 0: toe not down far enough -> plantarflex more
+                #                                           (target: -11 deg or the plan's toe angle if larger)
+                ex = abs(e) - TOE_PRESS_DEADBAND_DEG
+                if ex > 0:
+                    v = pr[side] + math.copysign(min(TOE_PRESS_MAX_RATE_DPS, TOE_PRESS_GAIN_PER_S * ex) * G["dt"], e)
+                    pr[side] = max(-TOE_PRESS_LIMIT_DEG, min(0.0, v))
+            press = pr[side]
+        elif len(p) == 3 and p[2] == "down" and p[1] == side and A.get("toe_press"):
+            press = pr[side] * (1.0 - r(sl))            # faded out as that foot comes down flat
+        else:
+            pr[side] = press = 0.0
+        fk = adj.setdefault("flat_keep", {"L": 0.0, "R": 0.0})
+        if len(p) == 3 and p[2] == "slide" and p[1] == side and A.get("flat_keep"):
+            # sliding foot: keep it flat (2026-12-31 01:10: every L slide ended with the body ~2.5 deg forward and
+            # the L heel 1-3 deg up, joints on target; then the R down pull stopped on the heel-up test)
+            if fpw is not None:                           # also while the guard holds the progress (01:19: the
+                dev = fpw - phi                           # heel rose during a 9 s pause) -- heel up -> negative
+                if dev < -FLAT_KEEP_DEADBAND_DEG:
+                    fk[side] = min(FLAT_KEEP_LIMIT_DEG, fk[side] + min(FLAT_KEEP_MAX_RATE_DPS, FLAT_KEEP_GAIN_PER_S
+                                   * (-dev - FLAT_KEEP_DEADBAND_DEG)) * G["dt"])      # dorsiflex: heel down
+                elif dev > FLAT_KEEP_DEADBAND_DEG:
+                    fk[side] = max(0.0, fk[side] - min(FLAT_KEEP_MAX_RATE_DPS, FLAT_KEEP_GAIN_PER_S
+                                   * (dev - FLAT_KEEP_DEADBAND_DEG)) * G["dt"])       # toe up: back off only
+            keep = fk[side]
+            G.setdefault("flat_keep_max", {})[side] = max(G.get("flat_keep_max", {}).get(side, 0.0), keep)
+        elif len(p) == 3 and p[2] == "up" and p[1] != side and A.get("up_flat"):
+            # flat foot of an up stage = the slider of the next slide: keep its rear wheel down (2026-12-31 01:45: in
+            # 2 L up the body rocked back then forward at s 0.55-0.75 as the L toe pad met the floor, the R heel rose
+            # 3.5 deg and stayed up -2.9 deg for 11 s; the R slide pre-check refused). Same law as flat_keep, on the
+            # same offset, so the next slide's flat_keep carries it on; also while the guard holds the progress
+            if fpw is not None:
+                dev = fpw - phi                           # heel up -> negative
+                if dev < -FLAT_KEEP_DEADBAND_DEG:
+                    fk[side] = min(FLAT_KEEP_LIMIT_DEG, fk[side] + min(FLAT_KEEP_MAX_RATE_DPS, FLAT_KEEP_GAIN_PER_S
+                                   * (-dev - FLAT_KEEP_DEADBAND_DEG)) * G["dt"])
+                elif dev > FLAT_KEEP_DEADBAND_DEG:
+                    fk[side] = max(0.0, fk[side] - min(FLAT_KEEP_MAX_RATE_DPS, FLAT_KEEP_GAIN_PER_S
+                                   * (dev - FLAT_KEEP_DEADBAND_DEG)) * G["dt"])
+            keep = fk[side]
+            G.setdefault("up_flat_max", {})[side] = max(G.get("up_flat_max", {}).get(side, 0.0), keep)
+        elif len(p) == 3 and p[2] == "slide" and p[1] == side and A.get("up_flat"):
+            keep = fk[side]                               # flat_keep off: hold what the up stage built, unchanged
+        elif len(p) == 3 and p[2] == "down" and p[1] != side and (A.get("flat_keep") or A.get("up_flat")):
+            keep = fk[side] * (1.0 - r(sl))               # faded out over the first 30 % of the next down stage
+        else:
+            fk[side] = keep = 0.0
+        hdn = adj.setdefault("heel_down", {"L": 0.0, "R": 0.0})
+        if len(p) == 3 and p[2] == "down" and A.get("heel_down"):
+            # both feet planned flat: from s >= HEEL_DOWN_FROM press a raised heel (rear wheel) back down by dorsiflexing
+            # that ankle (user 2026-12-31 01:3x: after R down the L rear wheel stayed slightly up, L -1.5 / R -2.0 deg,
+            # and the L up pre-check refused on the heel test)
+            if sl >= HEEL_DOWN_FROM and fpw is not None:
+                dev = fpw - phi                           # heel up -> negative
+                if dev < -HEEL_DOWN_DEADBAND_DEG:
+                    hdn[side] = min(HEEL_DOWN_LIMIT_DEG, hdn[side] + min(HEEL_DOWN_MAX_RATE_DPS, HEEL_DOWN_GAIN_PER_S
+                                    * (-dev - HEEL_DOWN_DEADBAND_DEG)) * G["dt"])
+                elif dev > HEEL_DOWN_DEADBAND_DEG:
+                    hdn[side] = max(0.0, hdn[side] - min(HEEL_DOWN_MAX_RATE_DPS, HEEL_DOWN_GAIN_PER_S
+                                    * (dev - HEEL_DOWN_DEADBAND_DEG)) * G["dt"])
+            heel = hdn[side]
+            G.setdefault("heel_down_max", {})[side] = max(G.get("heel_down_max", {}).get(side, 0.0), heel)
+        elif self._up_side(name) and not name.startswith("undo") and A.get("heel_down"):
+            heel = hdn[side] * (1.0 - r(sl))              # faded out over the first 30 % of the up stage
+        else:
+            hdn[side] = heel = 0.0
+        keep += heel                                      # logged with the slider flat-keep (same kind of offset)
+        flat = adj["pelvis"] + press + keep          # pelvis: same on both ankles; press: toe foot only; keep: slider / heel down
+        if meas is not None:
+            G.setdefault("toe_err", {})[side] = (ad + hov + flat) - meas   # vs the wanted goal (comp excluded)
+        if A["comp"] and not G["paused"] and meas is not None and w >= 0.999:
+            e = (ad + hov + flat) - meas
+            ex = abs(e) - COMP_DEADBAND_DEG
+            if ex > 0:
+                c = adj["comp"][side] + math.copysign(min(COMP_MAX_RATE_DPS, COMP_GAIN_PER_S * ex) * G["dt"], e)
+                lim = COMP_LIMIT_SIDE_DEG.get(side, COMP_LIMIT_DEG)
+                adj["comp"][side] = max(-lim, min(lim, c))
+        if not A["comp"]:
+            adj["comp"][side] = 0.0
+        comp = w * adj["comp"][side]
+        if side not in G["carry"]:
+            G["carry"][side] = adj["last_off"][side] - (comp + hov + flat)
+        fade = max(0.0, 1.0 - (t0 - G["t_wall0"]) / ASSIST_CARRY_S)
+        off = comp + hov + flat + G["carry"][side] * fade
+        adj["last_off"][side] = off
+        G.setdefault("fpw", {})[side] = fpw          # read by the down pull's toe-up guard next loop
+        G.setdefault("fpw_dev", {})[side] = None if fpw is None else fpw - phi   # vs the plan: heel-up guard
+        return {"off": off, "comp": comp, "hover": hov, "flat": flat, "press": press, "keep": keep, "foot_world": fpw}
 
     # --- moonwalk-ready pose (static path from ready_pose.py) ---
     def _tilt_change(self, C: dict) -> float | None:
@@ -1425,14 +2012,16 @@ class Controller:
                  f"deg/s), plan min static margin {P['min_margin_mm']:.1f} mm"
                  + ("" if C["g0"] else " — IMU not running: no tilt abort"))
 
-    def _path_build(self, label: str, S: list, T: float, tol_deg: float, where: str) -> dict | None:
+    def _path_build(self, label: str, S: list, T: float, tol_deg: float, where: str,
+                    off: dict | None = None) -> dict | None:
         """Checks the commanded pose against S[0]; builds the path-move dict (not started). Logs and returns None
         when refused. Gaps up to tol_deg are blended out over the first 10 % of the path."""
         worst, gap = 0.0, {}
         for side in "LR":
             for m, n in enumerate(("hip", "knee", "ankle")):
                 j = self.joint_by_name(f"{side}_{n}_pitch")
-                gap[(side, m)] = self.to_deg(j, self.cmd[j["id"]]) - S[0]["q"][side][m]
+                gap[(side, m)] = (self.to_deg(j, self.cmd[j["id"]]) - (off or {}).get(j["name"], 0.0)
+                                  - S[0]["q"][side][m])
                 worst = max(worst, abs(gap[(side, m)]))
         if worst > tol_deg:
             self.log(f"{label} refused: commanded pose is {worst:.1f} deg away from {where}")
@@ -1468,6 +2057,15 @@ class Controller:
         d = self.imu.get("data") if self.imu["ok"] else None
         C.update(t0=time.perf_counter(), g0=list(d["acc_g"]) if d else None,
                  date=dt.datetime.now().isoformat(timespec="seconds"))
+        if C.get("kind") == "slow":
+            C["guard"] = {"t_wall0": C["t0"], "t_prev": None, "s_prev": 0.0, "stage": None, "lean0": None,
+                          "lean_change": None, "max_abs_lean_change": 0.0, "paused": False, "pause_t": None,
+                          "calm_s": 0.0, "paused_s": 0.0, "events": [], "carry": {}, "dt": 0.0,
+                          "assist": dict(self.slow["assist"])}
+            K = C.get("cont")
+            bounds = ([0] + K["end_idx"]) if K else [0, len(C["samples"]) - 1]
+            C["a_peak"] = {L["names"][0][0]: [max(L["a"][a:b + 1]) for a, b in zip(bounds, bounds[1:])]
+                           for L in C["legs"]}
         self.coord = C
         for L in C["legs"]:
             for n, v in zip(L["names"], (L["h"][-1], L["k"][-1], L["a"][-1])):
@@ -1530,6 +2128,8 @@ class Controller:
         act, SL = c["action"], self.slow
         if act == "slow_plan":
             return
+        if act == "slow_assist":          # allowed any time; a running move keeps the values it started with
+            return self._slow_assist_set(c)
         if act == "slow_stop" and self.coord and self.coord.get("cont"):
             return self._slow_cont_stop()
         if act == "slow_stop":            # stop auto-continue after the current stage
@@ -1549,6 +2149,7 @@ class Controller:
             return
         prm = SL["params"]
         if act == "slow_enter":
+            self.slow["adj"] = self._assist_fresh()   # fresh compensation; the path start blends out any old offset
             C = self._path_build("slow gait: standing -> ready", P["ready_L"]["samples"], prm["stage_s"],
                                  READY_START_TOL_DEG, "the standing pose (run the stand test first)")
             if C:
@@ -1559,7 +2160,7 @@ class Controller:
                 return
             R = P["ready_L"] if SL["pos"] == 0 else P["ready_R"]
             C = self._path_build("slow gait: ready -> standing", R["samples"][::-1], prm["stage_s"], READY_BLEND_DEG,
-                                 "the ready pose")
+                                 "the ready pose", off=self._assist_off_by_joint())
             if C:
                 C.update(kind="slow", step="exit", next_pos=None, plan=P)
         elif act == "slow_next":
@@ -1568,10 +2169,22 @@ class Controller:
                 return
             k = SL["pos"]
             st = P["stages"][k]
+            if self._up_side(st["name"]) and SL["assist"].get("precheck") and self._slow_precheck(st["name"]):
+                SL["auto"], SL["next_t"] = 0, None
+                SL["state"] = f"holding before stage {st['name']} (pre-check refused)"
+                return
+            if st["slide"] and SL["assist"].get("precheck") and self._slide_precheck(st["name"]):
+                SL["auto"], SL["next_t"] = 0, None
+                SL["state"] = f"holding before stage {st['name']} (slide pre-check refused)"
+                return
+            if self._up_side(st["name"]):
+                SL["up_start"] = {"stage": st["name"], "lean": self._lean_now()}   # reference of the slide check
+                SL.setdefault("up_last", {})[self._up_side(st["name"])] = SL["up_start"]["lean"]   # down pull ref
             C = self._path_build(f"slow gait: stage {st['name']}", st["samples"], prm["stage_s"], READY_BLEND_DEG,
-                                 f"the start of stage {st['name']}")
+                                 f"the start of stage {st['name']}", off=self._assist_off_by_joint())
             if C:
                 C.update(kind="slow", step=st["name"], next_pos=(k + 1) % 6, plan=P)
+                C["precheck"] = SL["precheck"] if (self._up_side(st["name"]) or st["slide"]) else None
                 SL["auto"] = max(0, int(c.get("count", 1)) - 1)
         elif act == "slow_cont":
             C = self._slow_cont_build(c, P, prm)
@@ -1586,7 +2199,7 @@ class Controller:
                          "one-way wheels lock)")
                 return
             C = self._path_build(f"slow gait: undo {st['name']}", st["samples"][::-1], prm["stage_s"],
-                                 READY_BLEND_DEG, f"the end of stage {st['name']}")
+                                 READY_BLEND_DEG, f"the end of stage {st['name']}", off=self._assist_off_by_joint())
             if C:
                 C.update(kind="slow", step="undo " + st["name"], next_pos=k, plan=P)
                 SL["auto"] = 0
@@ -1603,10 +2216,124 @@ class Controller:
         self.log(f"{C['label']}: {C['total_deg']:.1f} deg in {C['T']:.0f} s (peak {C['speed_dps']:.1f} deg/s), "
                  f"planned min margin {smin:.1f} mm" + ("" if C["g0"] else " — IMU not running: no tilt abort"))
 
+    def _foot_world_now(self, side: str, lean: float | None) -> float | None:
+        """World pitch of one foot (toe up +) from the measured hip / knee / ankle and the IMU lean."""
+        js = [self.joint_by_name(f"{side}_{n}_pitch") for n in ("hip", "knee", "ankle")]
+        st = [self.state.get(j["id"], {}) for j in js]
+        if lean is None or not all(x.get("ok") for x in st):
+            return None
+        h, k, a = (self.to_deg(j, x["pos"]) for j, x in zip(js, st))
+        return -lean + h - k + a
+
+    def _lean_ref(self, up: str) -> tuple:
+        """Lean reference of the pre-check before "2 <up> up" (also the target of the down-stage pelvis pull)."""
+        other = "R" if up == "L" else "L"
+        mir = self.slow["up_lean"].get(other)   # 2026-12-29: the ready-pose lean moved 1.45 deg between sessions;
+        if mir is not None:                     # the mirrored up stage of this run is the better reference
+            return mir, f"the start of {other} up"
+        return self.slow["lean_ready"], "the ready pose"
+
+    def _slide_precheck(self, name: str) -> str | None:
+        """Before a slide: None if the pelvis lean is still within PRE_SLIDE_LEAN_DEG of the start of the up stage."""
+        lean = self._lean_now()
+        U = self.slow.get("up_start") or {}
+        ref = U.get("lean")
+        feet = {sd: self._foot_world_now(sd, lean) for sd in "LR"}
+        dl = None if lean is None or ref is None else lean - ref
+        r = {"stage": name, "lean_deg": lean, "lean_ready_deg": self.slow["lean_ready"], "ref_deg": ref,
+             "ref_name": f"the start of {U['stage']}" if U.get("stage") else "the start of the up stage",
+             "lean_vs_ready_deg": dl, "feet_deg": feet, "ok": False, "reason": None, "wall": time.strftime("%H:%M:%S")}
+        if lean is None:
+            r["reason"] = "IMU not running"
+        elif ref is None:
+            r["reason"] = None                  # no up stage run in this session (e.g. resumed): nothing to compare
+        elif abs(dl) > PRE_SLIDE_LEAN_DEG:
+            r["reason"] = (f"pelvis leans {dl:+.1f} deg vs {r['ref_name']} (beyond +-{PRE_SLIDE_LEAN_DEG:g}; "
+                           f"{'back' if dl < 0 else 'forward'})")
+        r["ok"] = r["reason"] is None
+        self.slow["precheck"] = {k: (round(v, 2) if isinstance(v, float) else
+                                     ({a: (None if b is None else round(b, 2)) for a, b in v.items()} if k == "feet_deg" else v))
+                                 for k, v in r.items()}
+        self.log(f"slow gait slide pre-check {name}: {'ok' if r['ok'] else 'REFUSED — ' + r['reason']} (lean "
+                 f"{'—' if dl is None else format(dl, '+.1f')} deg vs {r['ref_name']})"
+                 + ("" if r["ok"] else "; bring the pelvis back by hand or undo the up stage, or turn the pre-check off"))
+        return r["reason"]
+
+    def _slow_precheck(self, name: str) -> str | None:
+        """Before an "up" stage: None if the robot sits as at the ready pose, else the reason to refuse."""
+        lean = self._lean_now()
+        up = self._up_side(name)
+        mir = self.slow["up_lean"].get("R" if up == "L" else "L")
+        ref, ref_name = self._lean_ref(up)
+        feet = {sd: self._foot_world_now(sd, lean) for sd in "LR"}
+        # the pelvis offset is a deliberate plantarflexion of BOTH ankles (down pelvis pull); with the feet flat it is
+        # taken up by play, not by the heels (user 2026-12-30 00:53: rear wheels all down at -1.4 / -1.5 deg after a
+        # -2.1 deg pull), so the heel test discounts it
+        pel = min(0.0, self.slow["adj"].get("pelvis", 0.0)) if self.slow.get("adj") else 0.0
+        feet_raw, feet = feet, {sd: (None if v is None else v - pel) for sd, v in feet.items()}
+        dl = None if lean is None or ref is None else lean - ref
+        r = {"stage": name, "lean_deg": lean, "lean_ready_deg": self.slow["lean_ready"], "ref_deg": ref,
+             "ref_name": ref_name, "lean_vs_ready_deg": dl, "feet_deg": feet, "feet_raw_deg": feet_raw,
+             "pelvis_offset_deg": pel,
+             "ok": False, "reason": None, "wall": time.strftime("%H:%M:%S")}
+        if lean is None:
+            r["reason"] = "IMU not running"
+        elif ref is None:
+            r["reason"] = "no ready-pose lean reference (run Standing -> ready this session)"
+        elif dl > PRE_LEAN_FWD_DEG:
+            r["reason"] = f"pelvis leans {dl:+.1f} deg vs {ref_name} (> +{PRE_LEAN_FWD_DEG:g})"
+        else:
+            bad = [f"{sd} {v:+.1f}" for sd, v in feet.items() if v is not None and v < -PRE_HEEL_DEG]
+            if any(v is None for v in feet.values()):
+                r["reason"] = "a leg's servo reading is missing"
+            elif bad:
+                r["reason"] = f"heel already up ({', '.join(bad)} deg world pitch, < -{PRE_HEEL_DEG:g})"
+        r["ok"] = r["reason"] is None
+        if r["ok"] and up and lean is not None and mir is None:
+            self.slow["up_lean"][up] = lean     # first passing up stage of this side: reference for the other side
+        self.slow["precheck"] = {k: (round(v, 2) if isinstance(v, float) else
+                                     ({a: (None if b is None else round(b, 2)) for a, b in v.items()} if k in ("feet_deg", "feet_raw_deg") else v))
+                                 for k, v in r.items()}
+        fs = " / ".join(f"{sd} {'—' if v is None else format(v, '+.1f')}" for sd, v in feet.items())
+        self.log(f"slow gait pre-check {name}: {'ok' if r['ok'] else 'REFUSED — ' + r['reason']} (lean "
+                 f"{'—' if dl is None else format(dl, '+.1f')} deg vs {ref_name}, feet {fs} deg"
+                 + (f" after discounting the {pel:+.1f} deg pelvis offset" if pel else "") + ")"
+                 + ("" if r["ok"] else "; settle the robot back onto its rear wheels by hand, or turn the pre-check off"))
+        return r["reason"]
+
+    def _slow_assist_set(self, c: dict) -> None:
+        A = self.slow["assist"]
+        try:
+            for k in ("comp", "guard", "pelvis", "land", "precheck", "glide_pelvis", "hip_comp", "down_pelvis", "toe_press", "slow_mid", "slide_slow", "flat_keep", "heel_down", "up_flat"):
+                if k in c:
+                    A[k] = bool(c[k])
+            for k, (lo, hi) in SLOW_ASSIST_LIMITS.items():
+                if c.get(k) is not None:
+                    A[k] = max(lo, min(hi, float(c[k])))
+        except (TypeError, ValueError):
+            self.log("slow gait assists: bad value")
+            return
+        self.log(f"slow gait assists: hip comp at slide end {'on' if A.get('hip_comp') else 'off'}, glide pelvis hold {'on' if A.get('glide_pelvis') else 'off'}, pre-check before up {'on' if A.get('precheck') else 'off'}, toe landing {'on' if A.get('land') else 'off'}, pelvis-hold IMU loop {'on' if A['pelvis'] else 'off'}, ankle stop-short comp {'on' if A['comp'] else 'off'}, toe hover {A['hover_mm']:g} mm "
+                 f"in the up stages, IMU guard {'on, ' + format(A['guard_deg'], 'g') + ' deg' if A['guard'] else 'off'}"
+                 + (" (from the next move)" if self.coord and self.coord.get("kind") == "slow" else ""))
+
+    def _assist_off_by_joint(self) -> dict:
+        return {f"{sd}_ankle_pitch": v for sd, v in self.slow["adj"]["last_off"].items()}
+
     def _slow_cont_build(self, c: dict, P: dict, prm: dict) -> dict | None:
         SL = self.slow
         pos0 = SL["pos"]
-        if pos0 not in (0, 3):
+        lead = 0
+        if c.get("from_stand"):
+            if P.get("gait") != "glide":
+                self.log("continuous gait from standing: glide plan only")
+                return None
+            if pos0 is not None:
+                self.log("continuous glide from standing: the robot is not at the standing pose "
+                         "(finish with Ready -> standing first, or run it from this ready pose)")
+                return None
+            lead, pos0 = 1, 0                      # lead-in = the stand -> ready path (R glides back)
+        elif pos0 not in (0, 3):
             self.log("continuous gait: start from a ready pose (Standing -> ready, or after stage 3 / 6)")
             return None
         K = dict(SL["cont"])
@@ -1623,11 +2350,11 @@ class Controller:
         SL["cont"] = K
         n = int(round(K["cycles"] * 6))            # a multiple of 3: ends at a ready pose
         Ts = prm["stage_s"]
+        seq = ([("0 R glide", P["ready_L"]["samples"])] if lead else []) + [
+            (P["stages"][(pos0 + m) % 6]["name"], P["stages"][(pos0 + m) % 6]["samples"]) for m in range(n)]
         S, u, end_idx, names = [], [], [], []
-        for m in range(n):
-            st = P["stages"][(pos0 + m) % 6]
-            smp = st["samples"] if m == 0 else st["samples"][1:]   # each stage starts with the previous one's end
-            full = st["samples"]
+        for m, (nm, full) in enumerate(seq):
+            smp = full if m == 0 else full[1:]   # each stage starts with the previous one's end
             arc = [0.0]
             for a, b in zip(full, full[1:]):
                 arc.append(arc[-1] + max(abs(b["q"][sd][i] - a["q"][sd][i]) for sd in "LR" for i in range(3)))
@@ -1637,34 +2364,42 @@ class Controller:
             S += smp
             u += [m + v for v in fr]
             end_idx.append(len(S) - 1)
-            names.append(st["name"])
-        C = self._path_build(f"continuous slow gait: {K['cycles']:g} cycles", S, n * Ts, READY_BLEND_DEG,
-                             f"the start of stage {names[0]}")
+            names.append(nm)
+        if lead:
+            self.slow["adj"] = self._assist_fresh()
+        C = self._path_build(f"continuous {'glide' if P.get('gait') == 'glide' else 'slow gait'}: {K['cycles']:g} cycles"
+                             + (" from standing" if lead else ""), S, len(seq) * Ts,
+                             READY_START_TOL_DEG if lead else READY_BLEND_DEG,
+                             "the standing pose (run the stand test first)" if lead else f"the start of stage {names[0]}",
+                             off=None if lead else self._assist_off_by_joint())
         if not C:
             return None
         alpha = K["junction"]
         peak_f = max((1 - alpha) * 1.875 + alpha, 1.0)
         stage_deg = []   # joint-path length of each stage (deg, largest joint)
-        for m in range(n):
-            st = P["stages"][(pos0 + m) % 6]["samples"]
+        for nm, st in seq:
             stage_deg.append(sum(max(abs(b["q"][sd][i] - a["q"][sd][i]) for sd in "LR" for i in range(3))
                                  for a, b in zip(st, st[1:])))
         peak = peak_f * max(stage_deg) / Ts
         if peak > READY_MAX_PEAK_DPS:
             self.log(f"continuous gait refused: {Ts:g} s per stage needs {peak:.0f} deg/s peak (> {READY_MAX_PEAK_DPS:.0f})")
             return None
-        C.update(u=u, speed_dps=peak, kind="slow", step=f"continuous {n} stages", plan=P,
-                 cont={"pos0": pos0, "n": n, "n_end": n, "Ts": Ts, "alpha": alpha, "end_idx": end_idx,
-                       "names": names, "k": 0, "stop_requested": False})
+        if lead:
+            SL["done"] = []
+        C.update(u=u, speed_dps=peak, kind="slow", step=f"continuous {n} stages" + (" from standing" if lead else ""),
+                 plan=P, cont={"pos0": pos0, "n": len(seq), "n_end": len(seq), "Ts": Ts, "alpha": alpha,
+                               "end_idx": end_idx, "names": names, "k": 0, "stop_requested": False, "lead": lead})
         return C
 
     def _slow_cont_join(self, C: dict, k: int) -> None:
         """Called once when the continuous run enters stage k (k > previous)."""
         K, SL = C["cont"], self.slow
+        ld = K.get("lead", 0)
         for m in range(K["k"], k):
-            SL["done"].append(K["names"][m])
+            if m >= ld:
+                SL["done"].append(K["names"][m])
         K["k"] = k
-        SL["pos"] = (K["pos0"] + k) % 6   # stage now running (for the display; None again on abort)
+        SL["pos"] = (K["pos0"] + k - ld) % 6 if k >= ld else None   # stage now running (display; None on abort)
         SL["state"] = f"moving: continuous, stage {K['names'][k]} ({k + 1}/{K['n_end']})"
         d = self.imu.get("data") if self.imu["ok"] else None
         if d:
@@ -1674,7 +2409,8 @@ class Controller:
         C = self.coord
         K = C["cont"]
         k = K["k"]
-        m = next(m for m in range(k + 1, K["n"] + 1) if (K["pos0"] + m) % 3 == 0)
+        ld = K.get("lead", 0)
+        m = next(m for m in range(max(k + 1, ld), K["n"] + 1) if (K["pos0"] + m - ld) % 3 == 0)
         if m < K["n_end"]:
             K["n_end"], K["stop_requested"] = m, True
             self.log(f"continuous gait: stopping at the ready pose after stage {K['names'][m - 1]} "
@@ -1686,11 +2422,14 @@ class Controller:
         SL = self.slow
         if C.get("cont"):
             K = C["cont"]
-            SL["done"].append(K["names"][K["n_end"] - 1])
-            C["next_pos"] = (K["pos0"] + K["n_end"]) % 6
+            ld = K.get("lead", 0)
+            if K["n_end"] - 1 >= ld:
+                SL["done"].append(K["names"][K["n_end"] - 1])
+            C["next_pos"] = (K["pos0"] + K["n_end"] - ld) % 6
             SL["pos"] = C["next_pos"]
             SL["state"] = f"holding before stage {C['plan']['stages'][SL['pos']]['name']}"
             self._save_slow(C, "done")
+            self._hold_start(C)
             self.log(f"{C['label']}: {K['n_end']} stages done, holding at the ready pose")
             return
         SL["pos"] = C["next_pos"]
@@ -1701,9 +2440,21 @@ class Controller:
             SL["done"].append(C["step"])
         if C["step"] == "exit":
             SL["done"] = []
+            SL["lean_ready"] = None
+            SL["up_lean"] = {}
+            SL["up_start"] = None
+            SL["up_last"] = {}
+        if C["step"] == "enter":                 # lean reference for the pre-check
+            SL["lean_ready"] = self._lean_now()
+            SL["up_lean"] = {}
+            SL["up_start"] = None
+            SL["up_last"] = {}
+            self.log("slow gait: ready-pose lean " + ("— (IMU not running)" if SL["lean_ready"] is None
+                                                      else f"{SL['lean_ready']:+.2f} deg") + " (pre-check reference)")
         SL["state"] = ("standing" if SL["pos"] is None else
                        f"holding before stage {C['plan']['stages'][SL['pos']]['name']}")
         self._save_slow(C, "done")
+        self._hold_start(C)
         self.log(f"{C['label']}: done, holding")
         if SL["auto"] > 0 and SL["pos"] is not None:
             SL["next_t"] = time.perf_counter() + SL["params"]["pause_s"]
@@ -1734,17 +2485,43 @@ class Controller:
         res = {"step": C["step"], "outcome": outcome, "ran_s": rows[-1]["t_s"] if rows else 0, "duration_s": C["T"],
                "peak_joint_dps": round(C["speed_dps"], 2), "planned_min_margin_mm": min(o["margin_mm"] for o in C["samples"]),
                "joints": per, "max_imu_tilt_change_deg": round(max(tilts), 2) if tilts else None}
+        if "guard" in C:
+            G = C["guard"]
+            def mx(col):
+                v = [abs(r[col]) for r in rows if r.get(col) is not None]
+                return round(max(v), 3) if v else None
+            res["assist"] = {"settings": G["assist"], "toe_lever_mm": TOE_LEVER_MM,
+                             "max_abs_comp_deg": {sd: mx(f"{sd}_ankle_pitch_comp_deg") for sd in "LR"},
+                             "max_hover_deg": {sd: mx(f"{sd}_ankle_pitch_hover_deg") for sd in "LR"},
+                             "max_abs_pelvis_hold_deg": mx("L_ankle_pitch_pelvis_hold_deg"),
+                             "max_abs_toe_press_deg": {sd: mx(f"{sd}_ankle_pitch_toe_press_deg") for sd in "LR"},
+                             "max_abs_lean_change_deg": round(G["max_abs_lean_change"], 2),
+                             "guard_events": G["events"], "paused_s": round(G["paused_s"], 2),
+                             "precheck": C.get("precheck"), "lean_ready_deg": self.slow["lean_ready"],
+                             "landings": G.get("landings", []),
+                             "hip_comp_released": G.get("hip_release", []),
+                             "slow_mid_extra_s": round(G.get("slowmo_s", 0.0), 2),
+                             "slide_slow_extra_s": round(G.get("slideslow_s", 0.0), 2),
+                             "slide_pelvis_fade_from_deg": G.get("slide_fade_from"),
+                             "max_flat_keep_deg": {k: round(v, 2) for k, v in G.get("flat_keep_max", {}).items()},
+                             "max_heel_down_deg": {k: round(v, 2) for k, v in G.get("heel_down_max", {}).items()},
+                             "max_up_flat_deg": {k: round(v, 2) for k, v in G.get("up_flat_max", {}).items()},
+                             "down_pelvis_ref": G.get("down_ref"),
+                             "wall_s": rows[-1].get("wall_s") if rows else 0}
+            res["max_abs_err_deg_note"] = "error = reading - planned target (the goal sent includes the assist offset)"
         if C.get("cont"):
             K = C["cont"]
             res["continuous"] = {"stages_planned": K["n"], "stages_run_to": K["n_end"], "stage_s": K["Ts"],
                                  "junction_speed": K["alpha"], "start_pos": K["pos0"],
+                                 "from_standing": bool(K.get("lead")),
                                  "stage_reached": K["names"][K["k"]], "stopped_early": K["stop_requested"]}
         (out / "summary.json").write_text(json.dumps({
             "date": C["date"], "step": C["step"],
             "conditions": {"supply": "bench PSU via buck module", "servo_pid": "factory (mode 4, P/D 32/40)",
                            "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
                            "error": "measured - target of the same loop (target leads by one loop)"},
-            "plan": {k: P[k] for k in ("D", "theta", "H", "toe_on_axle", "min_margin_mm", "ranges", "max_tau_nm")},
+            "plan": {k: P.get(k) for k in ("gait", "play_model", "D", "theta", "H", "toe_on_axle", "min_margin_mm", "ranges", "max_tau_nm",
+                                           "play_deg", "n")},
             "result": res}, indent=2))
         res["path"] = rel(out)
         self.slow["last"] = res
@@ -2124,6 +2901,7 @@ class Controller:
                 self._sag_step(t0)
                 self._coord_step(t0)
                 self._slow_step(t0)
+                self._hold_tick(t0)
                 self._zero_step()
                 self._test_step(t0)
                 self._gait_step(t0)
@@ -2526,18 +3304,29 @@ class Controller:
             o = S[C["cur_idx"]] if "cur_idx" in C else S[min(len(S) - 1, int(round(s * (len(S) - 1))))]
             cur = {"label": C["label"], "progress": round(s, 3), "T": C["T"], "peak_dps": round(C["speed_dps"], 1),
                    "margin_mm": o["margin_mm"], "contacts": o["contacts"], "tilt_change_deg": self._tilt_change(C)}
+            if "guard" in C:
+                G, adj = C["guard"], SL["adj"]
+                cur["assist"] = {"stage": G["stage"], "lean_change_deg": G["lean_change"], "paused": G["paused"],
+                                 "events": len(G["events"]), "paused_s": round(G["paused_s"], 1),
+                                 "offset_deg": {k: round(v, 2) for k, v in adj["last_off"].items()},
+                                 "comp_deg": {k: round(v, 2) for k, v in adj["comp"].items()},
+                                 "press_deg": {k: round(v, 2) for k, v in adj.get("press", {"L": 0.0, "R": 0.0}).items()},
+                                 "pelvis_deg": round(adj["pelvis"], 2),
+                                 "pelvis_err_deg": None if G.get("pelvis_err") is None else round(G["pelvis_err"], 2),
+                                 "landing": bool(G.get("land")) and not G["land"]["done"], "progress_rate": round(G.get("rate_k", 1.0), 2),
+                                 "backoff_deg": {k: round(v, 2) for k, v in adj["backoff"].items()}}
             if C.get("cont"):
                 K = C["cont"]
                 cur["cont"] = {"stage": K["names"][K["k"]], "k": K["k"] + 1, "n_end": K["n_end"], "n": K["n"],
                                "Ts": K["Ts"], "junction": K["alpha"], "stopping": K["stop_requested"]}
         plan = None if not P else {
-            "D": P["D"], "theta": P["theta"], "H": P["H"], "min_margin_mm": P["min_margin_mm"], "ranges": P["ranges"],
-            "toe_model": SLOW_TOE_MODELS[{"both": "both", False: "pad", True: "axle"}[P["toe_on_axle"]]],
+            "gait": P.get("gait", "moonwalk"), "play_model": P.get("play_model"), "play_deg": P.get("play_deg"), "D": P["D"], "theta": P["theta"], "H": P["H"], "min_margin_mm": P["min_margin_mm"], "ranges": P["ranges"],
+            "toe_model": SLOW_TOE_MODELS[{"pad_only": "pad_only", "all": "all", "both": "both", False: "pad", True: "axle"}[P["toe_on_axle"]]],
             "max_tau_nm": P["max_tau_nm"], "back_per_cycle_mm": P["back_per_cycle_mm"],
             "stages": [{"name": st["name"], "slide": st["slide"], "min_margin_mm": st["min_margin_mm"],
                         "max_tau_nm": st["max_tau_nm"]} for st in P["stages"]]}
         return {"state": SL["state"], "pos": SL["pos"], "auto": SL["auto"], "params": SL["params"],
-                "limits": SLOW_LIMITS, "plan": plan, "cont": SL["cont"], "junctions": SLOW_CONT_JUNCTIONS, "preview_error": SL["preview_error"], "current": cur,
+                "limits": SLOW_LIMITS, "plan": plan, "assist": SL["assist"], "precheck": SL["precheck"], "lean_ready": SL["lean_ready"], "cont": SL["cont"], "junctions": SLOW_CONT_JUNCTIONS, "preview_error": SL["preview_error"], "current": cur,
                 "done": SL["done"][-12:], "n_done": len(SL["done"]), "last": SL["last"],
                 "waiting_s": None if SL["next_t"] is None else max(0.0, SL["next_t"] - time.perf_counter())}
 
@@ -2658,21 +3447,53 @@ def make_handler(ctl: Controller):
                             prm[k] = max(lo, min(hi, float(cmd[k])))
                     if cmd.get("toe_model") in SLOW_TOE_MODELS:
                         prm["toe_model"] = cmd["toe_model"]
-                    tm = {"both": "both", "pad": False, "axle": True}[prm["toe_model"]]
-                    geom = (prm["D"], prm["theta"], prm["H"], tm)
+                    if cmd.get("gait") in ("moonwalk", "glide"):
+                        prm["gait"] = cmd["gait"]
+                    if cmd.get("play_model") in SLOW_PLAY_MODELS:
+                        prm["play_model"] = cmd["play_model"]
+                    glide = prm.get("gait") == "glide"
+                    pm = prm.get("play_model", SLOW_PLAY_DEFAULT)
+                    if pm == "mix" and glide:
+                        pm = prm["play_model"] = "sym1"   # the glide has no up stages to mix
+                    play = SLOW_PLAY_MODELS[pm][0]
+                    tm = {"pad_only": "pad_only", "all": "all", "both": "both", "pad": False, "axle": True}[prm["toe_model"]]
+                    geom = (prm.get("gait", "moonwalk"), prm["D"], 0.0 if glide else prm["theta"], prm["H"], tm, pm)
                     P = ctl.slow["plan"]
-                    if not P or (P["D"], P["theta"], P["H"], P["toe_on_axle"]) != geom:
+                    if not P or (P.get("gait", "moonwalk"), P["D"], P["theta"], P["H"], P["toe_on_axle"],
+                                 P.get("play_model")) != geom:
                         if ctl.slow["pos"] is not None or ctl.coord:
                             ctl.log("slow gait: the step geometry cannot change mid-gait (go back to standing first); "
                                     "only stage / pause times were updated")
                             if P:
                                 prm["D"], prm["theta"], prm["H"] = P["D"], P["theta"], P["H"]
-                                prm["toe_model"] = {"both": "both", False: "pad", True: "axle"}[P["toe_on_axle"]]
+                                prm["toe_model"] = {"pad_only": "pad_only", "all": "all", "both": "both", False: "pad", True: "axle"}[P["toe_on_axle"]]
+                                prm["gait"] = P.get("gait", "moonwalk")
+                                prm["play_model"] = P.get("play_model", SLOW_PLAY_DEFAULT)
                         else:
-                            P = slow_build_plan(prm["D"], prm["theta"], prm["H"], toe_on_axle=tm)
+                            with PLAN_LOCK:
+                                old_play = static_model.PLAY_DEG
+                                static_model.PLAY_DEG = play if play is not None else old_play
+                                try:
+                                    if glide:
+                                        P = slow_build_glide_plan(prm["D"], prm["H"], n=SLOW_PLAN_N, toe_on_axle=tm)
+                                    elif pm == "mix":
+                                        P = slow_build_mixed_plan(prm["D"], prm["theta"], prm["H"], n=SLOW_PLAN_N,
+                                                                  toe_on_axle=tm, play_a=SLOW_PLAY_MODELS[MIX_PLAY_A][0],
+                                                                  play_b=SLOW_PLAY_MODELS[MIX_PLAY_B][0])
+                                    else:
+                                        P = slow_build_plan(prm["D"], prm["theta"], prm["H"], n=SLOW_PLAN_N,
+                                                            toe_on_axle=tm)
+                                finally:
+                                    static_model.PLAY_DEG = old_play
+                            P.setdefault("gait", "moonwalk")
+                            P.update(play_deg=(list(play) if play is not None else
+                                               ["R-up half " + ",".join(f"{v:g}" for v in SLOW_PLAY_MODELS[MIX_PLAY_A][0]),
+                                                "L-up half " + ",".join(f"{v:g}" for v in SLOW_PLAY_MODELS[MIX_PLAY_B][0])]),
+                                     play_model=pm, n=SLOW_PLAN_N)
                     ctl.slow.update(plan=P, preview_error=None, params=prm)
-                    ctl.log(f"slow gait plan ({SLOW_TOE_MODELS[prm['toe_model']]}): step {prm['D']:g} mm, "
-                            f"toe {prm['theta']:g} deg, hip {prm['H']:g} mm, "
+                    ctl.log(f"slow gait plan ({'GLIDE wheel test, both feet flat' if P.get('gait') == 'glide' else SLOW_TOE_MODELS[prm['toe_model']]}): step {prm['D']:g} mm, "
+                            f"toe {0 if P.get('gait') == 'glide' else prm['theta']:g} deg, hip {prm['H']:g} mm, "
+                            f"play model {SLOW_PLAY_MODELS[P.get('play_model', SLOW_PLAY_DEFAULT)][1]}, "
                             f"min margin {P['min_margin_mm']:.1f} mm, {prm['stage_s']:g} s per stage")
                 except (ValueError, TypeError) as e:
                     ctl.slow.update(preview_error=str(e))

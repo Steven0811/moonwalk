@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-26T00:58:39",
+  "step": "2 R up",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "D": 35.0,
+    "theta": 14.0,
+    "H": 172.0,
+    "toe_on_axle": "both",
+    "min_margin_mm": 7.47,
+    "ranges": {
+      "hip": [
+        5.6,
+        30.1
+      ],
+      "knee": [
+        29.5,
+        47.1
+      ],
+      "ankle": [
+        -1.1,
+        26.0
+      ]
+    },
+    "max_tau_nm": 0.091
+  },
+  "result": {
+    "step": "2 R up",
+    "outcome": "aborted: IMU guard: lean change -8.0 deg (> 8) in 2 R up",
+    "ran_s": 13.2521,
+    "duration_s": 20.0,
+    "peak_joint_dps": 2.32,
+    "planned_min_margin_mm": 7.47,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 0.756,
+        "max_temp_C": 29
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 1.482,
+        "max_temp_C": 31
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 5.361,
+        "max_temp_C": 36
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 0.796,
+        "max_temp_C": 30
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 0.938,
+        "max_temp_C": 31
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 7.363,
+        "max_temp_C": 31
+      }
+    },
+    "max_imu_tilt_change_deg": 8.43,
+    "assist": {
+      "settings": {
+        "comp": true,
+        "hover_mm": 1.0,
+        "guard": true,
+        "guard_deg": 3.0,
+        "pelvis": true
+      },
+      "toe_lever_mm": 33.0,
+      "max_abs_comp_deg": {
+        "L": 2.604,
+        "R": 1.666
+      },
+      "max_hover_deg": {
+        "L": 0.0,
+        "R": 3.736
+      },
+      "max_abs_pelvis_hold_deg": 5.0,
+      "max_abs_lean_change_deg": 8.04,
+      "guard_events": [
+        {
+          "stage": "2 R up",
+          "t_s": 11.1,
+          "lean_change_deg": -3.04,
+          "backoff_deg": 1.0
+        },
+        {
+          "stage": "2 R up",
+          "t_s": 14.64,
+          "lean_change_deg": -5.26,
+          "backoff_deg": 2.0
+        },
+        {
+          "stage": "2 R up",
+          "t_s": 17.92,
+          "lean_change_deg": -7.38,
+          "backoff_deg": 2.0
+        }
+      ],
+      "paused_s": 4.77,
+      "wall_s": 18.0243
+    },
+    "max_abs_err_deg_note": "error = reading - planned target (the goal sent includes the assist offset)"
+  }
+}
