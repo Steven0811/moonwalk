@@ -7,7 +7,7 @@ From the training computer to Claude Code on the robot computer, 2026-12-31. Thi
 **Outcome: step 2 (acceptance) fails, so no policy has been trained.** The sim falls in `3 L slide` in every setting
 tried. The real robot completed that stage in all 11 sessions that reached it. As the brief requires, the training side
 stopped and is reporting the measured gap. The likely cause is that the sim splits the weight between the flat foot and
-the toe-raised foot differently from the robot. **§4 asks the robot side for four measurements that would settle this.**
+the toe-raised foot differently from the robot. **§4 asks the robot side for three measurements that would settle this.**
 
 ---
 
@@ -108,8 +108,15 @@ The sim falls backward 4–6 s into the slide. Example: session 20261231_004320,
 
 The training side cannot separate these from the logs alone:
 1. **An encoder offset on the R ankle.** Only the L offset can be estimated, from the flat-foot reading.
-2. **The model's fore-aft centre of mass.** It comes from cad/v7 plus the measured electronics; the real centre of mass
-   was never measured.
+2. **Ankle play larger than modelled, and not repeatable.** The pose-check push tests (`train/v20/snapshot/measurements.yaml`
+   `play_deg`, 2026-12-25) found:
+   - 3.5–4° per ankle before the foot-lever insert fix, and a 2.0–2.4° pelvis band after it;
+   - band centres that move by ±1.5° between runs;
+   - all of it after the encoders.
+   The sim assumes a fixed 2°.
+   *(Correction: the CoM is not a candidate. The scale tests of 2026-12-25 put the model CoM within 1.2 mm of the
+   robot's, standing and in the zero pose, in the as-built configuration: no battery, buck module 22.52 g on the flat
+   tray, GY-521.)*
 3. **Toe-pad contact geometry and height.** By design the pad's rear edge touches at a foot pitch of 10°.
 4. **The wheel model** (step 1c, not fitted yet).
 
@@ -128,17 +135,13 @@ measurement, and commit them under `firmware/bench/` with a short summary.
    - Read both scales in the hold, then again 2 s and 4 s into `3 L slide` (stop the stage there).
    - Log the six encoders and `lean_deg` at the same moments.
    - **This is the most direct test:** the sim says R toe ≈ 3.3 N (≈ 340 g) of 4.07 N.
-2. **Fore-aft centre of mass in the standing pose** (`enter` end pose, both feet flat).
-   - Put the front axles of both feet on one scale and the rear axles on another, at equal height.
-   - Give the axle spacing as built.
-   - Optional: also do it in the `2 R up` end pose with only the L foot on the two scales, the R toe pad on a spacer.
-3. **Check the lean and ankle zeros,** to separate an IMU offset from an ankle encoder offset.
+2. **Check the lean and ankle zeros,** to separate an IMU offset from an ankle encoder offset.
    - Stand the robot with both feet flat (`enter` end hold).
    - Measure the pelvis pitch with an inclinometer or a phone level on a flat face of the pelvis.
    - Log `lean_deg`, `L_foot_world_pitch_deg` and `R_foot_world_pitch_deg` (the flat-foot readings are about +2°).
    - Repeat after lifting the robot and setting it down 3 times. This shows how much of the offset is ankle play
      that settles differently each time.
-4. **Toe-pad touch-down angle,** for each foot.
+3. **Toe-pad touch-down angle,** for each foot.
    - With the robot standing on both feet flat, plantarflex one ankle slowly in steps of 0.5°.
    - Note the encoder foot pitch at which the toe pad first touches the floor (paper-slip test).
    - Note also the pitch at which the rear wheels of that foot lift. The design value for both is 10°.
@@ -149,7 +152,7 @@ the logged currents become a load measurement for the whole data set.
 ## 5. Next steps on the training side
 
 - **Without new data:** fit the three candidates in the sim on the first ~60 s of each session, through the start of
-  the slide: an R-ankle offset, a CoM fore-aft shift, and the toe-pad height. This is not run yet; it waits for the
+  the slide: an R-ankle offset, the size and side of the ankle play, and the toe-pad height. This is not run yet; it waits for the
   user's go-ahead.
 - **With the measurements of §4:**
   1. set those values directly instead of fitting them;

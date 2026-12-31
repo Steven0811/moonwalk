@@ -67,8 +67,16 @@ falls while settling in 014353.
   a command of 19.9° (held back toward plantarflexion); sim (offset 1) 21.6° (pushed past the command toward
   dorsiflexion).
 - So the sim splits the weight between the flat L foot and the R toe pad differently from the robot. Candidate
-  causes, not separated yet: an R-ankle encoder offset (only the L one is estimated, from the flat-foot reading), the
-  CoM fore-aft position of the snapshot, the toe-pad contact geometry and height, and the wheel model of step 1c.
+  causes, not separated yet:
+  - an R-ankle encoder offset (only the L one is estimated, from the flat-foot reading);
+  - ankle play larger than the fixed 2° of the sim and not repeatable. `snapshot/measurements.yaml` `play_deg`
+    gives 3.5–4° per ankle before the insert fix, a 2.0–2.4° band after it, and centres that move ±1.5°, all
+    after the encoders;
+  - the toe-pad contact geometry and height;
+  - the wheel model of step 1c.
+
+  The CoM is not a candidate: the 2026-12-25 scale tests put the model CoM within 1.2 mm of the robot's, in the
+  as-built configuration (no battery, buck module on the flat tray).
   The logged servo currents (`_current_unverified`, sign-magnitude raw counts) are uncalibrated and too noisy to
   measure the split.
 
