@@ -1,0 +1,32 @@
+{
+  "after": "3 R slide",
+  "date": "2027-01-02T01:23:23",
+  "duration_s": 11.532,
+  "lean_deg": {
+    "start": -2.834,
+    "end": -2.941,
+    "min": -2.976,
+    "max": -2.834
+  },
+  "lean_change_deg": -0.107,
+  "foot_world_pitch_deg": {
+    "L": {
+      "start": -14.041,
+      "end": -13.934,
+      "min": -14.041
+    },
+    "R": {
+      "start": 2.922,
+      "end": 3.029,
+      "min": 2.922
+    }
+  },
+  "joint_meas_change_deg": {
+    "R_hip_pitch": 0.0,
+    "R_knee_pitch": 0.0,
+    "R_ankle_pitch": 0.0,
+    "L_hip_pitch": 0.0,
+    "L_knee_pitch": 0.0,
+    "L_ankle_pitch": 0.0
+  }
+}

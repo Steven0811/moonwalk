@@ -142,12 +142,12 @@
     stage 3 or 6). Space = STOP (torque off — hold the robot).</p>
   <div class="row">
     <label>step <input type="number" id="slD" autocomplete="off" value="40" min="20" max="40" step="5"> mm</label>
-    <label>toe <input type="number" id="slTh" autocomplete="off" value="10" min="10" max="18" step="1"> °</label>
+    <label>toe <input type="number" id="slTh" autocomplete="off" value="18" min="10" max="18" step="1"> °</label>
     <label>hip <input type="number" id="slH" autocomplete="off" value="174" min="170" max="176" step="1"> mm</label>
-    <label>per stage <input type="number" id="slT" value="20" min="8" max="180" step="2"> s</label>
+    <label>per stage <input type="number" id="slT" autocomplete="off" value="8" min="8" max="180" step="2"> s</label>
     <label>pause <input type="number" id="slP" value="2" min="0" max="30" step="1"> s</label>
     <label>toe support model <select id="slModel"><option value="both" selected>robust (pad and front axle) (default)</option><option value="all">robust + toe pad alone</option><option value="pad_only">toe pad alone, front wheel lifted (not robust: every L slide planned with it tipped forward, 2026-12-31)</option><option value="pad">toe pad (cad)</option><option value="axle">front axle only</option></select></label>
-    <label>play model <select id="slPlay" autocomplete="off"><option value="mix" selected>mixed: R-up half 0…+3°, L-up half 0…+2° (default)</option><option value="mid">body back 0…+2°</option><option value="sym1">symmetric ±1°</option><option value="back3">body back 0…+3° (old)</option><option value="none">none (nominal)</option></select></label>
+    <label>play model <select id="slPlay" autocomplete="off"><option value="mix">mixed: R-up half 0…+3°, L-up half 0…+2°</option><option value="mix2">mixed 2: R-up half 0…+2°, L-up half ±1° (epoch C)</option><option value="mix3">mixed 3: R-up half 0…+2°, L-up half 0…−2° (epoch C)</option><option value="mix4" selected>mixed 4 (default): as mixed 3, but R slide from the 0…+2° plan (pelvis ~8 mm forward by s 0.35)</option><option value="mid">body back 0…+2°</option><option value="sym1">symmetric ±1°</option><option value="back3">body back 0…+3° (old)</option><option value="none">none (nominal)</option></select></label>
     <button id="slPlan">Plan</button><span class="note">default 40 / 10 / 174, play mixed</span>
   </div>
   <div class="row">
@@ -173,12 +173,17 @@
     <label><input type="checkbox" id="slPelvis" autocomplete="off"> IMU: hold pelvis lean with both ankles (in “up”)</label>
     <label><input type="checkbox" id="slComp" checked> ankle stop-short comp (≤ 4°)</label>
     <label><input type="checkbox" id="slHip" checked autocomplete="off"> hip stop-short comp at the end of each slide (last 20 %; released if the lean moves &gt; 1°)</label>
-    <label><input type="checkbox" id="slSlowMid" checked autocomplete="off"> slow “3 R slide” 3× over s 0.4–0.7 (the R-slide tip-back window)</label>
+    <label><input type="checkbox" id="slSlowMid" checked autocomplete="off"> slow “3 R slide” 3× over s 0.4–0.7 (the R-slide tip-back window) and “2 L up” 3× over s 0.45–0.80 (the L-up rock-back / rebound window)</label>
     <label><input type="checkbox" id="slHeelDown" checked autocomplete="off"> press a raised heel down at the end of each “down” (from s 0.7, heel up &gt; 0.75° → dorsiflex that ankle, ≤ 1°/s, ≤ 3°; faded out in the next “up”)</label>
     <label><input type="checkbox" id="slUpFlat" checked autocomplete="off"> keep the flat foot of each “up” down (heel up &gt; 0.75° → dorsiflex that ankle, ≤ 1°/s, ≤ 3°, also while the guard pauses; carried into the next “slide” as that foot’s flat keep, faded out in the next “down”)</label>
+    <label><input type="checkbox" id="slUpBack" checked autocomplete="off"> up back: in each “up”, pelvis &gt; 0.75° forward of the stage start → plantarflex both ankles (body turns back), ≤ 1°/s, ≤ 2.5°; forward only; faded out in the next “slide”</label>
+    <label><input type="checkbox" id="slSlideFwd" checked autocomplete="off"> R slide forward: in “3 R slide” both ankles dorsiflex <input type="number" id="slSlideFwdDeg" value="1.0" min="0" max="2" step="0.25" autocomplete="off">° (1.5° ≈ body 4–5 mm forward), ramped in over s 0.20–0.40, out over s 0.8–1.0</label>
+    <label><input type="checkbox" id="slLupBack" checked autocomplete="off"> L up back: in “2 L up” both ankles plantarflex <input type="number" id="slLupBackDeg" value="1.5" min="0" max="3" step="0.25" autocomplete="off">° (body back) from s 0.30 to 0.55, held, faded over the R slide toe landing; the R slide pre-check discounts it</label>
+    <label><input type="checkbox" id="slRupBack" checked autocomplete="off"> R up back: in “2 R up” both ankles plantarflex <input type="number" id="slRupBackDeg" value="1.0" min="0" max="3" step="0.25" autocomplete="off">° (body back) from s 0.30 to 0.55, held, faded over the L slide toe landing; the L slide pre-check discounts it</label>
+    <label><input type="checkbox" id="slLtoeBias" checked autocomplete="off"> L toe bias: while the L foot is the toe foot the L ankle goal dorsiflexes <input type="number" id="slLtoeBiasDeg" value="1.25" min="0" max="3" step="0.25" autocomplete="off">° (stops it pushing the toe into the floor): in over s 0.45–0.75 of “2 L up”, held in “3 R slide”, out over s 0–0.5 of “1 L down”</label>
     <label><input type="checkbox" id="slFlatKeep" checked autocomplete="off"> keep the sliding foot flat in each “slide” (heel up &gt; 0.75° → dorsiflex that ankle, ≤ 1°/s, ≤ 3°; faded out in the next “down”)</label>
     <label><input type="checkbox" id="slSlideSlow" checked autocomplete="off"> run every “slide” 2.5× slower (8 s → 20 s; the 8 s slides jerked and tipped forward)</label>
-    <label><input type="checkbox" id="slPress" checked autocomplete="off"> toe press in each slide (support foot to −11° world pitch, or to the plan’s toe angle if larger, extra plantarflexion ≤ 4°)</label>
+    <label><input type="checkbox" id="slPress" checked autocomplete="off"> toe press in each slide (support foot to −11° world pitch, or to the plan’s toe angle if larger, extra plantarflexion ≤ 4°; paused and relaxed while the body leans more than 0.5° back of the ready lean)</label>
     <label><input type="checkbox" id="slDown" checked autocomplete="off"> IMU: in “down” (last 30 %), pull the pelvis lean back to the other side’s “up” start with both ankles (kept through “up”, faded out at 1°/s from the start of the next “slide”; the toe press waits for it) (band ±0.75°; off until that reference exists; stops at toe up &gt; 1.5° or heel up &gt; 1.5° vs the plan)</label>
     <label>toe hover in “up” <input type="number" id="slHover" value="1.0" min="0" max="2" step="0.5"> mm</label>
     <label><input type="checkbox" id="slGuard" checked> IMU guard in “up”, “slide” and “down”, pause at</label>
@@ -186,6 +191,29 @@
     <button id="slAssist">Apply</button>
     <span class="note" id="slAssistNow"></span>
     <span class="note" id="slPreNow"></span>
+  </div>
+  <div class="row" id="measureRow">
+    <b>Measure</b>
+    <label><input type="checkbox" id="msOn" autocomplete="off"> freeze</label>
+    <select id="msStage"><option>3 L slide</option><option>3 R slide</option><option>2 R up</option><option>2 L up</option><option>1 L down</option><option>1 R down</option></select>
+    <label>at <input type="text" id="msStops" value="2, 4" size="8"> s after its start</label>
+    <button id="msSet">Apply</button>
+    <button id="msCont">Continue</button>
+    <button id="msEnd">End stage (hold pose)</button>
+    <span class="note">Frozen: progress, assists and commands held; the 8° guard abort and the tilt abort stay on. End stage leaves the gait (go back to standing afterwards).</span>
+  </div>
+  <div class="row">
+    <b>Snapshot</b> (1 s mean →
+    <code>bench/measure/</code>)
+    <label>tag <input type="text" id="msTag" value="manual" size="12"></label>
+    <label>scale L <input type="number" id="msL" step="1" style="width:5em"> g</label>
+    <label>scale R <input type="number" id="msR" step="1" style="width:5em"> g</label>
+    <label>front axles <input type="number" id="msF" step="1" style="width:5em"> g</label>
+    <label>rear axles <input type="number" id="msB" step="1" style="width:5em"> g</label>
+    <label>inclinometer <input type="number" id="msInc" step="0.1" style="width:5em"> °</label>
+    <label>note <input type="text" id="msNote" size="24"></label>
+    <button id="msSnap">Snapshot</button>
+    <span class="note" id="msNow"></span>
   </div>
   <div class="grid">
     <div><span>position</span><b id="slPos">—</b></div>
@@ -232,6 +260,20 @@
     <div><span>last run</span><b id="glLast">—</b></div>
   </div>
   <div id="glTable"></div>
+</section>
+<section id="fric" class="card">
+  <div class="top"><span class="name">Ankle friction test</span><span class="pill" id="frPill">idle</span></div>
+  <p class="note">ROBOT HUNG or held, <b>feet in the air</b>, all servos torque on and holding (e.g. after the stand test). Each ankle in turn sweeps slowly around its present angle; the others hold. Compare the L and R numbers after each screw change (~10 s per ankle).</p>
+  <div class="row">
+    <label>± <input type="number" id="frAmp" value="8" min="2" max="15" step="1" autocomplete="off"> °</label>
+    <label>at <input type="number" id="frSpd" value="10" min="2" max="30" step="1" autocomplete="off"> °/s</label>
+    <label><input type="number" id="frCyc" value="3" min="1" max="10" step="1" autocomplete="off"> cycles</label>
+    <label>label <input type="text" id="frLabel" value="" size="14" autocomplete="off"></label>
+    <button id="frGo">Test L + R ankles</button>
+    <button id="frL">L ankle only</button>
+    <button id="frAbort">Abort</button>
+  </div>
+  <div id="frOut" class="note"></div>
 </section>
 <section id="sag" class="card">
   <div class="top"><span class="name">Pose check — goal vs servo reading vs IMU (sag / backlash)</span><span class="pill" id="sgPill">—</span></div>
@@ -333,6 +375,8 @@
   <div class="row">
     <button id="imuInit">Re-init IMU (detect again)</button>
     <button id="imuZero">Zero gyro (keep still 1 s)</button>
+    <button id="i2cScan">Scan I2C (0x08–0x77)</button>
+    <span class="note" id="i2cScanNow"></span>
   </div>
   <div class="note">Axes are the IMU's own silkscreen axes, not yet mapped to the pelvis frame (+X right, +Y forward, +Z up).
     Tilt is valid only when the robot is not accelerating.</div>
@@ -386,8 +430,8 @@ function card(s) {
     <input type="range" step="1" data-k="slider">
     <div class="row">
       <button data-k="torque"></button>
-      <button data-n="-5">−5°</button><button data-n="-1">−1°</button>
-      <button data-n="1">+1°</button><button data-n="5">+5°</button>
+      <button data-n="-5">−5°</button><button data-n="-1">−1°</button><button data-n="-0.5">−0.5°</button>
+      <button data-n="0.5">+0.5°</button><button data-n="1">+1°</button><button data-n="5">+5°</button>
       <button data-k="hold">Hold here</button>
     </div>
     <div class="row" style="margin-top:6px">
@@ -494,6 +538,9 @@ function renderImu(m) {
   pill.className = "pill " + (m.ok ? "on" : "bad");
   $("imuStatus").textContent = m.ok ? `OK: ${m.info ? `${m.info.chip} (id ${m.info.chip_id}, ${m.info.addr || ""})` : ""}` : (m.error || "—");
   $("imuStatus").className = m.ok ? "" : "hot";
+  const sc = m.scan;
+  $("i2cScanNow").textContent = !sc ? "" : `scan ${sc.at.slice(11)}: ` + (sc.error ? "failed — " + sc.error :
+    (sc.found.length ? sc.found.map(f => `${f.addr} (WHO_AM_I ${f.who_am_i ?? "—"})`).join(", ") : "no device answers"));
   $("imuRate").textContent = `${m.rate_hz.toFixed(0)} Hz · errors ${m.errors}`;
   $("imuBias").textContent = f(m.gyro_bias_dps, 2);
   $("imuTemp").textContent = m.temp == null ? "—" : `${m.temp.toFixed(1)} °C`;
@@ -538,6 +585,7 @@ document.getElementById("accCompute").onclick = () => post({ action: "acc_comput
 document.getElementById("accClear").onclick = () => post({ action: "acc_clear" });
 document.getElementById("accOff").onclick = () => post({ action: "acc_off" });
 document.getElementById("imuInit").onclick = () => post({ action: "imu_init" });
+document.getElementById("i2cScan").onclick = () => post({ action: "i2c_scan" });
 document.getElementById("imuZero").onclick = () => post({ action: "imu_zero_gyro" });
 
 function renderReady(d) {
@@ -594,7 +642,7 @@ function renderSlow(d) {
   const Q = S.precheck, f1 = v => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(1);
   $("slPreNow").textContent = `ready lean ${f1(S.lean_ready)}°` + (!Q ? "" : ` · pre-check ${Q.stage} at ${Q.wall}: ${Q.ok ? "ok" : "REFUSED — " + Q.reason}` +
     ` (lean ${f1(Q.lean_vs_ready_deg)}° vs ${Q.ref_name || "ready"}, feet L ${f1(Q.feet_deg.L)}° / R ${f1(Q.feet_deg.R)}°)`);
-  if (A) $("slAssistNow").textContent = `active: hip comp ${A.hip_comp ? "on" : "off"}, down pelvis pull ${A.down_pelvis ? "on" : "off"}, toe press ${A.toe_press ? "on" : "off"}, R-slide slow-down ${A.slow_mid ? "on" : "off"}, slide 2.5× slower ${A.slide_slow ? "on" : "off"}, slider flat ${A.flat_keep ? "on" : "off"}, heel down ${A.heel_down ? "on" : "off"}, up flat ${A.up_flat ? "on" : "off"}, pre-check ${A.precheck ? "on" : "off"}, landing ${A.land ? "on" : "off"}, pelvis hold ${A.pelvis ? "on" : "off"}, comp ${A.comp ? "on" : "off"}, hover ${A.hover_mm} mm, guard ${A.guard ? "on " + A.guard_deg + "°" : "off"}`;
+  if (A) $("slAssistNow").textContent = `active: hip comp ${A.hip_comp ? "on" : "off"}, down pelvis pull ${A.down_pelvis ? "on" : "off"}, toe press ${A.toe_press ? "on" : "off"}, R-slide slow-down ${A.slow_mid ? "on" : "off"}, slide 2.5× slower ${A.slide_slow ? "on" : "off"}, slider flat ${A.flat_keep ? "on" : "off"}, heel down ${A.heel_down ? "on" : "off"}, up flat ${A.up_flat ? "on" : "off"}, up back ${A.up_back ? "on" : "off"}, R slide fwd ${A.slide_fwd ? "on " + A.slide_fwd_deg + "°" : "off"}, L up back ${A.lup_back ? "on " + A.lup_back_deg + "°" : "off"}, L toe bias ${A.ltoe_bias ? "on " + A.ltoe_bias_deg + "°" : "off"}, R up back ${A.rup_back ? "on " + A.rup_back_deg + "°" : "off"}, pre-check ${A.precheck ? "on" : "off"}, landing ${A.land ? "on" : "off"}, pelvis hold ${A.pelvis ? "on" : "off"}, comp ${A.comp ? "on" : "off"}, hover ${A.hover_mm} mm, guard ${A.guard ? "on " + A.guard_deg + "°" : "off"}`;
   const L = S.last;
   $("slLast").textContent = !L ? "—" : `${L.step}: ${L.outcome}, ${L.ran_s.toFixed(1)} s, max tilt change ${L.max_imu_tilt_change_deg ?? "—"}° → ${L.path}`;
   let t = S.preview_error ? `<p class="fail">plan failed: ${S.preview_error}</p>` : "";
@@ -607,6 +655,13 @@ function renderSlow(d) {
       "<tr><td>max torque N·m</td>" + P.stages.map((s) => `<td>${s.max_tau_nm}</td>`).join("") + "</tr></table>";
   }
   $("slTable").innerHTML = t;
+  const M = S.measure;
+  if (M) {
+    const fz = M.frozen, ls = M.last_snap, g = v => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2);
+    $("msNow").textContent = `mode ${M.settings.on ? "ON" : "off"}: ${M.settings.stage} at ${M.settings.stops_s.join(", ")} s` +
+      (fz ? ` · ❄ FROZEN at ${fz.stage_s} s of the stage (progress s ${fz.s})` : "") + (M.snap_busy ? " · taking snapshot…" : "") +
+      (ls ? ` · last: ${ls.path} (lean ${g(ls.lean_deg)}°, feet L ${g(ls.foot_deg.L)}° / R ${g(ls.foot_deg.R)}°)` : "");
+  }
 }
 function renderGlide(d) {
   const $ = (id) => document.getElementById(id), S = d.slow;
@@ -677,8 +732,22 @@ document.getElementById("sgPush").onclick = () => post({ action: "sag_record", l
 document.getElementById("sgCancel").onclick = () => post({ action: "sag_cancel" });
 document.getElementById("slPlan").onclick = () => post({ action: "slow_plan", D: slv("slD"), theta: slv("slTh"), H: slv("slH"), stage_s: slv("slT"), pause_s: slv("slP"), toe_model: document.getElementById("slModel").value, gait: "moonwalk", play_model: document.getElementById("slPlay").value });
 document.getElementById("slCont").onclick = () => post({ action: "slow_cont", cycles: slv("slCyc"), stage_s: slv("slT"), junction: +document.getElementById("slJn").value });
+document.getElementById("msSet").onclick = () => post({ action: "measure_set", on: document.getElementById("msOn").checked,
+  stage: document.getElementById("msStage").value,
+  stops_s: document.getElementById("msStops").value.split(/[ ,]+/).filter(x => x !== "").map(Number) });
+document.getElementById("msCont").onclick = () => post({ action: "measure_continue" });
+document.getElementById("msEnd").onclick = () => post({ action: "measure_end" });
+document.getElementById("msSnap").onclick = () => {
+  const v = id => document.getElementById(id).value;
+  post({ action: "measure_snap", tag: v("msTag"), scale_L_g: v("msL"), scale_R_g: v("msR"), scale_front_g: v("msF"),
+         scale_rear_g: v("msB"), incline_deg: v("msInc"), note: v("msNote") });
+};
+const frPost = (joints) => post({ action: "fric_start", joints, amp: slv("frAmp"), speed: slv("frSpd"), cycles: slv("frCyc"), label: document.getElementById("frLabel").value });
+document.getElementById("frGo").onclick = () => frPost(["L_ankle_pitch", "R_ankle_pitch"]);
+document.getElementById("frL").onclick = () => frPost(["L_ankle_pitch"]);
+document.getElementById("frAbort").onclick = () => post({ action: "fric_abort" });
 document.getElementById("slAssist").onclick = () => post({ action: "slow_assist", precheck: document.getElementById("slPre").checked, land: document.getElementById("slLand").checked, pelvis: document.getElementById("slPelvis").checked, comp: document.getElementById("slComp").checked, hip_comp: document.getElementById("slHip").checked,
-  down_pelvis: document.getElementById("slDown").checked, toe_press: document.getElementById("slPress").checked, slow_mid: document.getElementById("slSlowMid").checked, slide_slow: document.getElementById("slSlideSlow").checked, flat_keep: document.getElementById("slFlatKeep").checked, heel_down: document.getElementById("slHeelDown").checked, up_flat: document.getElementById("slUpFlat").checked, hover_mm: slv("slHover"), guard: document.getElementById("slGuard").checked, guard_deg: slv("slGuardDeg") });
+  down_pelvis: document.getElementById("slDown").checked, toe_press: document.getElementById("slPress").checked, slow_mid: document.getElementById("slSlowMid").checked, slide_slow: document.getElementById("slSlideSlow").checked, flat_keep: document.getElementById("slFlatKeep").checked, heel_down: document.getElementById("slHeelDown").checked, up_flat: document.getElementById("slUpFlat").checked, up_back: document.getElementById("slUpBack").checked, slide_fwd: document.getElementById("slSlideFwd").checked, slide_fwd_deg: slv("slSlideFwdDeg"), lup_back: document.getElementById("slLupBack").checked, lup_back_deg: slv("slLupBackDeg"), ltoe_bias: document.getElementById("slLtoeBias").checked, ltoe_bias_deg: slv("slLtoeBiasDeg"), rup_back: document.getElementById("slRupBack").checked, rup_back_deg: slv("slRupBackDeg"), hover_mm: slv("slHover"), guard: document.getElementById("slGuard").checked, guard_deg: slv("slGuardDeg") });
 document.getElementById("glPlan").onclick = () => post({ action: "slow_plan", gait: "glide", D: slv("glD"), H: slv("glH"), stage_s: slv("glT"), toe_model: "both", play_model: document.getElementById("glPlay").value });
 document.getElementById("glGo").onclick = () => post({ action: "slow_cont", from_stand: true, cycles: slv("glCyc"), stage_s: slv("glT"), junction: +document.getElementById("glJn").value });
 document.getElementById("glGoReady").onclick = () => post({ action: "slow_cont", cycles: slv("glCyc"), stage_s: slv("glT"), junction: +document.getElementById("glJn").value });
@@ -692,6 +761,14 @@ document.getElementById("slRun").onclick = () => post({ action: "slow_next", cou
 document.getElementById("slStopAuto").onclick = () => post({ action: "slow_stop" });
 document.getElementById("slUndo").onclick = () => post({ action: "slow_undo" });
 document.getElementById("slExit").onclick = () => post({ action: "slow_exit" });
+
+function renderFric(d) {
+  const F = d.fric, pill = document.getElementById("frPill"), out = document.getElementById("frOut");
+  if (!F || !pill) return;
+  pill.textContent = F.running ? `running ${F.joint || ""}` : "idle";
+  pill.className = "pill" + (F.running ? " on" : "");
+  out.innerHTML = (F.last || []).map((r) => `<b>${r.name}</b>: |current| while turning median <b>${r.abs_current_moving_median ?? "—"}</b> (max ${r.abs_current_moving_max ?? "—"}), up ${r.current_up_median ?? "—"} / down ${r.current_down_median ?? "—"}, half swing ${r.current_swing_half ?? "—"}; lag half swing ${r.err_swing_half_deg ?? "—"}°`).join("<br>");
+}
 
 function renderBench(d) {
   const $ = (id) => document.getElementById(id), T = d.steptest, K = d.kp;
@@ -847,6 +924,7 @@ async function poll() {
     renderGlide(last);
     renderSag(last);
     renderBench(last);
+    renderFric(last);
   } catch (e) {
     document.getElementById("conn").className = "dot bad";
     document.getElementById("connText").textContent = "server not reachable";

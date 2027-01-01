@@ -1,0 +1,166 @@
+{
+  "date": "2027-01-01T16:44:33",
+  "step": "2 L up",
+  "conditions": {
+    "supply": "bench PSU via buck module",
+    "servo_pid": "factory (mode 4, P/D 32/40)",
+    "model": "cad/v7 r1 URDF static model (static_model.py, slow_gait.py)",
+    "error": "measured - target of the same loop (target leads by one loop)"
+  },
+  "plan": {
+    "gait": "moonwalk",
+    "play_model": "sym1",
+    "D": 40.0,
+    "theta": 18.0,
+    "H": 174.0,
+    "toe_on_axle": "both",
+    "min_margin_mm": 7.6,
+    "ranges": {
+      "hip": [
+        0.5,
+        30.2
+      ],
+      "knee": [
+        24.6,
+        45.1
+      ],
+      "ankle": [
+        -9.8,
+        23.4
+      ]
+    },
+    "max_tau_nm": 0.082,
+    "play_deg": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "n": 20
+  },
+  "result": {
+    "step": "2 L up",
+    "outcome": "aborted: IMU guard: lean change +8.9 deg (> 8) in 2 L up",
+    "ran_s": 4.9575,
+    "duration_s": 8.0,
+    "peak_joint_dps": 5.35,
+    "planned_min_margin_mm": 7.71,
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 0.707,
+        "max_temp_C": 28
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 1.007,
+        "max_temp_C": 28
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 2.668,
+        "max_temp_C": 31
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 0.465,
+        "max_temp_C": 28
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 0.391,
+        "max_temp_C": 28
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 2.022,
+        "max_temp_C": 28
+      }
+    },
+    "max_imu_tilt_change_deg": 12.06,
+    "assist": {
+      "settings": {
+        "comp": true,
+        "hover_mm": 1.0,
+        "guard": true,
+        "guard_deg": 3.0,
+        "pelvis": false,
+        "land": true,
+        "precheck": true,
+        "glide_pelvis": false,
+        "hip_comp": true,
+        "down_pelvis": true,
+        "toe_press": true,
+        "slow_mid": true,
+        "slide_slow": true,
+        "flat_keep": true,
+        "heel_down": true,
+        "up_flat": true
+      },
+      "toe_lever_mm": 33.0,
+      "max_abs_comp_deg": {
+        "L": 0.206,
+        "R": 0.269
+      },
+      "max_hover_deg": {
+        "L": 1.987,
+        "R": 0.0
+      },
+      "max_abs_pelvis_hold_deg": 1.288,
+      "max_abs_toe_press_deg": {
+        "L": 0.0,
+        "R": 0.0
+      },
+      "max_abs_lean_change_deg": 8.9,
+      "guard_events": [
+        {
+          "stage": "2 L up",
+          "t_s": 4.96,
+          "lean_change_deg": 3.38,
+          "backoff_deg": 1.0
+        }
+      ],
+      "paused_s": 0.23,
+      "precheck": {
+        "stage": "2 L up",
+        "lean_deg": -3.21,
+        "lean_ready_deg": -1.64,
+        "ref_deg": -4.09,
+        "ref_name": "the start of R up",
+        "lean_vs_ready_deg": 0.88,
+        "feet_deg": {
+          "L": 3.62,
+          "R": 3.0
+        },
+        "feet_raw_deg": {
+          "L": 2.33,
+          "R": 1.72
+        },
+        "pelvis_offset_deg": -1.29,
+        "ok": true,
+        "reason": null,
+        "wall": "16:44:33"
+      },
+      "lean_ready_deg": -1.6419504211467182,
+      "landings": [],
+      "hip_comp_released": [],
+      "slow_mid_extra_s": 0.0,
+      "slide_slow_extra_s": 0.0,
+      "slide_pelvis_fade_from_deg": null,
+      "max_flat_keep_deg": {},
+      "max_heel_down_deg": {},
+      "max_up_flat_deg": {
+        "R": 0.24
+      },
+      "measure": {
+        "settings": {
+          "on": false,
+          "stage": "3 L slide",
+          "stops_s": [
+            2.0,
+            4.0
+          ]
+        },
+        "stops": [],
+        "frozen_s": 0.0
+      },
+      "down_pelvis_ref": null,
+      "link_pauses": [],
+      "wall_s": 5.1883
+    },
+    "max_abs_err_deg_note": "error = reading - planned target (the goal sent includes the assist offset)"
+  }
+}

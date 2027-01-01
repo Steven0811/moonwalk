@@ -1,0 +1,53 @@
+{
+  "date": "2027-01-01T23:54:17",
+  "outcome": "done",
+  "label": "loose1",
+  "conditions": {
+    "robot": "hung / held, feet in the air (user setup)",
+    "amp_deg": 8.0,
+    "speed_dps": 10.0,
+    "cycles": 3,
+    "skip_after_reversal_s": 0.3
+  },
+  "definitions": {
+    "up": "joint angle increasing",
+    "down": "joint angle decreasing",
+    "current_signed": "present current register, bit 15 = sign (unverified units)",
+    "current_swing_half": "|median(up) - median(down)| / 2: the direction-dependent part (friction), gravity on the foot cancels",
+    "err": "reading - goal"
+  },
+  "results": [
+    {
+      "name": "L_ankle_pitch",
+      "id": 6,
+      "base_deg": 14.97,
+      "n": 486,
+      "current_up_median": 11.0,
+      "abs_current_up_median": 11.5,
+      "err_up_median_deg": -0.77,
+      "current_down_median": 24.5,
+      "abs_current_down_median": 24.5,
+      "err_down_median_deg": 0.759,
+      "current_swing_half": 6.8,
+      "err_swing_half_deg": 0.764,
+      "abs_current_moving_median": 19.0,
+      "abs_current_moving_max": 55
+    },
+    {
+      "name": "R_ankle_pitch",
+      "id": 3,
+      "base_deg": 14.97,
+      "n": 495,
+      "current_up_median": 33.5,
+      "abs_current_up_median": 33.5,
+      "err_up_median_deg": -0.862,
+      "current_down_median": 8,
+      "abs_current_down_median": 9,
+      "err_down_median_deg": 0.782,
+      "current_swing_half": 12.8,
+      "err_swing_half_deg": 0.822,
+      "abs_current_moving_median": 22,
+      "abs_current_moving_max": 55
+    }
+  ]
+}

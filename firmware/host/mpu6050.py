@@ -68,8 +68,12 @@ class MPU6050:
         self.info = {"chip": WHO_AM_I_OK[who], "chip_id": f"0x{who:02X}", "init_s": round(time.perf_counter() - t0, 2)}
         return self.info
 
+    BURST = (0x3B, 14)                # ACCEL_X..Z, TEMP, GYRO_X..Z (big-endian): the per-loop read
+
     def read(self) -> dict:
-        d = self._r(0x3B, 14)         # ACCEL_X..Z, TEMP, GYRO_X..Z (big-endian)
+        return self.parse(self._r(*self.BURST))
+
+    def parse(self, d: bytes) -> dict:
         ax, ay, az, t, gx, gy, gz = struct.unpack(">7h", d)
         self._t_raw = t
         acc = [ax / ACC_LSB_PER_G, ay / ACC_LSB_PER_G, az / ACC_LSB_PER_G]

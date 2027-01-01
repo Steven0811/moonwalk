@@ -29,3 +29,6 @@ firmware/bench/stand_hold/**/*.csv
 
 # firmware/wifi_latency: local Wi-Fi credentials
 firmware/wifi_latency/include/wifi_config.h
+
+# firmware/bus_bridge: local Wi-Fi credentials
+firmware/bus_bridge/include/wifi_config.h

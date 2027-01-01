@@ -1,0 +1,32 @@
+{
+  "after": "2 L up",
+  "date": "2027-01-02T00:02:36",
+  "duration_s": 16.208,
+  "lean_deg": {
+    "start": -4.846,
+    "end": -4.256,
+    "min": -7.789,
+    "max": -2.534
+  },
+  "lean_change_deg": 0.59,
+  "foot_world_pitch_deg": {
+    "L": {
+      "start": -11.589,
+      "end": -12.092,
+      "min": -13.901
+    },
+    "R": {
+      "start": 2.825,
+      "end": 2.234,
+      "min": 0.952
+    }
+  },
+  "joint_meas_change_deg": {
+    "R_hip_pitch": 0.0,
+    "R_knee_pitch": 0.0,
+    "R_ankle_pitch": 0.0,
+    "L_hip_pitch": 0.352,
+    "L_knee_pitch": 0.263,
+    "L_ankle_pitch": 0.0
+  }
+}

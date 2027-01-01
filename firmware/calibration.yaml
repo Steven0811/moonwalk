@@ -23,27 +23,30 @@ joints:
 #   points: mean raw readings (g) of still poses (six faces and / or any orientations); residual_g = max ||corrected| - 1|
 imu_accel_cal:
   chip: 'MPU-6500 / clone'
-  method: 'ellipsoid fit, 9 poses'
-  offset_g: [0.04341, 0.01804, 0.05177]
-  scale: [0.99759, 0.99928, 1.01754]
-  residual_g: 0.0004
-  date: '2026-12-25T16:07:17'
+  method: 'ellipsoid fit, 12 poses'
+  offset_g: [0.04116, 0.01786, 0.02555]
+  scale: [1.00005, 0.99953, 1.01881]
+  residual_g: 0.0013
+  date: '2027-01-01T15:28:44'
   points:
-    - {label: 'pose 1', g: [0.0838, 0.0053, 1.0687]}
-    - {label: 'pose 2', g: [0.0869, 1.0029, 0.2179]}
-    - {label: 'pose 3', g: [-0.9531, 0.0441, 0.0909]}
-    - {label: 'pose 4', g: [-0.2783, 0.0247, -0.9113]}
-    - {label: 'pose 5', g: [0.2360, 0.9822, 0.2349]}
-    - {label: 'pose 6', g: [-0.1506, -0.9475, 0.2239]}
-    - {label: 'pose 7', g: [0.9177, -0.0039, 0.5415]}
-    - {label: 'pose 8', g: [0.0479, 0.7213, 0.7742]}
-    - {label: 'pose 9', g: [0.6454, -0.4231, 0.7270]}
+    - {label: 'pose 1', g: [0.0790, 1.0149, 0.0857]}
+    - {label: 'pose 2', g: [-0.9595, 0.0103, 0.0488]}
+    - {label: 'pose 3', g: [0.1609, -0.9666, 0.1533]}
+    - {label: 'pose 4', g: [0.0558, -0.2846, 0.9963]}
+    - {label: 'pose 5', g: [-0.5270, 0.1597, 0.8520]}
+    - {label: 'pose 6', g: [-0.1136, 0.1198, -0.9755]}
+    - {label: 'pose 7', g: [0.5272, -0.0379, 0.9138]}
+    - {label: 'pose 8', g: [0.0424, -0.1176, 1.0353]}
+    - {label: 'pose 9', g: [0.0439, 0.1883, 1.0294]}
+    - {label: 'pose 10', g: [0.0520, -0.4582, 0.9218]}
+    - {label: 'pose 11', g: [-0.7561, -0.4590, 0.4017]}
+    - {label: 'pose 12', g: [-0.7428, -0.0703, 0.6495]}
 
 # IMU mount (pose check, servo_ui.py): the IMU chip's own axes, unit vectors; chip = which IMU it was taken with.
 #   level_g: gravity reaction with the robot in the zero pose on a flat table (pelvis pitch 0 by definition)
 #   pitch_axis: rotation axis of a forward tilt; forward lean of the pelvis = positive about it
 imu_mount:
   chip: 'MPU-6500 / clone'
-  level_g: [0.02980, 0.08206, 0.99618]
-  pitch_axis: [0.99792, 0.05454, -0.03434]
-  date: '2026-12-25T16:24:33; level moved to the zero-pose play-band centre: -0.97 deg, then -2.26 deg (mean of the push tests 16:47-17:06), total -3.23 deg'
+  level_g: [0.00735, 0.00140, 0.99997]
+  pitch_axis: [0.99997, 0.00395, -0.00736]
+  date: '2027-01-01T15:31:11'

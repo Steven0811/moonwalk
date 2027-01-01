@@ -15,16 +15,59 @@
 //                 flags bit2: use SYNC READ (0x82) for that read instead of n single reads
 //               reply:   t_write_us u32, t_read_us u32, n_ok u8, then per id: ok u8, pos u16, speed u16 (raw)
 //   0x03 PING   payload: anything (echoed back) — USB round-trip baseline, no bus traffic
-//   0x04 INFO   reply:   bus echo u8, baud u32
+//   0x04 INFO   reply:   bus echo u8, baud u32, then (Wi-Fi build only) net_up u8, mode u8 (0 AP, 1 station),
+//                        ip[4], rssi i8, channel u8, udp_port u16
 //   0x05 I2C_WRITE payload: addr, reg, data...   reply: status (0 ok, else Wire endTransmission code)
 //   0x06 I2C_READ  payload: addr, reg, n         reply: status (0 ok, 1 address/register NACK, 2 short read), data[n]
 //               I2C0 on GP20 SDA / GP21 SCL, 400 kHz (the BMI270 IMU at 0x68). The host does the IMU set-up.
+//   0x07 TICK   one control-loop exchange in one round trip (for the Wi-Fi link):
+//               payload: wlen u8, write packet[wlen] (sent, no reply; wlen 0 = none),
+//                        rexpect u8, rtimeout_ms u8, rlen u8, read packet[rlen] (as RAW; rlen 0 = none),
+//                        i2c_addr u8, i2c_reg u8, i2c_n u8 (I2C read as I2C_READ; i2c_n 0 = none)
+//               reply:   rstatus u8, rgot u8, received bytes[rgot] (own echo removed),
+//                        i2c_status u8, i2c_n u8, i2c data[i2c_n]
+//
+// Wi-Fi build (env mango_x4_wifi, BRIDGE_WIFI=1): the same frames also travel as UDP datagrams on port 5006,
+// each prefixed by a 2-byte little-endian sequence number that the reply repeats (the host drops stale or
+// duplicated replies and resends lost requests). USB keeps working alongside. Wi-Fi settings: see
+// include/wifi_config.example.h (default: the board opens access point "moonwalk-bridge", 192.168.4.1).
+// Link loss: the bridge does nothing; the servos keep their last goal and torque state (as with USB).
 //
 // Servo packets: Feetech STS/SMS, FF FF ID LEN INSTR PARAM... CHK, 16-bit little-endian, BIT15 = sign.
 // Never sends anything to the servos on its own (no traffic until the host asks).
 
 #include <Arduino.h>
 #include <Wire.h>
+
+#ifndef BRIDGE_WIFI
+#define BRIDGE_WIFI 0
+#endif
+#if BRIDGE_WIFI
+#include <WiFi.h>
+#include <WiFiUdp.h>
+#if __has_include("wifi_config.h")
+#include "wifi_config.h"
+#endif
+#ifndef BRIDGE_WIFI_STA
+#define BRIDGE_WIFI_STA 0
+#endif
+#ifndef BRIDGE_SSID
+#define BRIDGE_SSID "moonwalk-bridge"
+#endif
+#ifndef BRIDGE_PASS
+#define BRIDGE_PASS "moonwalk-bridge"
+#endif
+#ifndef BRIDGE_CHANNEL
+#define BRIDGE_CHANNEL 6
+#endif
+static constexpr uint16_t UDP_PORT = 5006;
+static WiFiUDP udp;
+static bool netUp = false;
+#endif
+
+// where sendFrame() goes: the USB CDC port, or back to the sender of the current UDP datagram
+static bool replyUdp = false;
+static uint8_t replySeq[2] = {0, 0};
 
 static constexpr pin_size_t SERVO_TX_PIN = 8;
 static constexpr pin_size_t SERVO_RX_PIN = 9;
@@ -132,6 +175,15 @@ static void sendFrame(uint8_t cmd, const uint8_t *p, uint8_t n) {
     sum += p[k];
   }
   out[i++] = ~sum;
+#if BRIDGE_WIFI
+  if (replyUdp) {
+    udp.beginPacket(udp.remoteIP(), udp.remotePort());
+    udp.write(replySeq, 2);
+    udp.write(out, i);
+    udp.endPacket();
+    return;
+  }
+#endif
   Serial.write(out, i);
   Serial.flush();
 }
@@ -255,6 +307,59 @@ static void cmdI2cRead(const uint8_t *p, uint8_t n) {
   sendFrame(0x86, out, 1 + p[2]);
 }
 
+static void cmdTick(const uint8_t *p, uint8_t n) {
+  size_t k = 0;
+  if (n < 1) return sendError(2);
+  uint8_t wlen = p[k++];
+  if (k + wlen + 3 > n) return sendError(2);
+  const uint8_t *wpkt = p + k;
+  k += wlen;
+  uint8_t rexp = p[k++], rto = p[k++], rlen = p[k++];
+  if (k + rlen + 3 > n) return sendError(2);
+  const uint8_t *rpkt = p + k;
+  k += rlen;
+  uint8_t ia = p[k++], ir = p[k++], in = p[k++];
+  if (in > 16) return sendError(2);
+
+  uint8_t out[255];
+  size_t o = 0;
+  if (wlen) {
+    busSendRaw(wpkt, wlen);
+    skipEcho(micros() + 1000);  // keep the echo out of the read
+  }
+  uint8_t rstatus = 0, got = 0;
+  size_t room = sizeof out - 2 - 2 - in;
+  if (rlen) {
+    busSendRaw(rpkt, rlen);
+    uint32_t deadline = micros() + (uint32_t)rto * 1000;
+    rstatus = skipEcho(deadline) ? 0 : 1;
+    while (rstatus == 0 && got < rexp && got < room) {
+      int b = readByte(deadline);
+      if (b < 0) { rstatus = 1; break; }
+      out[2 + got++] = b;
+    }
+  }
+  out[0] = rstatus;
+  out[1] = got;
+  o = 2 + got;
+  uint8_t ist = 0;
+  if (in) {
+    Wire.beginTransmission(ia);
+    Wire.write(ir);
+    if (Wire.endTransmission(false) != 0) {
+      ist = 1;
+    } else {
+      uint8_t g = Wire.requestFrom(ia, in);
+      for (uint8_t i = 0; i < g && Wire.available(); i++) out[o + 2 + i] = Wire.read();
+      ist = (g == in) ? 0 : 2;
+    }
+  }
+  out[o] = ist;
+  out[o + 1] = in;
+  if (ist) memset(out + o + 2, 0, in);
+  sendFrame(0x87, out, o + 2 + in);
+}
+
 static void detectEcho() {
   // READ to an unused ID: if the exact bytes come straight back, the line echoes our TX
   uint8_t par[2] = {REG_PRESENT_POS, 2};
@@ -282,14 +387,26 @@ static void handleFrame(uint8_t cmd, const uint8_t *p, uint8_t n) {
     case 0x02: cmdCycle(p, n); break;
     case 0x03: sendFrame(0x83, p, n); break;
     case 0x04: {
-      uint8_t out[5];
+      uint8_t out[16] = {0};
       out[0] = busEcho;
       put32(out + 1, BAUD);
+#if BRIDGE_WIFI
+      IPAddress ip = BRIDGE_WIFI_STA ? WiFi.localIP() : WiFi.softAPIP();
+      out[5] = netUp;
+      out[6] = BRIDGE_WIFI_STA;
+      for (int k = 0; k < 4; k++) out[7 + k] = ip[k];
+      out[11] = (uint8_t)(int8_t)(BRIDGE_WIFI_STA ? WiFi.RSSI() : 0);
+      out[12] = BRIDGE_WIFI_STA ? (uint8_t)WiFi.channel() : BRIDGE_CHANNEL;
+      put16(out + 13, UDP_PORT);
+      sendFrame(0x84, out, 15);
+#else
       sendFrame(0x84, out, 5);
+#endif
       break;
     }
     case 0x05: cmdI2cWrite(p, n); break;
     case 0x06: cmdI2cRead(p, n); break;
+    case 0x07: cmdTick(p, n); break;
     default: sendError(1);
   }
 }
@@ -308,9 +425,50 @@ void setup() {
   Wire.setTimeout(5, true);
   delay(100);
   detectEcho();
+#if BRIDGE_WIFI
+#if BRIDGE_WIFI_STA
+  WiFi.mode(WIFI_STA);
+  WiFi.setHostname("moonwalk-bridge");
+  WiFi.begin(BRIDGE_SSID, BRIDGE_PASS);
+  uint32_t t0 = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) delay(100);
+  netUp = WiFi.status() == WL_CONNECTED;
+#else
+  netUp = WiFi.softAP(BRIDGE_SSID, BRIDGE_PASS, BRIDGE_CHANNEL);
+#endif
+  if (netUp) udp.begin(UDP_PORT);
+#endif
 }
 
+#if BRIDGE_WIFI
+static uint8_t udpBuf[300];
+
+// one datagram = seq u16 + one complete frame
+static void pollUdp() {
+  if (!netUp) return;
+  int n = udp.parsePacket();
+  if (n <= 0) return;
+  if (n > (int)sizeof udpBuf) { udp.flush(); return; }
+  int got = udp.read(udpBuf, n);
+  if (got < 2 + 5) return;
+  const uint8_t *f = udpBuf + 2;
+  int fn = got - 2;
+  if (f[0] != 0xA5 || f[1] != 0x5A || fn != f[3] + 5) return;
+  uint8_t sum = 0;
+  for (int k = 2; k < fn - 1; k++) sum += f[k];
+  replyUdp = true;
+  replySeq[0] = udpBuf[0];
+  replySeq[1] = udpBuf[1];
+  if ((uint8_t)~sum == f[fn - 1]) handleFrame(f[2], f + 4, f[3]);
+  else sendError(0);
+  replyUdp = false;
+}
+#endif
+
 void loop() {
+#if BRIDGE_WIFI
+  pollUdp();
+#endif
   while (Serial.available()) {
     uint8_t b = Serial.read();
     if (rxLen == 0 && b != 0xA5) continue;

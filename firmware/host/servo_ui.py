@@ -142,22 +142,45 @@ READY_MAX_PEAK_DPS = 30.0        # refuse a duration that needs a faster joint
 READY_START_TOL_DEG = 1.0        # commanded pose must be this close to the path start
 READY_TILT_ABORT_DEG = 20.0      # IMU gravity direction change that aborts the move (user 2026-12-23: was 10)
 READY_MISS_LIMIT = 3
+TICK_WAIT_S = 0.03         # Wi-Fi: longest wait for the previous loop's TICK reply before a plain read
+IMU_LOST_S = 0.2           # IMU read failures for this long (not one lost Wi-Fi packet) = IMU lost
+# Link pause (user 2027-01-01, after a 1-2 s Wi-Fi outage at 15:12): while the bus does not answer, the control loop
+# cannot run the move, so the servos hold their last goal. When the link is back, the move's clock is shifted by the
+# outage, so the move resumes where it stopped instead of jumping ahead (path / slow-gait / pose moves: self.coord).
 READY_BLEND_DEG = 3.0            # a path may start up to this far from where the robot is: the gap is blended out
 SLOW_PLAY_MODELS = {   # body play the plan is made robust to (deg, + = body back; static_model.static_robust)
     "sym1": ((-1.0, 0.0, 1.0), "symmetric +-1 deg (both ankle linkages tight, from 2026-12-29)"),
     "back3": ((0.0, 3.0), "body back 0..+3 deg (loose L ankle, 2026-12-26)"),
     "none": ((0.0,), "none (nominal model)"),
     "mid": ((0.0, 1.0, 2.0), "body back 0..+2 deg (between back3 and sym1, from 2026-12-30)"),
-    "mix": (None, "mixed: R-up half body back 0..+3, L-up half 0..+2 (moonwalk only; pelvis moves in the down stages)")}
+    "mix": (None, "mixed: R-up half body back 0..+3, L-up half 0..+2 (moonwalk only; pelvis moves in the down stages)"),
+    "mix2": (None, "mixed 2: R-up half body back 0..+2, L-up half symmetric +-1 (moonwalk only, from 2027-01-01)"),
+    "fwd2": ((-2.0, -1.0, 0.0), "body forward 0..-2 deg (epoch C L-up half, from 2027-01-01)"),
+    "mix3": (None, "mixed 3: R-up half body back 0..+2, L-up half body forward 0..-2 (moonwalk only, from 2027-01-01)"),
+    "mix4": (None, "mixed 4: as mix3, but 3 R slide from the 0..+2 plan (pelvis ~8 mm forward by s 0.35; from 2027-01-01)")}
 # mix halves (2026-12-30 01:01: the L-up half with sym1 tipped 3 deg back in L up; with back3 (12-29) it fell forward)
 MIX_PLAY_A, MIX_PLAY_B = "back3", "mid"
+# mixed models: (R-up half, L-up half). mix2 (user 2027-01-01, epoch C, no cables): with mix every L up fell forward at
+# the L heel lift (3 of 3, s 0.18-0.20); with sym1 the L up passed the heel lift (fell later at s 0.72) but the R up
+# swung 5-6 deg (dips to -3.6 deg) against ~3.5 with mix, so the R-up half takes "mid", between back3 and sym1.
+SLOW_MIXES = {"mix": (MIX_PLAY_A, MIX_PLAY_B), "mix2": ("mid", "sym1"), "mix3": ("mid", "fwd2"), "mix4": ("mid", "fwd2")}
+# mix4 (user 2027-01-01 18:3x, epoch C_battery_5v5): the play model "3 R slide" takes instead of the L-up half's, its
+# pelvis blended in over s 0 .. MIX_R_SLIDE_BLEND_TO. Why: with mix3 every R slide (6 of 6) tipped BACK, the last two at
+# s 0.40-0.45 (4.8 V and 5.5 V alike, so not the L-ankle voltage sag); the fwd2 pelvis in R slide is ~8 mm behind mid's
+# and the L toe ankle drew ~200 against ~20-45 for the R toe ankle in 3 L slide (mid).
+SLOW_MIX_R_SLIDE = {"mix4": "mid"}
+MIX_R_SLIDE_BLEND_TO = 0.35
+# mix3 (user 2027-01-01 17:2x): every L up so far fell FORWARD (mid half: at the heel lift, s 0.18; sym1 half: at
+# s 0.62-0.72, also with slow_mid, so the pose, not the speed). fwd2 puts the whole L-up pelvis track ~4 mm further
+# back (-73.5 -> -62.5 mm vs -69.2 -> -58.5) at the same margin (L up 7.8 mm, R slide 8.3 mm; 18 deg / 174 / D 40).
 SLOW_PLAY_DEFAULT = "sym1"   # 2026-12-29: every L up with "back3" fell forward at the L heel lift; back3 moves the
 #                              pelvis forward (L up margin at 3 deg forward 6.5 mm vs 9.3 mm with sym1)
 SLOW_PLAN_PLAY_DEG = SLOW_PLAY_MODELS[SLOW_PLAY_DEFAULT][0]
 PLAN_LOCK = threading.Lock()   # one plan at a time: static_model.PLAY_DEG is a module global (two overlapping Plan
 #                                requests could mix two play settings in one plan)
-SLOW_DEFAULT = {"D": 40.0, "theta": 10.0, "H": 174.0, "stage_s": 20.0, "pause_s": 2.0, "toe_model": "both",
-                "gait": "moonwalk", "play_model": "mix"}   # 2026-12-29: sym1 fell back at the end of R up
+SLOW_DEFAULT = {"D": 40.0, "theta": 18.0, "H": 174.0, "stage_s": 8.0,   # user 2027-01-01: panel defaults 18 deg / 174 mm / 8 s
+                "pause_s": 2.0, "toe_model": "both",
+                "gait": "moonwalk", "play_model": "mix4"}   # 2026-12-29: sym1 fell back at the end of R up
 # 2026-12-26: plans are made robust to the ankle play (analysis/slow_gait_robust.md): the pelvis track maximises the
 # worse margin of 0 and 3 deg of body-back play; 20 samples per stage (with 30 the robust track trips the 10 mm
 # pelvis-jump check). D 40 / toe 10 / hip 174 is the best of the sweep (7.2 mm at 3 deg vs 1.3 for D 35 / 12 / 172).
@@ -197,15 +220,85 @@ SLOW_ASSIST_DEFAULT = {"comp": True, "hover_mm": 1.0, "guard": True, "guard_deg"
                        "precheck": True, "glide_pelvis": False,
                        "hip_comp": True, "down_pelvis": True, "toe_press": True,
                        "slow_mid": True, "slide_slow": True, "flat_keep": True, "heel_down": True,
-                       "up_flat": True}
+                       "up_flat": True, "up_back": True, "slide_fwd": True,
+                       "slide_fwd_deg": 1.0, "lup_back": True, "lup_back_deg": 1.5,
+                       "ltoe_bias": True, "ltoe_bias_deg": 1.25, "rup_back": True, "rup_back_deg": 1.0}
+# rup_back (user 2027-01-02 01:3x): the mirror of lup_back for "2 R up" (same ramp LUP_BACK_IN, held to the end of the
+# stage, faded over the next "3 L slide" toe landing; the L slide pre-check widens its back limit by it). Why: from
+# 00:00 every R up tipped ~3 deg forward at s 0.62-0.66, where the R foot passes from its front axle onto its toe pad
+# (4 of 4 paused 4.8-9.0 s by the guard; the 01:31 one tipped again in the pause, +8.9, aborted); up_back (<= 1 deg/s)
+# reacts after a 0.2 s tip. 22:59-23:34 R ups never tipped.
+# ltoe_bias (user 2027-01-02 00:1x, epoch C_L_ankle_free): whenever the L foot is the toe foot, its ankle goal is
+# dorsiflexed by ltoe_bias_deg (toe less far down): ramped in over s LTOE_BIAS_IN of "2 L up", held through "3 R slide",
+# faded over s 0..LTOE_BIAS_OUT of "1 L down". Part of the wanted goal, so comp does not wind it back. Why: on its pad
+# the L ankle always stops 1.0-1.9 deg short of its goal at current 100-180 (R toe ankle on its pad: 0.4-0.7 deg, current
+# 5-35), so the L ankle keeps pushing its toe into the floor and turns the body back about the feet (every L up with
+# lup_back ended 2.7-3.1 deg back of the ready lean, the R slider toe up). The user saw the L toe pad sit further from
+# its front wheel than the R one (photo, 2027-01-01): ~0.9 deg of contact angle per mm at 18 deg.
+LTOE_BIAS_IN = (0.45, 0.75)
+LTOE_BIAS_OUT = 0.5
+# lup_back (user 2027-01-01 23:1x, epoch C_L_ankle_free): in "2 L up" both ankles plantarflex by lup_back_deg (the body
+# turns back about the ankles, the same kind of offset as up_back), ramped in over s LUP_BACK_IN, held to the end of
+# the stage, kept through the next "3 R slide" toe landing and faded there (slide_fwd comes in later, s 0.2-0.4). Why: after the L
+# ankle link was freed (22:56) the L ankle tracks better and the robot stands ~1.5-2 deg further forward; at s 0.62,
+# where the L foot passes from the front axle onto its toe pad, the lean was +0.5 deg (the L ups that did not tip
+# forward were at -1..-2) and it tipped +3.7 deg forward (up_back, reacting after the fact, hit its 2.5 deg limit).
+# The R slide pre-check discounts the back lean it asked for.
+LUP_BACK_IN = (0.30, 0.55)
+# up_back (user 2027-01-01, epoch C): in "2 X up", once the pelvis leans more than UP_BACK_DEADBAND_DEG FORWARD of its
+# value at the stage start, both ankles plantarflex together (the same pelvis offset as the 'pelvis' loop, so the feet
+# keep their pitch): the whole body turns back about the ankles. Forward only: a backward lean is never acted on (the
+# two-way 'pelvis' loop of 2026-12-26 could not catch a backward tip). <= UP_BACK_MAX_RATE_DPS, <= UP_BACK_LIMIT_DEG
+# beyond the offset the stage started with; kept into the next slide and faded there at SLIDE_PELVIS_FADE_DPS.
+# Why: every R up of epoch C ended +1.3..+2.4 deg forward (7 of 10 past the +-1.5 slide pre-check) with mix, sym1 and
+# mix2 alike; epoch B (PSU cable pulling back-left) ended +0.2..+1.3.
+UP_BACK_DEADBAND_DEG = 0.75
+UP_BACK_GAIN_PER_S = 1.0
+UP_BACK_MAX_RATE_DPS = 1.0
+UP_BACK_LIMIT_DEG = 2.5
+# slide_fwd (user 2027-01-01 17:5x, gait-side before any rewiring): in "3 R slide" both ankles dorsiflex by
+# R_SLIDE_FWD_DEG (the body turns forward about the ankles, ~4-5 mm at the pelvis), ramped in over the toe landing and
+# out over s 0.8-1.0. Why: every R slide of epoch C with mix3 (4 of 4) tipped BACK within 0.25 s at s 0.11-0.26, and
+# mix3 had moved the L-up half (L up + R slide) pelvis track 4 mm back to save the L up.
+# From 2027-01-01 18:3x the size is the panel's slide_fwd_deg (default 0.75, off by default: with 1.5 the R slide first
+# crept +6 deg forward, then still tipped back at s 0.40-0.45).
+R_SLIDE_FWD_DEG = 1.5   # no longer used; see SLOW_ASSIST_DEFAULT["slide_fwd_deg"]
+R_SLIDE_FWD_OUT_FROM = 0.8
+# 2027-01-02: ramped in over s R_SLIDE_FWD_IN instead of the toe landing. With lup_back fading out AND slide_fwd coming in
+# during the 2 s landing the body turned ~2.5 deg forward about the ankles just before the slide; the 00:00 R slide
+# then tipped +8 deg forward at s 0.005-0.008 (L foot -14.7 -> -21). The back tips it was meant for start at s 0.35-0.40.
+R_SLIDE_FWD_IN = (0.20, 0.40)
+# measurement mode (training side's SIM_REPLAY_REPORT §4, 2026-12-31): in one chosen stage, freeze the move at given
+# wall-clock seconds after the stage start (progress, assists and commands held; the 8 deg guard abort and the tilt
+# abort stay on) so scales / an inclinometer can be read; snapshots average MEASURE_SNAP_S of readings
+MEASURE_DEFAULT = {"on": False, "stage": "3 L slide", "stops_s": [2.0, 4.0]}
+MEASURE_SNAP_S = 1.0
 # pelvis off by default (2026-12-26 00:58: with the L foot unloaded it only lifted the L toe, lean still -8 deg)
-SLOW_ASSIST_LIMITS = {"hover_mm": (0.0, 2.0), "guard_deg": (2.0, 8.0)}
+SLOW_ASSIST_LIMITS = {"hover_mm": (0.0, 2.0), "guard_deg": (2.0, 8.0), "slide_fwd_deg": (0.0, 2.0), "lup_back_deg": (0.0, 3.0),
+                      "ltoe_bias_deg": (0.0, 3.0), "rup_back_deg": (0.0, 3.0)}
 TOE_LEVER_MM = 33.0          # toe pad front edge ahead of the ankle axis with the foot pitched -12..-14 deg (cad/v7 r1)
 COMP_DEADBAND_DEG = 0.3      # |target - reading| left alone (resolution 0.088 deg)
 COMP_GAIN_PER_S = 2.0        # compensation rate per deg beyond the dead band
 COMP_MAX_RATE_DPS = 2.0
 COMP_LIMIT_DEG = 3.0
 COMP_LIMIT_SIDE_DEG = {"L": 4.0, "R": 4.0}   # 2026-12-31: R too (sat at 3.0 at the 15 deg toe, 23:57 run); 2026-12-30: L ankle comp sat at -3.0 through the R slide (R needed <= 1.4 in the L slide): larger L play
+# stall guard on the ankle comp (user 2027-01-01 22:3x): at the end of 3 R slide (s 0.86-1.0) the L toe ankle stopped at
+# -4.8 / -6.9 deg while the goal went on to -12 / -13.5: the comp wound to its -4 limit, the current read 260-300 (the
+# highest of the gait), the L ankle supply fell to 3.8 V and the servo made a high metallic grinding noise; the lean
+# stayed steady, so the missing degrees were not needed. Stalled = within STALL_WINDOW_S the wanted goal (plan + assists,
+# comp excluded) moved >= STALL_GOAL_MOVE_DEG further away while the ankle moved < STALL_MOVE_DEG and the current reads
+# >= STALL_CURRENT (a still goal, e.g. the 2 s toe landing at ~200, never counts). Then, for the rest of the stage, the
+# comp stops winding that way and backs off STALL_BACKOFF_DEG at STALL_BACKOFF_DPS (never past zero), and the whole goal
+# is held at most STALL_HOLD_ERR_DEG beyond the reading (pulled in at STALL_HOLD_IN_DPS, released at STALL_HOLD_OUT_DPS).
+STALL_MOVE_DEG = 0.3
+STALL_WINDOW_S = 1.0
+STALL_GOAL_MOVE_DEG = 1.0
+STALL_HOLD_ERR_DEG = 2.0
+STALL_HOLD_IN_DPS = 4.0
+STALL_HOLD_OUT_DPS = 1.0
+STALL_CURRENT = 220          # current_unverified units (sign bit masked), L toe ankle in R slide ~200, stalled 260-300
+STALL_BACKOFF_DEG = 1.0
+STALL_BACKOFF_DPS = 1.0
 GUARD_STEADY_DPS = 0.3        # lean rate counted as "settled" ...
 GUARD_STEADY_S = 1.5          # ... for this long -> resume
 GUARD_RATE_WINDOW_S = 0.5     # lean rate = change over this window (lean itself is low-passed ~0.1 s)
@@ -222,6 +315,11 @@ PELVIS_LIMIT_DEG = 5.0
 ASSIST_CARRY_S = 2.0
 SLOW_MID_STAGES = ("3 R slide",)   # slow_mid (user 2026-12-30): every R slide tipped back 6-9 deg within 1 s at s 0.54-0.63
 SLOW_MID_FROM, SLOW_MID_TO = 0.4, 0.7   # (01:13, 01:18, 01:21, 01:29; fell twice): the pelvis passes behind the L ankle
+# per-stage windows (user 2027-01-01, epoch C): every L up with the sym1 L-up half (3 of 3: 16:44, 17:12, 17:14) rocked
+# back at s 0.50-0.64 (lean -1.3..-1.6, R front wheels up, R foot +3.6 deg) while the plan moved R hip -2.6 / R ankle
+# +3.7 deg in ~1.1 s, then rebounded forward and fell at s 0.71-0.72
+SLOW_MID_STAGES = ("3 R slide", "2 L up")
+SLOW_MID_WINDOWS = {"3 R slide": (SLOW_MID_FROM, SLOW_MID_TO), "2 L up": (0.45, 0.80)}
 SLOW_MID_FACTOR = 3.0              # there (its torque reverses). Progress runs SLOW_MID_FACTOR times slower in this window,
 SLOW_MID_RAMP = 0.05               # ramped in / out over SLOW_MID_RAMP of the stage at both edges
 SLIDE_SLOW_FACTOR = 2.5          # slide_slow (user 2026-12-31): every slide stage runs this many times slower. The 8 s L slides
@@ -230,9 +328,13 @@ SLIDE_SLOW_RAMP = 0.05             # (00:10-00:22, 15/18 deg) all tipped forward
 #                                    were smooth. Ramped in / out over SLIDE_SLOW_RAMP of the stage at both edges.
 TOE_PRESS_TARGET_DEG = -11.0   # 2026-12-30 14:3x: -12 -> -11 (user: in the successful slides the toe foot stood on its front wheel AND the pad edge; past ~12 deg the front wheel lifts, pad alone tipped back at 14:07)
 # toe press (user 2026-12-30: "the toe pad never touched; the support foot stood on its
+R_SLIDE_TOE_PRESS_DEG = -15.0  # user 2027-01-01 17:3x: in "3 R slide" the L toe foot is pressed no steeper than this
+#                                (both mix3 R slides tipped back in 0.25 s once the L foot reached -17.4 / -18.8 deg with
+#                                the press at -2.3 / -3.4; the L slides hold the R toe at -17.5 median and stay at -theta)
 TOE_PRESS_DEADBAND_DEG = 0.5   # front wheels only and slipped"): in a slide, after the toe landing, the toe foot's
 TOE_PRESS_GAIN_PER_S = 1.0     # world pitch (IMU lean + measured joints) is pulled to this (pad starts to touch at
 TOE_PRESS_MAX_RATE_DPS = 1.0   # 9.7 deg, front edge 1 mm into the floor at 12 deg; 00:22 L slide: R foot -7.4..-8.5
+TOE_PRESS_LEAN_GATE_DEG = 0.5  # 2027-01-02: see the toe press block in _assist_offset
 TOE_PRESS_LIMIT_DEG = 4.0      # deg in its first half) by extra plantarflexion of that ankle, 0..-LIMIT deg; held
 #                                while the guard pauses, faded out over the first 30 % of that foot's next "down".
 LAND_S = 2.0
@@ -309,6 +411,15 @@ STEP_REPS = 30                   # each way
 STEP_POLL_S = 0.5                # poll the one servo as fast as possible after each command
 STEP_DWELL_S = 0.3               # normal loop between steps (UI, STOP, temperature)
 STEP_MAX_TEMP_C = 55
+# ankle friction test (user 2027-01-01 23:4x): the user loosens the L ankle link screws bit by bit and wants the load
+# without a whole gait cycle. Each ankle in turn sweeps a slow triangle of +-FRIC_AMP_DEG around its present target at
+# FRIC_SPEED_DPS for FRIC_CYCLES cycles (the rest hold). Robot HUNG / held with the feet in the air, so the ankle carries
+# only the foot: the current while turning (and its swing between the two directions) is then mostly friction.
+FRIC_AMP_DEG = 8.0
+FRIC_SPEED_DPS = 10.0
+FRIC_CYCLES = 3
+FRIC_SETTLE_S = 0.5
+FRIC_SKIP_S = 0.3           # after each reversal: not counted (the servo catches up)
 KP_SETTLE_S = 2.0                # after a pose is reached
 KP_CAP_S = 2.0                   # capture length
 KP_TILT_ABORT_DEG = 12.0         # standing sequence: IMU gravity change from the start that aborts
@@ -542,9 +653,15 @@ def parse_block(b: bytes) -> dict:
 # ===== bus back-ends =====
 class RealBus:
     def __init__(self, port: str, ids: list[int]):
-        from bridge import Bridge, servo_packet
-        self.br, self.pkt, self.ids = Bridge(port), servo_packet, ids
+        from bridge import open_bridge, servo_packet
+        self.br, self.pkt, self.ids = open_bridge(port), servo_packet, ids
         self.imu = None
+        # Wi-Fi: one TICK per loop (goal write + servo read + IMU read in one datagram), sent at the END of the loop
+        # without waiting; the next loop's read_all collects the reply (the round trip overlaps the loop's sleep).
+        # No reply within TICK_WAIT_S: a plain read instead (a lost goal write is replaced by the next loop's).
+        self.combined = port.startswith("udp:")
+        self._tick_pending = False
+        self._tick_imu = None
 
     def imu_init(self) -> dict:
         """Auto-detect the IMU on I2C0: MPU-6050 / 6500 family (WHO_AM_I 0x75), else BMI270 (CHIP_ID 0x00 = 0x24),
@@ -568,18 +685,63 @@ class RealBus:
         info["addr"] = f"0x{addr:02X}"
         return info
 
+    def i2c_scan(self) -> list[dict]:
+        """Every 7-bit address 0x08-0x77 on I2C0 that acknowledges a 1-byte read of register 0x00, with its
+        register 0x00 and WHO_AM_I (0x75) values."""
+        out = []
+        for a in range(0x08, 0x78):
+            r = self.br.i2c_read(a, 0x00, 1)
+            if r is not None:
+                w = self.br.i2c_read(a, 0x75, 1)
+                out.append({"addr": f"0x{a:02X}", "reg00": f"0x{r[0]:02X}", "who_am_i": None if w is None else f"0x{w[0]:02X}"})
+        return out
+
     def imu_read(self) -> dict:
         if self.imu is None:
             raise OSError("IMU not initialised")
+        if self._tick_imu is not None:
+            d, self._tick_imu = self._tick_imu, None
+            return self.imu.parse(d)
         return self.imu.read()
 
     def imu_temp(self) -> float:
         return self.imu.read_temp()
 
+    def _read_pkt(self) -> tuple[bytes, int]:
+        return (self.pkt(0xFE, INST_SYNC_READ, bytes([BLOCK_ADDR, BLOCK_LEN]) + bytes(self.ids)),
+                (6 + BLOCK_LEN) * len(self.ids))
+
+    def _goal_pkt(self, goals: dict[int, int]) -> bytes:
+        if not goals:
+            return b""
+        par = bytes([42, 2])
+        for sid, g in goals.items():
+            v = enc_sm(g)
+            par += bytes([sid, v & 0xFF, v >> 8])
+        return self.pkt(0xFE, INST_SYNC_WRITE, par)
+
+    def tick(self, goals: dict[int, int]) -> None:
+        """Wi-Fi loop exchange, sent without waiting: goals out; servo block + IMU burst come back."""
+        from bridge import CMD_TICK
+        rpkt, rexp = self._read_pkt()
+        burst = getattr(self.imu, "BURST", None) if self.imu is not None else None
+        i2c = (self.imu.addr, burst[0], burst[1]) if burst and hasattr(self.imu, "parse") else None
+        self.br.send_nowait(CMD_TICK, self.br.tick_payload(self._goal_pkt(goals), rpkt, rexp, 8, i2c))
+        self._tick_pending = True
+
     def read_all(self) -> dict[int, dict]:
-        per = 6 + BLOCK_LEN
-        pkt = self.pkt(0xFE, INST_SYNC_READ, bytes([BLOCK_ADDR, BLOCK_LEN]) + bytes(self.ids))
-        _, _, rx = self.br.raw(pkt, expect=per * len(self.ids), timeout_ms=8)
+        self._tick_imu = None
+        if self._tick_pending:
+            self._tick_pending = False
+            p = self.br.recv_pending(TICK_WAIT_S)
+            if p is not None:
+                _, rx, self._tick_imu = self.br.tick_parse(p)
+                return self._parse_block_reply(rx)
+        pkt, expect = self._read_pkt()
+        _, _, rx = self.br.raw(pkt, expect=expect, timeout_ms=8)
+        return self._parse_block_reply(rx)
+
+    def _parse_block_reply(self, rx: bytes) -> dict[int, dict]:
         out, i = {}, 0
         while i + 4 < len(rx):
             if rx[i] != 0xFF or rx[i + 1] != 0xFF:
@@ -599,11 +761,7 @@ class RealBus:
     def write_goals(self, goals: dict[int, int]) -> None:
         if not goals:
             return
-        par = bytes([42, 2])
-        for sid, g in goals.items():
-            v = enc_sm(g)
-            par += bytes([sid, v & 0xFF, v >> 8])
-        self.br.raw(self.pkt(0xFE, INST_SYNC_WRITE, par), expect=0)
+        self.br.raw(self._goal_pkt(goals), expect=0)
 
     def write_u8(self, sid: int, addr: int, val: int) -> None:
         expect = 0 if sid == 0xFE else 6
@@ -665,6 +823,9 @@ class SimBus:
     def imu_init(self):
         return {"chip": "sim", "chip_id": "0x00", "sim": True}
 
+    def i2c_scan(self):
+        return [{"addr": "0x68", "reg00": "0x00", "who_am_i": "0x70", "sim": True}]
+
     def imu_read(self):
         import random
         t = time.perf_counter()
@@ -708,6 +869,8 @@ class Controller:
         self.bus_errors = 0
         self.running = True
         self.connected = False
+        self.link_down_t0 = None      # loop time of the first failed read of the current outage
+        self.link_outages = []        # [{t, gap_s, move}] this session
         # step 1 tools
         self.eeprom: dict = {"status": "not done"}
         self.zero_acc: dict | None = None          # running 1 s sample
@@ -735,10 +898,12 @@ class Controller:
         # slow moonwalk: pos = index of the next stage (0 = at the L-toe ready pose, 3 = at the R-toe ready pose)
         self.slow: dict = {"plan": None, "preview_error": None, "params": dict(SLOW_DEFAULT), "pos": None,
                            "state": "not started", "auto": 0, "next_t": None, "done": [], "last": None,
-                     "cont": dict(SLOW_CONT_DEFAULT), "assist": dict(SLOW_ASSIST_DEFAULT), "lean_ready": None, "precheck": None, "up_lean": {},
+                     "cont": dict(SLOW_CONT_DEFAULT), "assist": dict(SLOW_ASSIST_DEFAULT), "measure": dict(MEASURE_DEFAULT, stops_s=list(MEASURE_DEFAULT["stops_s"])), "lean_ready": None, "precheck": None, "up_lean": {},
                      "adj": self._assist_fresh()}
         # step 3 bench: step response and Kp from sag
         self.steptest: dict | None = None
+        self.fric: dict | None = None
+        self.fric_last: list = []
         self.step_last: dict | None = None
         self.step_runs: list = []
         self.kp: dict = {"caps": [], "seq": None, "cap": None, "last": None}
@@ -847,6 +1012,20 @@ class Controller:
             self._stand_start(float(c.get("speed", 1.0)))
         elif act == "imu_init":
             self._imu_init()
+        elif act == "i2c_scan":
+            if self.coord or self.gait_active() or (self.test and self.test.get("phase") == "moving") or self.steptest:
+                self.log("I2C scan refused: a move is running (the scan holds the control loop for ~1 s)")
+                return
+            t = time.perf_counter()
+            try:
+                found = self.bus.i2c_scan()
+                self.imu["scan"] = {"found": found, "at": dt.datetime.now().isoformat(timespec="seconds"), "error": None}
+                self.log(f"I2C0 scan (GP20 SDA / GP21 SCL, 0x08-0x77) in {time.perf_counter() - t:.1f} s: "
+                         + (", ".join(f"{f['addr']} (WHO_AM_I {f['who_am_i']})" for f in found) if found
+                            else "no device answers (check SDA/SCL, VCC, GND and the connector)"))
+            except Exception as e:  # noqa: BLE001
+                self.imu["scan"] = {"found": None, "at": dt.datetime.now().isoformat(timespec="seconds"), "error": str(e)}
+                self.log(f"I2C scan failed: {e}")
         elif act == "acc_face":
             face = c.get("face")
             if face not in ACC_FACES + ("free",):
@@ -897,10 +1076,18 @@ class Controller:
             self._ready_start(c, back=False)
         elif act == "ready_back":
             self._ready_start(c, back=True)
+        elif act.startswith("measure_"):
+            self._measure_action(c)
         elif act.startswith("slow_"):
             self._slow_action(c)
         elif act == "step_start":
             self._step_start(c)
+        elif act == "fric_start":
+            self._fric_start(c)
+        elif act == "fric_abort":
+            if self.fric:
+                self.fric["queue"] = []
+                self._fric_finish("aborted")
         elif act == "step_abort":
             if self.steptest:
                 self.steptest["queue"] = []
@@ -1164,19 +1351,22 @@ class Controller:
                 self.imu_next_try = t0 + 3.0
             return
         try:
-            try:
-                d = self.bus.imu_read()
-            except OSError:            # one glitch (NACK): retry once right away before calling the IMU lost
-                self.imu["glitches"] = self.imu.get("glitches", 0) + 1
-                d = self.bus.imu_read()
+            d = self.bus.imu_read()
             if self.imu_n % 50 == 0:
                 self.imu["temp"] = self.bus.imu_temp()
         except Exception as e:  # noqa: BLE001
+            # a lost packet / NACK: keep the last sample; the IMU counts as lost only after IMU_LOST_S of failures
+            self.imu["glitches"] = self.imu.get("glitches", 0) + 1
+            if self.imu.get("fail_t0") is None:
+                self.imu["fail_t0"] = t0
+            if t0 - self.imu["fail_t0"] < IMU_LOST_S:
+                return
             self.imu["errors"] += 1
-            self.imu.update(ok=False, error=f"read failed: {e}")
-            self.log(f"IMU read failed: {e} (retrying every 3 s)")
+            self.imu.update(ok=False, error=f"read failed for {t0 - self.imu['fail_t0']:.2f} s: {e}", fail_t0=None)
+            self.log(f"IMU read failed for {IMU_LOST_S:g} s: {e} (retrying every 3 s)")
             self.imu_next_try = t0 + 3.0
             return
+        self.imu["fail_t0"] = None
         self.imu_n += 1
         raw = list(d["acc_g"])
         d["acc_raw_g"] = raw
@@ -1458,6 +1648,8 @@ class Controller:
                 return self._ready_abort(f"IMU tilt changed {tilt:.1f} deg (> {READY_TILT_ABORT_DEG:.0f})")
             if C.get("kind") == "slow" and not self._assist_tick(C, t0):
                 return
+            if C.get("kind") == "slow" and C["guard"].get("mpause"):
+                return self._measure_row(C, t0)
         # t0 is taken at the top of the loop, before the command that started this move: clamp to [0, 1]
         if C.get("cont"):   # continuous slow gait: u is in stage units (stage k spans [k, k+1])
             K = C["cont"]
@@ -1506,8 +1698,9 @@ class Controller:
                 side = h[0]
                 ch = (self.to_deg(jh, sh["pos"]) - self.to_deg(jk, sk["pos"]) + self.to_deg(ja, sa["pos"])
                       if sh.get("ok") and sk.get("ok") and sa.get("ok") else None)
+                cu = sa.get("current_unverified") if sa.get("ok") else None
                 Ao = self._assist_offset(C, side, s, phi, ad, self.to_deg(ja, sa["pos"]) if sa.get("ok") else None, t0,
-                                         ch)
+                                         ch, (int(cu) & 0x7FFF) if isinstance(cu, (int, float)) else None)
                 # headroom: the offset may not push the goal past (soft limit - headroom) anywhere in this stage
                 # (2026-12-26 00:58: hover + back-off + pelvis held the R ankle goal at the 28 deg limit, so the
                 # planned plantarflexion never reached the servo); +1 deg for the measured-hip/knee ankle formula
@@ -1525,13 +1718,19 @@ class Controller:
                     row[f"{j['name']}_meas_deg"] = round(self.to_deg(j, st["pos"]), 3) if st.get("ok") else None
                     row[f"{j['name']}_temp_C"] = st.get("temp")
                     row[f"{j['name']}_current_unverified"] = st.get("current_unverified")
+                    row[f"{j['name']}_voltage_V"] = st.get("voltage")   # 2027-01-01: L-ankle sag under load (end of the bus)
                 if "guard" in C:
                     row[f"{a}_goal_sent_deg"] = round(ad_cmd, 3)
                     row[f"{a}_comp_deg"] = round(Ao["comp"], 3)
+                    row[f"{a}_stall_capped"] = int(bool(Ao.get("stall")))
+                    row[f"{a}_stall_hold_deg"] = round(Ao.get("stall_hold", 0.0), 3)
                     row[f"{a}_hover_deg"] = round(Ao["hover"], 3)
                     row[f"{a}_pelvis_hold_deg"] = round(Ao["flat"] - Ao["press"] - Ao.get("keep", 0.0), 3)
                     row[f"{a}_toe_press_deg"] = round(Ao["press"], 3)
                     row[f"{a}_flat_keep_deg"] = round(Ao.get("keep", 0.0), 3)
+                    row[f"{a}_slide_fwd_deg"] = round(Ao.get("fwd", 0.0), 3)
+                    row[f"{a}_lup_back_deg"] = round(Ao.get("lub", 0.0), 3)
+                    row[f"{a}_ltoe_bias_deg"] = round(Ao.get("ltb", 0.0), 3)
                     row[f"{a}_offset_capped_deg"] = round(Ao["off"] - off_used, 3)
                     row[f"{h}_hip_comp_deg"] = round(hd_cmd - hd, 3)
                     row[f"{side}_foot_world_pitch_deg"] = None if Ao["foot_world"] is None else round(Ao["foot_world"], 3)
@@ -1563,6 +1762,7 @@ class Controller:
                 row["landing"] = int(bool(G.get("land")) and not G["land"]["done"])
                 row["lean_rate_dps"] = None if G.get("lean_rate") is None else round(G["lean_rate"], 3)
                 row["progress_rate"] = round(G.get("rate_k", 1.0), 3)
+                row["measure_pause"] = 0
             C["rows"].append(row)
             C["progress"] = s / C["cont"]["n_end"] if C.get("cont") else s
         if x >= 1.0:
@@ -1614,6 +1814,7 @@ class Controller:
             else:
                 G["land"] = None
             up = self._up_side(name)
+            G["upb0"] = self.slow["adj"]["pelvis"]   # up_back: its limit counts from the offset at the stage start
             if up:
                 adj = self.slow["adj"]
                 adj["backoff"][up] = adj["backoff_goal"][up] = 0.0
@@ -1642,6 +1843,25 @@ class Controller:
         if A["guard"] and watch and dl is not None and abs(dl) > GUARD_ABORT_DEG:
             self._ready_abort(f"IMU guard: lean change {dl:+.1f} deg (> {GUARD_ABORT_DEG:g}) in {name}")
             return False
+        M = G.get("measure") or {}
+        if M.get("on") and not C.get("cont") and name == M.get("stage") and not G.get("mpause"):
+            ws = t0 - G["t_wall0"] - G["measure_s"]    # stage seconds, frozen time excluded
+            for sp in sorted(M.get("stops_s") or []):
+                if ws >= sp and sp not in G["mstops"]:
+                    G["mstops"].append(sp)
+                    G["mpause"] = {"stop_s": sp, "t": t0, "stage_s": round(ws, 3), "wall_s": round(t0 - G["t_wall0"], 3),
+                                   "s": round(G["s_prev"], 4),
+                                   "lean_deg": None if lean is None else round(lean, 3)}
+                    G.setdefault("measure_events", []).append(dict(G["mpause"], t=None))
+                    self.log(f"measure: {name} frozen at {ws:.1f} s (stop {sp:g} s, s {G['s_prev']:.3f}); read the "
+                             "scales, Snapshot, then Continue or End stage")
+                    self._msnap_start({"tag": f"auto_{name.replace(' ', '_')}_{sp:g}s", "auto": True})
+                    break
+        if G.get("mpause"):
+            C["t0"] += dt                           # progress held; assists and commands frozen (see _coord_step)
+            G["measure_s"] += dt
+            G["dt"] = dt
+            return True
         if landing:
             if not G["paused"]:
                 C["t0"] += dt                       # hold the progress while the toe lands
@@ -1654,9 +1874,10 @@ class Controller:
                 self.log(f"{name}: {Ld['side']} toe landed in {Ld['t']:.1f} s (ankle error "
                          f"{'—' if err is None else format(err, '+.2f')} deg), sliding")
         rate_k = 1.0                                # slow_mid: progress rate in the mid-slide window
-        if A.get("slow_mid") and name in SLOW_MID_STAGES and SLOW_MID_FROM <= sl <= SLOW_MID_TO:
+        smw = SLOW_MID_WINDOWS.get(name, (SLOW_MID_FROM, SLOW_MID_TO))
+        if A.get("slow_mid") and name in SLOW_MID_STAGES and smw[0] <= sl <= smw[1]:
             sm_ = lambda v: (lambda y: y * y * (3 - 2 * y))(max(0.0, min(1.0, v)))  # noqa: E731
-            w = min(sm_((sl - SLOW_MID_FROM) / SLOW_MID_RAMP), sm_((SLOW_MID_TO - sl) / SLOW_MID_RAMP))
+            w = min(sm_((sl - smw[0]) / SLOW_MID_RAMP), sm_((smw[1] - sl) / SLOW_MID_RAMP))
             rate_k = 1.0 - (1.0 - 1.0 / SLOW_MID_FACTOR) * w
             if not G["paused"] and not landing:
                 C["t0"] += dt * (1.0 - rate_k)      # the move's clock runs at rate_k
@@ -1727,11 +1948,28 @@ class Controller:
             if down and pv < adj["pelvis"] and dv and min(dv) < -DOWN_PELVIS_HEEL_UP_DEG:
                 pv = adj["pelvis"]                   # a heel is already up: no more pull back
             adj["pelvis"] = max(-PELVIS_LIMIT_DEG, min(PELVIS_LIMIT_DEG, pv))
-        if slide and A.get("down_pelvis") and not A.get("pelvis") and not G["paused"] and adj["pelvis"] != 0.0:
+        if (A.get("up_back") and up and not A.get("pelvis") and dl is not None and dl > UP_BACK_DEADBAND_DEG):
+            ex = dl - UP_BACK_DEADBAND_DEG           # forward beyond the dead band: plantarflex both ankles
+            lo = max(-PELVIS_LIMIT_DEG, G.get("upb0", 0.0) - UP_BACK_LIMIT_DEG)
+            pv = max(lo, adj["pelvis"] - min(UP_BACK_MAX_RATE_DPS, UP_BACK_GAIN_PER_S * ex) * dt)
+            if pv < adj["pelvis"]:
+                if G.get("upb_on") != name:
+                    G["upb_on"] = name
+                    self.log(f"{name}: pelvis {dl:+.1f} deg forward of the stage start, both ankles plantarflex "
+                             f"(up_back, <= {UP_BACK_LIMIT_DEG:g} deg)")
+                adj["pelvis"] = pv
+                adj["upb_carry"] = True              # hold it through the next slide's toe landing
+            used = G.get("upb0", 0.0) - adj["pelvis"]
+            G.setdefault("up_back_max", {})[name] = round(max(G.get("up_back_max", {}).get(name, 0.0), used), 3)
+        if slide and (A.get("down_pelvis") or A.get("up_back")) and not A.get("pelvis") and not G["paused"] \
+                and adj["pelvis"] != 0.0 and not (landing and adj.get("upb_carry")):
+            #   an up_back offset is kept while the toe lands (the body has not started back yet), then faded
             G.setdefault("slide_fade_from", round(adj["pelvis"], 3))
             st_ = SLIDE_PELVIS_FADE_DPS * dt
             adj["pelvis"] = 0.0 if abs(adj["pelvis"]) <= st_ else adj["pelvis"] - math.copysign(st_, adj["pelvis"])
-        if not (A.get("pelvis") or A.get("glide_pelvis") or A.get("down_pelvis")):
+            if adj["pelvis"] == 0.0:
+                adj["upb_carry"] = False
+        if not (A.get("pelvis") or A.get("glide_pelvis") or A.get("down_pelvis") or A.get("up_back")):
             adj["pelvis"] = 0.0
         G["dt"] = dt
         return True
@@ -1779,6 +2017,158 @@ class Controller:
         off = w * hc[side] + carry.get(side, 0.0) * (1.0 - sm(sl / HIP_COMP_FADE))
         last[side] = off
         return off
+
+    # --- measurement mode (SIM_REPLAY_REPORT §4) ---
+    def _measure_row(self, C: dict, t0: float) -> None:
+        """One log row while the move is frozen: commands as last sent, fresh readings."""
+        G = C["guard"]
+        if not C["rows"]:
+            return
+        row = dict(C["rows"][-1])
+        row["t_s"] = round(t0 - C["t0"], 4)
+        for j in self.joints:
+            st = self.state.get(j["id"], {})
+            row[f"{j['name']}_meas_deg"] = round(self.to_deg(j, st["pos"]), 3) if st.get("ok") else None
+            row[f"{j['name']}_temp_C"] = st.get("temp")
+            row[f"{j['name']}_current_unverified"] = st.get("current_unverified")
+            row[f"{j['name']}_voltage_V"] = st.get("voltage")
+        lean = self._lean_now()
+        for sd in "LR":
+            v = self._foot_world_now(sd, lean)
+            row[f"{sd}_foot_world_pitch_deg"] = None if v is None else round(v, 3)
+        imu = self.imu.get("data") if self.imu["ok"] else None
+        for k3, ax in enumerate("xyz"):
+            row[f"imu_acc_{ax}_g"] = round(imu["acc_g"][k3], 4) if imu else None
+            row[f"imu_gyr_{ax}_dps"] = round(imu["gyr_corr_dps"][k3], 3) if imu else None
+        tilt = self._tilt_change(C)
+        row["imu_tilt_change_deg"] = None if tilt is None else round(tilt, 3)
+        row["wall_s"] = round(t0 - G["t_wall0"], 4)
+        row["lean_deg"] = None if lean is None else round(lean, 3)
+        row["lean_change_deg"] = None if G["lean_change"] is None else round(G["lean_change"], 3)
+        row["guard_paused"] = int(G["paused"])
+        row["lean_rate_dps"] = None if G.get("lean_rate") is None else round(G["lean_rate"], 3)
+        row["progress_rate"] = 0.0
+        row["measure_pause"] = 1
+        C["rows"].append(row)
+
+    def _measure_action(self, c: dict) -> None:
+        act, M = c["action"], self.slow["measure"]
+        C = self.coord if self.coord and self.coord.get("kind") == "slow" else None
+        G = C["guard"] if C else None
+        if act == "measure_set":
+            if "on" in c:
+                M["on"] = bool(c["on"])
+            if c.get("stage"):
+                M["stage"] = str(c["stage"])
+            if "stops_s" in c:
+                try:
+                    v = sorted({round(float(x), 2) for x in c["stops_s"] if 0.0 < float(x) <= 600.0})
+                except (TypeError, ValueError):
+                    v = None
+                if v is None:
+                    self.log("measure: stops must be seconds > 0 (unchanged)")
+                else:
+                    M["stops_s"] = v
+            self.log(f"measure mode {'on' if M['on'] else 'off'}: freeze {M['stage']} at "
+                     f"{', '.join(f'{x:g}' for x in M['stops_s']) or '—'} s after its start (applies to the next move)")
+        elif act == "measure_continue":
+            if not (G and G.get("mpause")):
+                self.log("measure: nothing frozen")
+                return
+            held = time.perf_counter() - G["mpause"]["t"]
+            if G.get("pause_t") is not None:
+                G["pause_t"] += held                # a guard pause under the freeze keeps its own 15 s budget
+            G["t_prev"] = None                      # no dt jump on the next tick
+            self.log(f"measure: {G['stage']} continues after {held:.1f} s frozen")
+            G["mpause"] = None
+        elif act == "measure_end":
+            if not (G and G.get("mpause")):
+                self.log("measure: End stage works while a stage is frozen")
+                return
+            self._ready_abort("stopped for measurement (End stage)")
+        elif act == "measure_snap":
+            f = {"tag": str(c.get("tag") or "manual")[:40], "auto": False}
+            for k in ("scale_L_g", "scale_R_g", "scale_front_g", "scale_rear_g", "incline_deg"):
+                v = c.get(k)
+                if v not in (None, ""):
+                    try:
+                        f[k] = float(v)
+                    except (TypeError, ValueError):
+                        self.log(f"measure: {k} is not a number (ignored)")
+            if c.get("note"):
+                f["note"] = str(c["note"])[:300]
+            self._msnap_start(f)
+
+    def _msnap_start(self, fields: dict) -> None:
+        if self.slow.get("msnap"):
+            self.log("measure: a snapshot is still being taken (1 s), try again")
+            return
+        C = self.coord if self.coord and self.coord.get("kind") == "slow" else None
+        ctx = {"slow_state": self.slow.get("state"), "slow_pos": self.slow.get("pos"),
+               "plan": None if not self.slow.get("plan") else {k: self.slow["plan"].get(k) for k in
+                                                                ("gait", "play_model", "D", "theta", "H", "toe_on_axle")}}
+        if C:
+            G = C["guard"]
+            ctx.update(move=C["step"], progress_s=round(G["s_prev"], 4), frozen=dict(G["mpause"], t=None) if G.get("mpause") else None,
+                       wall_s=round(time.perf_counter() - G["t_wall0"], 3),
+                       assist_offset_deg={k: round(v, 3) for k, v in self.slow["adj"]["last_off"].items()})
+        else:
+            ctx["after"] = (self.slow.get("hold") or {}).get("after")
+        self.slow["msnap"] = {"fields": fields, "ctx": ctx, "rows": [], "t_end": time.perf_counter() + MEASURE_SNAP_S,
+                              "date": dt.datetime.now().isoformat(timespec="seconds")}
+
+    def _msnap_tick(self, t0: float) -> None:
+        S = self.slow.get("msnap")
+        if not S:
+            return
+        row = {"t": t0}
+        for j in self.joints:
+            st = self.state.get(j["id"], {})
+            c = self.cmd[j["id"]]
+            row[f"{j['name']}_goal_deg"] = None if c is None else self.to_deg(j, c)
+            row[f"{j['name']}_meas_deg"] = self.to_deg(j, st["pos"]) if st.get("ok") else None
+            row[f"{j['name']}_current_unverified"] = st.get("current_unverified")
+            row[f"{j['name']}_voltage_V"] = st.get("voltage")
+            row[f"{j['name']}_temp_C"] = st.get("temp")
+        lean = self._lean_now()
+        row["lean_deg"] = lean
+        for sd in "LR":
+            row[f"{sd}_foot_world_pitch_deg"] = self._foot_world_now(sd, lean)
+        imu = self.imu.get("data") if self.imu["ok"] else None
+        for k3, ax in enumerate("xyz"):
+            row[f"imu_acc_{ax}_g"] = imu["acc_g"][k3] if imu else None
+            row[f"imu_gyr_{ax}_dps"] = imu["gyr_corr_dps"][k3] if imu else None
+        S["rows"].append(row)
+        if t0 < S["t_end"]:
+            return
+        self.slow.pop("msnap", None)
+        rows = S["rows"]
+        stats = {}
+        for k in rows[0]:
+            if k == "t":
+                continue
+            v = [r[k] for r in rows if isinstance(r.get(k), (int, float))]
+            if v:
+                m = sum(v) / len(v)
+                stats[k] = {"mean": round(m, 4), "sd": round((sum((x - m) ** 2 for x in v) / len(v)) ** 0.5, 4),
+                            "n": len(v)}
+        out = BENCH / "measure" / f"{stamp()}_{S['fields']['tag']}"
+        out.mkdir(parents=True, exist_ok=True)
+        with open(out / "snap.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            w.writerows([{k: (round(v - rows[0]["t"], 4) if k == "t" else v) for k, v in r.items()} for r in rows])
+        (out / "summary.json").write_text(json.dumps(
+            {"date": S["date"], "fields": S["fields"], "context": S["ctx"], "window_s": MEASURE_SNAP_S,
+             "conditions": {"supply": "bench PSU via buck module", "surface": "as noted (sandpaper unless noted)",
+                            "foot_world_pitch": "-lean + hip - knee + ankle (encoders), toe up +"},
+             "stats": stats}, indent=2))
+        fw = {sd: stats.get(f"{sd}_foot_world_pitch_deg", {}).get("mean") for sd in "LR"}
+        self.slow["msnap_last"] = {"path": rel(out), "fields": S["fields"],
+                                   "lean_deg": stats.get("lean_deg", {}).get("mean"), "foot_deg": fw}
+        self.log(f"measure snapshot -> {rel(out)} (lean {stats.get('lean_deg', {}).get('mean', float('nan')):+.2f}, "
+                 f"feet L {fw['L'] if fw['L'] is not None else float('nan'):+.2f} / "
+                 f"R {fw['R'] if fw['R'] is not None else float('nan'):+.2f} deg)")
 
     # --- hold log: what the robot does between slow-gait moves (2026-12-29: it tipped 3.3 deg unlogged) ---
     def _hold_start(self, C: dict) -> None:
@@ -1845,7 +2235,7 @@ class Controller:
                      f"(logged {out.name})")
 
     def _assist_offset(self, C: dict, side: str, s: float, phi: float, ad: float, meas: float | None,
-                       t0: float, chain: float | None = None) -> dict:
+                       t0: float, chain: float | None = None, cur: int | None = None) -> dict:
         """Ankle offset (deg, added to the goal) for one leg of a slow-gait move at path progress s."""
         adj, G = self.slow["adj"], C["guard"]
         A = G["assist"]
@@ -1878,8 +2268,19 @@ class Controller:
         toe_slide = len(p) == 3 and p[2] == "slide" and p[1] != side
         if toe_slide and A.get("toe_press"):
             Ld = G.get("land")
-            if (not Ld or Ld["done"]) and not G["paused"] and fpw is not None and adj["pelvis"] == 0.0:
+            lr = self.slow.get("lean_ready")
+            gated = lean is not None and lr is not None and lean < lr - TOE_PRESS_LEAN_GATE_DEG
+            if gated and not G["paused"]:
+                # lean gate (2027-01-02): with the body turned back, the toe foot's world pitch (IMU lean + joints) reads
+                # shallow although the pad has not moved; pressing it then pushes the body further back (every R slide
+                # at s 0.35-0.6: lean -3..-6.6, L toe "shallow" -13..-14, press wound to -2.7..-3.7, L ankle 150 mA-ish).
+                # Behind the ready lean by more than the gate the press does not wind and relaxes toward 0.
+                pr[side] = min(0.0, pr[side] + TOE_PRESS_MAX_RATE_DPS * G["dt"])
+                G["press_gated_s"] = G.get("press_gated_s", 0.0) + G["dt"]   # toe leg only
+            elif (not Ld or Ld["done"]) and not G["paused"] and fpw is not None and adj["pelvis"] == 0.0:
                 tgt = min(TOE_PRESS_TARGET_DEG, -float((self.slow.get("plan") or {}).get("theta") or 0.0))
+                if p[1] == "R":                          # "3 R slide": L toe foot, see R_SLIDE_TOE_PRESS_DEG
+                    tgt = max(tgt, R_SLIDE_TOE_PRESS_DEG)
                 e = tgt - fpw                             # < 0: toe not down far enough -> plantarflex more
                 #                                           (target: -11 deg or the plan's toe angle if larger)
                 ex = abs(e) - TOE_PRESS_DEADBAND_DEG
@@ -1912,7 +2313,14 @@ class Controller:
             # same offset, so the next slide's flat_keep carries it on; also while the guard holds the progress
             if fpw is not None:
                 dev = fpw - phi                           # heel up -> negative
-                if dev < -FLAT_KEEP_DEADBAND_DEG:
+                # 2027-01-02 01:27: once up_back has acted in this stage (the body tipped forward), a raised heel of the
+                # flat foot is that tip, not a foot off its wheels: pressing it down (dorsiflexing) turns the body
+                # forward again. In that L up up_flat wound to +3.0 on the R ankle against up_back's -2.5, the L up
+                # ended +1.6 deg forward and the R slide pre-check refused. Then up_flat holds (may back off only).
+                tipped = G.get("upb_on") == name
+                if tipped and dev < -FLAT_KEEP_DEADBAND_DEG:
+                    G["up_flat_held_s"] = G.get("up_flat_held_s", 0.0) + G["dt"]
+                elif dev < -FLAT_KEEP_DEADBAND_DEG:
                     fk[side] = min(FLAT_KEEP_LIMIT_DEG, fk[side] + min(FLAT_KEEP_MAX_RATE_DPS, FLAT_KEEP_GAIN_PER_S
                                    * (-dev - FLAT_KEEP_DEADBAND_DEG)) * G["dt"])
                 elif dev > FLAT_KEEP_DEADBAND_DEG:
@@ -1946,9 +2354,56 @@ class Controller:
         else:
             hdn[side] = heel = 0.0
         keep += heel                                      # logged with the slider flat-keep (same kind of offset)
-        flat = adj["pelvis"] + press + keep          # pelvis: same on both ankles; press: toe foot only; keep: slider / heel down
+        fwd = 0.0                                    # slide_fwd: same on both ankles, "3 R slide" only
+        if A.get("slide_fwd") and name == "3 R slide":
+            Ld = G.get("land")
+            v = 0.0 if (Ld and not Ld["done"]) else max(0.0, min(1.0, (sl - R_SLIDE_FWD_IN[0]) / (R_SLIDE_FWD_IN[1] - R_SLIDE_FWD_IN[0])))
+            f_in = v * v * (3 - 2 * v)
+            u = max(0.0, min(1.0, (1.0 - sl) / (1.0 - R_SLIDE_FWD_OUT_FROM)))
+            fwd = A.get("slide_fwd_deg", 0.75) * f_in * u * u * (3 - 2 * u)
+            G["slide_fwd_max"] = max(G.get("slide_fwd_max", 0.0), fwd)
+        lub = 0.0                                    # lup_back: same on both ankles, "2 L up" and the R slide landing
+        if A.get("lup_back"):
+            B = A.get("lup_back_deg", 1.5)
+            if name == "2 L up":
+                u = max(0.0, min(1.0, (sl - LUP_BACK_IN[0]) / (LUP_BACK_IN[1] - LUP_BACK_IN[0])))
+                lub = -B * u * u * (3 - 2 * u)
+                self.slow["lup_back_applied"] = -lub          # read by the R slide pre-check
+            elif name == "3 R slide" and self.slow.get("lup_back_applied"):
+                Ld = G.get("land")
+                f_in = 1.0 if (not Ld or Ld["done"]) else min(1.0, Ld["t"] / LAND_S)
+                lub = -self.slow["lup_back_applied"] * (1.0 - f_in * f_in * (3 - 2 * f_in))
+            G["lup_back_max"] = max(G.get("lup_back_max", 0.0), -lub)
+        if A.get("rup_back"):                        # rup_back: the mirror for "2 R up" and the L slide landing
+            B = A.get("rup_back_deg", 1.0)
+            if name == "2 R up":
+                u = max(0.0, min(1.0, (sl - LUP_BACK_IN[0]) / (LUP_BACK_IN[1] - LUP_BACK_IN[0])))
+                lub = -B * u * u * (3 - 2 * u)
+                self.slow["rup_back_applied"] = -lub          # read by the L slide pre-check
+            elif name == "3 L slide" and self.slow.get("rup_back_applied"):
+                Ld = G.get("land")
+                f_in = 1.0 if (not Ld or Ld["done"]) else min(1.0, Ld["t"] / LAND_S)
+                lub = -self.slow["rup_back_applied"] * (1.0 - f_in * f_in * (3 - 2 * f_in))
+            G["rup_back_max"] = max(G.get("rup_back_max", 0.0), -lub if name in ("2 R up", "3 L slide") else 0.0)
+        ltb = 0.0                                    # ltoe_bias: L ankle only, while the L foot is the toe foot
+        if A.get("ltoe_bias") and side == "L":
+            Bt = A.get("ltoe_bias_deg", 1.25)
+            if name == "2 L up":
+                u = max(0.0, min(1.0, (sl - LTOE_BIAS_IN[0]) / (LTOE_BIAS_IN[1] - LTOE_BIAS_IN[0])))
+                ltb = Bt * u * u * (3 - 2 * u)
+                self.slow["ltoe_bias_applied"] = ltb
+            elif name == "3 R slide" and self.slow.get("ltoe_bias_applied"):
+                ltb = self.slow["ltoe_bias_applied"]          # as the L up left it (not applied without an L up)
+            elif name == "1 L down" and self.slow.get("ltoe_bias_applied"):
+                u = max(0.0, min(1.0, sl / LTOE_BIAS_OUT))
+                ltb = self.slow["ltoe_bias_applied"] * (1.0 - u * u * (3 - 2 * u))
+            elif name == "2 R up":
+                self.slow["ltoe_bias_applied"] = 0.0          # the L down before it has taken the bias out
+            G["ltoe_bias_max"] = max(G.get("ltoe_bias_max", 0.0), ltb)
+        flat = adj["pelvis"] + press + keep + fwd + lub + ltb    # ltb: L toe foot only; pelvis: same on both ankles; press: toe foot only; keep: slider / heel down
         if meas is not None:
             G.setdefault("toe_err", {})[side] = (ad + hov + flat) - meas   # vs the wanted goal (comp excluded)
+        comp_prev = adj["comp"][side]
         if A["comp"] and not G["paused"] and meas is not None and w >= 0.999:
             e = (ad + hov + flat) - meas
             ex = abs(e) - COMP_DEADBAND_DEG
@@ -1956,17 +2411,60 @@ class Controller:
                 c = adj["comp"][side] + math.copysign(min(COMP_MAX_RATE_DPS, COMP_GAIN_PER_S * ex) * G["dt"], e)
                 lim = COMP_LIMIT_SIDE_DEG.get(side, COMP_LIMIT_DEG)
                 adj["comp"][side] = max(-lim, min(lim, c))
+        stl = G.setdefault("stall", {}).get(side)
+        want = ad + hov + flat
+        if stl is None or stl["stage"] != name:
+            stl = G["stall"][side] = {"stage": name, "ref_t": t0, "ref_m": meas, "ref_g": want, "cap": None, "dir": 0.0}
+        if A["comp"] and meas is not None:
+            if G["paused"] or stl["ref_m"] is None or abs(meas - stl["ref_m"]) > STALL_MOVE_DEG:
+                stl["ref_t"], stl["ref_m"], stl["ref_g"] = t0, meas, want     # moved (or paused): restart the window
+            e = want - meas
+            if (stl["cap"] is None and not G["paused"] and w >= 0.999 and cur is not None and cur >= STALL_CURRENT
+                    and abs(e) > COMP_DEADBAND_DEG and t0 - stl["ref_t"] >= STALL_WINDOW_S
+                    and (want - stl["ref_g"]) * math.copysign(1.0, e) >= STALL_GOAL_MOVE_DEG):
+                c0 = adj["comp"][side]
+                stl["dir"] = math.copysign(1.0, e)
+                stl["cap"] = c0 - stl["dir"] * min(STALL_BACKOFF_DEG, abs(c0)) if c0 * e > 0 else c0
+                G.setdefault("stall_events", []).append({"stage": name, "side": side, "s": round(sl, 3),
+                                                         "comp_deg": round(c0, 2), "err_deg": round(e, 2),
+                                                         "current": cur, "meas_deg": round(meas, 2)})
+                self.log(f"{name}: {side} ankle stalled at {meas:+.1f} deg (goal moved "
+                         f"{want - stl['ref_g']:+.1f} deg in {t0 - stl['ref_t']:.1f} s, current {cur}); comp stops "
+                         f"winding, goal held <= {STALL_HOLD_ERR_DEG:g} deg beyond the reading for the rest of the stage")
+            if stl["cap"] is not None:
+                c = adj["comp"][side]
+                if (c - comp_prev) * stl["dir"] > 0:           # no further winding in the stalled direction
+                    c = comp_prev
+                if (c - stl["cap"]) * stl["dir"] > 0:          # wound past the cap: back off at the set rate
+                    c = c - stl["dir"] * min(STALL_BACKOFF_DPS * G["dt"], (c - stl["cap"]) * stl["dir"])
+                adj["comp"][side] = c
         if not A["comp"]:
             adj["comp"][side] = 0.0
         comp = w * adj["comp"][side]
+        hold = adj.setdefault("stall_hold", {"L": 0.0, "R": 0.0})   # persists across moves: not part of the carry
         if side not in G["carry"]:
-            G["carry"][side] = adj["last_off"][side] - (comp + hov + flat)
+            G["carry"][side] = adj["last_off"][side] - (comp + hov + flat + hold[side])
         fade = max(0.0, 1.0 - (t0 - G["t_wall0"]) / ASSIST_CARRY_S)
         off = comp + hov + flat + G["carry"][side] * fade
+        sdir = adj.setdefault("stall_dir", {"L": 0.0, "R": 0.0})
+        if stl["cap"] is not None:
+            sdir[side] = stl["dir"]
+        tgt = 0.0
+        if sdir[side] and meas is not None:   # also in the next stages, until the plan comes back within reach
+            x = (meas + sdir[side] * STALL_HOLD_ERR_DEG) - (ad + off)   # adding x puts the goal exactly that far beyond
+            if x * sdir[side] < 0:
+                tgt = x
+        rate = STALL_HOLD_IN_DPS if tgt else STALL_HOLD_OUT_DPS       # follow the reading; release slowly once free
+        hold[side] += max(-rate * G["dt"], min(rate * G["dt"], tgt - hold[side]))
+        if stl["cap"] is None and not tgt and abs(hold[side]) < 1e-3:
+            hold[side], sdir[side] = 0.0, 0.0
+        off += hold[side]
         adj["last_off"][side] = off
         G.setdefault("fpw", {})[side] = fpw          # read by the down pull's toe-up guard next loop
         G.setdefault("fpw_dev", {})[side] = None if fpw is None else fpw - phi   # vs the plan: heel-up guard
-        return {"off": off, "comp": comp, "hover": hov, "flat": flat, "press": press, "keep": keep, "foot_world": fpw}
+        return {"off": off, "comp": comp, "hover": hov, "flat": flat, "press": press, "keep": keep, "fwd": fwd, "lub": lub, "ltb": ltb,
+                "stall": stl["cap"] is not None, "stall_hold": hold[side],
+                "foot_world": fpw}
 
     # --- moonwalk-ready pose (static path from ready_pose.py) ---
     def _tilt_change(self, C: dict) -> float | None:
@@ -2061,7 +2559,9 @@ class Controller:
             C["guard"] = {"t_wall0": C["t0"], "t_prev": None, "s_prev": 0.0, "stage": None, "lean0": None,
                           "lean_change": None, "max_abs_lean_change": 0.0, "paused": False, "pause_t": None,
                           "calm_s": 0.0, "paused_s": 0.0, "events": [], "carry": {}, "dt": 0.0,
-                          "assist": dict(self.slow["assist"])}
+                          "assist": dict(self.slow["assist"]),
+                          "measure": dict(self.slow["measure"], stops_s=list(self.slow["measure"]["stops_s"])),
+                          "mstops": [], "mpause": None, "measure_s": 0.0}
             K = C.get("cont")
             bounds = ([0] + K["end_idx"]) if K else [0, len(C["samples"]) - 1]
             C["a_peak"] = {L["names"][0][0]: [max(L["a"][a:b + 1]) for a, b in zip(bounds, bounds[1:])]
@@ -2240,22 +2740,27 @@ class Controller:
         ref = U.get("lean")
         feet = {sd: self._foot_world_now(sd, lean) for sd in "LR"}
         dl = None if lean is None or ref is None else lean - ref
-        r = {"stage": name, "lean_deg": lean, "lean_ready_deg": self.slow["lean_ready"], "ref_deg": ref,
+        asked = (self.slow.get("lup_back_applied", 0.0) if name == "3 R slide"
+                 else self.slow.get("rup_back_applied", 0.0) if name == "3 L slide" else 0.0)   # the back lean lup_back / rup_back
+        #                                          asked for widens the BACK side only (the IMU may not show all of it)
+        r = {"stage": name, "lup_back_discount_deg": asked, "lean_deg": lean, "lean_ready_deg": self.slow["lean_ready"], "ref_deg": ref,
              "ref_name": f"the start of {U['stage']}" if U.get("stage") else "the start of the up stage",
              "lean_vs_ready_deg": dl, "feet_deg": feet, "ok": False, "reason": None, "wall": time.strftime("%H:%M:%S")}
         if lean is None:
             r["reason"] = "IMU not running"
         elif ref is None:
             r["reason"] = None                  # no up stage run in this session (e.g. resumed): nothing to compare
-        elif abs(dl) > PRE_SLIDE_LEAN_DEG:
-            r["reason"] = (f"pelvis leans {dl:+.1f} deg vs {r['ref_name']} (beyond +-{PRE_SLIDE_LEAN_DEG:g}; "
-                           f"{'back' if dl < 0 else 'forward'})")
+        elif dl > PRE_SLIDE_LEAN_DEG or dl < -(PRE_SLIDE_LEAN_DEG + asked):
+            r["reason"] = (f"pelvis leans {dl:+.1f} deg vs {r['ref_name']} (beyond "
+                           + (f"-{PRE_SLIDE_LEAN_DEG + asked:g}..+{PRE_SLIDE_LEAN_DEG:g}" if asked else f"+-{PRE_SLIDE_LEAN_DEG:g}")
+                           + f"; {'back' if dl < 0 else 'forward'})")
         r["ok"] = r["reason"] is None
         self.slow["precheck"] = {k: (round(v, 2) if isinstance(v, float) else
                                      ({a: (None if b is None else round(b, 2)) for a, b in v.items()} if k == "feet_deg" else v))
                                  for k, v in r.items()}
         self.log(f"slow gait slide pre-check {name}: {'ok' if r['ok'] else 'REFUSED — ' + r['reason']} (lean "
-                 f"{'—' if dl is None else format(dl, '+.1f')} deg vs {r['ref_name']})"
+                 f"{'—' if dl is None else format(dl, '+.1f')} deg vs {r['ref_name']}"
+                 + (f"; back limit widened by the {asked:.1f} deg {'L' if name == '3 R slide' else 'R'} up back lean" if asked else "") + ")"
                  + ("" if r["ok"] else "; bring the pelvis back by hand or undo the up stage, or turn the pre-check off"))
         return r["reason"]
 
@@ -2304,7 +2809,7 @@ class Controller:
     def _slow_assist_set(self, c: dict) -> None:
         A = self.slow["assist"]
         try:
-            for k in ("comp", "guard", "pelvis", "land", "precheck", "glide_pelvis", "hip_comp", "down_pelvis", "toe_press", "slow_mid", "slide_slow", "flat_keep", "heel_down", "up_flat"):
+            for k in ("comp", "guard", "pelvis", "land", "precheck", "glide_pelvis", "hip_comp", "down_pelvis", "toe_press", "slow_mid", "slide_slow", "flat_keep", "heel_down", "up_flat", "up_back", "slide_fwd", "lup_back", "ltoe_bias", "rup_back"):
                 if k in c:
                     A[k] = bool(c[k])
             for k, (lo, hi) in SLOW_ASSIST_LIMITS.items():
@@ -2438,6 +2943,10 @@ class Controller:
                 SL["done"].pop()
         elif C["step"] not in ("enter", "exit"):
             SL["done"].append(C["step"])
+        if C["step"] in ("enter", "exit"):
+            SL["lup_back_applied"] = 0.0
+            SL["ltoe_bias_applied"] = 0.0
+            SL["rup_back_applied"] = 0.0
         if C["step"] == "exit":
             SL["done"] = []
             SL["lean_ready"] = None
@@ -2506,7 +3015,18 @@ class Controller:
                              "max_flat_keep_deg": {k: round(v, 2) for k, v in G.get("flat_keep_max", {}).items()},
                              "max_heel_down_deg": {k: round(v, 2) for k, v in G.get("heel_down_max", {}).items()},
                              "max_up_flat_deg": {k: round(v, 2) for k, v in G.get("up_flat_max", {}).items()},
+                             "up_flat_held_s": round(G.get("up_flat_held_s", 0.0), 2),
+                             "max_up_back_deg": G.get("up_back_max", {}),
+                             "max_slide_fwd_deg": round(G.get("slide_fwd_max", 0.0), 3),
+                             "max_lup_back_deg": round(G.get("lup_back_max", 0.0), 3),
+                             "max_ltoe_bias_deg": round(G.get("ltoe_bias_max", 0.0), 3),
+                             "max_rup_back_deg": round(G.get("rup_back_max", 0.0), 3),
+                             "toe_press_gated_s": round(G.get("press_gated_s", 0.0), 2),
+                             "stall_events": G.get("stall_events", []),
+                             "measure": {"settings": G.get("measure"), "stops": G.get("measure_events", []),
+                                         "frozen_s": round(G.get("measure_s", 0.0), 2)},
                              "down_pelvis_ref": G.get("down_ref"),
+                             "link_pauses": G.get("link_pauses", []),
                              "wall_s": rows[-1].get("wall_s") if rows else 0}
             res["max_abs_err_deg_note"] = "error = reading - planned target (the goal sent includes the assist offset)"
         if C.get("cont"):
@@ -2881,6 +3401,10 @@ class Controller:
                         self.log(f"command failed: {e}")
                 data = self.bus.read_all()
                 self.connected = bool(data)
+                if not data:
+                    self._link_down(t0)
+                elif self.link_down_t0 is not None:
+                    self._link_resume(t0)
                 with self.lock:
                     for sid in self.ids:
                         if sid in data:
@@ -2902,11 +3426,13 @@ class Controller:
                 self._coord_step(t0)
                 self._slow_step(t0)
                 self._hold_tick(t0)
+                self._msnap_tick(t0)
                 self._zero_step()
                 self._test_step(t0)
                 self._gait_step(t0)
                 self._pose_step()
                 self._step_step(t0)
+                self._fric_step(t0)
                 self._kp_step(t0)
                 # ramp and write
                 speed = self.max_speed_dps
@@ -2923,10 +3449,14 @@ class Controller:
                     c = t if abs(t - c) <= step else c + math.copysign(step, t - c)
                     self.cmd[sid] = c
                     goals[sid] = int(round(c))
-                self.bus.write_goals(goals)
+                if getattr(self.bus, "combined", False):
+                    self.bus.tick(goals)         # Wi-Fi: goals out, next loop's readings back, one round trip
+                else:
+                    self.bus.write_goals(goals)
             except Exception as e:  # noqa: BLE001
                 self.bus_errors += 1
                 self.connected = False
+                self._link_down(t0)
                 if self.bus_errors % 50 == 1:
                     self.log(f"bus error: {e}")
             hz_n += 1
@@ -2939,10 +3469,44 @@ class Controller:
             if sleep > 0:
                 time.sleep(sleep)
 
+    # --- link pause (Wi-Fi outage) ---
+    def _link_down(self, t0: float) -> None:
+        if self.link_down_t0 is None:
+            self.link_down_t0 = t0
+            C = self.coord
+            if C:
+                self.log(f"link lost: {C.get('label', 'move')} paused, servos hold their last goal")
+
+    def _link_resume(self, t0: float) -> None:
+        gap = t0 - self.link_down_t0
+        self.link_down_t0 = None
+        C = self.coord
+        G = C.get("guard") if C else None
+        ev = {"t": time.strftime("%H:%M:%S"), "gap_s": round(gap, 3), "move": C.get("label") if C else None}
+        if C:
+            C["t0"] += gap                    # progress resumes where it stopped
+            if G:
+                G["t_prev"] = None            # no dt jump in the assists on the next tick
+                G["measure_s"] = G.get("measure_s", 0.0) + gap   # measurement stops count stage seconds only
+                if G.get("pause_t") is not None:
+                    G["pause_t"] += gap       # a guard pause keeps its own budget
+                if G.get("mpause"):
+                    G["mpause"]["t"] += gap
+                ev.update(stage=G.get("stage"), s=round(G.get("s_prev", 0.0), 4))
+                G.setdefault("link_pauses", []).append(dict(ev, wall_s=round(t0 - G["t_wall0"], 3)))
+            self.log(f"link back after {gap:.2f} s: {C.get('label', 'move')} resumes where it stopped"
+                     + (f" ({ev.get('stage')}, s {ev.get('s')})" if G else ""))
+        elif gap >= 0.2:
+            self.log(f"link back after {gap:.2f} s (no move running)")
+        self.link_outages.append(ev)
+        del self.link_outages[:-50]
+
     # --- step 3 bench: step response (one servo, robot hung) ---
     def _bench_busy(self) -> str | None:
         if self.steptest:
             return "step response running"
+        if self.fric:
+            return "ankle friction test running"
         if self.kp["seq"] or self.kp["cap"]:
             return "Kp capture running"
         if self.coord or self.pose_move:
@@ -3049,6 +3613,136 @@ class Controller:
             return self._step_save(f"aborted: {miss} failed reads in one step")
         if T["k"] >= T["n"]:
             self._step_save("done")
+
+    # --- ankle friction test ---
+    def _fric_start(self, c: dict) -> None:
+        why = self._bench_busy()
+        if why:
+            self.log(f"ankle friction test refused: {why}")
+            return
+        names = [n for n in (c.get("joints") or ["L_ankle_pitch", "R_ankle_pitch"])]
+        amp = max(2.0, min(15.0, float(c.get("amp", FRIC_AMP_DEG))))
+        spd = max(2.0, min(30.0, float(c.get("speed", FRIC_SPEED_DPS))))
+        cyc = int(max(1, min(10, float(c.get("cycles", FRIC_CYCLES)))))
+        for n in names:
+            j = self.joint_by_name(n)
+            sid, st = j["id"], self.state.get(j["id"], {})
+            if not st.get("ok") or not st.get("torque") or self.target[sid] is None:
+                self.log(f"ankle friction test refused: {n} is not torque on and holding")
+                return
+            b = self.to_deg(j, self.target[sid])
+            lo, hi = j["soft_limit_deg"]
+            if b - amp < lo or b + amp > hi:
+                self.log(f"ankle friction test refused: {n} at {b:+.1f} deg, +-{amp:g} leaves its range {lo:g}..{hi:g}")
+                return
+        self.fric = {"queue": names, "cur": None, "results": [], "amp": amp, "speed": spd, "cycles": cyc,
+                     "label": str(c.get("label") or "")[:40], "date": dt.datetime.now().isoformat(timespec="seconds")}
+        self.log(f"ankle friction test: {', '.join(names)}, +-{amp:g} deg at {spd:g} deg/s, {cyc} cycles each "
+                 f"(robot hung, feet free)")
+        self._fric_next()
+
+    def _fric_next(self) -> None:
+        F = self.fric
+        if not F["queue"]:
+            return self._fric_finish("done")
+        n = F["queue"].pop(0)
+        j = self.joint_by_name(n)
+        sid = j["id"]
+        F["cur"] = {"name": n, "sid": sid, "base": float(self.target[sid]), "base_deg": self.to_deg(j, self.target[sid]),
+                    "t0": time.perf_counter() + FRIC_SETTLE_S, "rows": []}
+
+    def _fric_step(self, t0: float) -> None:
+        F = self.fric
+        if not F or not F.get("cur"):
+            return
+        cu = F["cur"]
+        j, sid = self.joint(cu["sid"]), cu["sid"]
+        st = self.state.get(sid, {})
+        if not st.get("ok") or not st.get("torque") or self.cmd[sid] is None:
+            return self._fric_finish(f"aborted: {cu['name']} not driven / no reply")
+        if st.get("temp", 0) >= STEP_MAX_TEMP_C:
+            return self._fric_finish(f"aborted: {cu['name']} {st['temp']} C")
+        t = t0 - cu["t0"]
+        if t < 0:
+            return
+        amp, spd = F["amp"], F["speed"]
+        per = 4 * amp / spd
+        total = F["cycles"] * per
+        if t >= total + FRIC_SETTLE_S:
+            self.target[sid] = cu["base"]
+            F["results"].append(self._fric_eval(cu, per))
+            F["cur"] = None
+            return self._fric_next()
+        if t < total:
+            ph = (t % per) / per                      # 0 -> +amp -> 0 -> -amp -> 0
+            x = amp * (4 * ph if ph < 0.25 else 2 - 4 * ph if ph < 0.75 else 4 * ph - 4)
+            dv = 1 if (ph < 0.25 or ph >= 0.75) else -1
+            since = min(abs(ph - 0.25), abs(ph - 0.75)) * per
+        else:
+            x, dv, since = 0.0, 0, 0.0
+        goal = cu["base_deg"] + x
+        self.target[sid] = self.cmd[sid] = self.to_counts(j, goal)
+        c = st.get("current_unverified")
+        cs = None if c is None else (-(int(c) & 0x7FFF) if int(c) & 0x8000 else int(c))
+        cu["rows"].append([round(t, 3), round(goal, 3), round(self.to_deg(j, st["pos"]), 3), cs, st.get("load_unverified"),
+                           dv, round(since, 3), st.get("voltage"), st.get("temp")])
+
+    def _fric_eval(self, cu: dict, per: float) -> dict:
+        def med(v):
+            v = sorted(v)
+            return None if not v else (v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2]))
+        out = {"name": cu["name"], "id": cu["sid"], "base_deg": round(cu["base_deg"], 2), "n": len(cu["rows"])}
+        for dv, key in ((1, "up"), (-1, "down")):
+            rs = [r for r in cu["rows"] if r[5] == dv and r[6] >= FRIC_SKIP_S and r[3] is not None]
+            out[f"current_{key}_median"] = med([r[3] for r in rs])
+            out[f"abs_current_{key}_median"] = med([abs(r[3]) for r in rs])
+            out[f"err_{key}_median_deg"] = None if not rs else round(med([r[2] - r[1] for r in rs]), 3)
+        cu_, cd = out["current_up_median"], out["current_down_median"]
+        out["current_swing_half"] = None if cu_ is None or cd is None else round(abs(cu_ - cd) / 2, 1)
+        eu, ed = out["err_up_median_deg"], out["err_down_median_deg"]
+        out["err_swing_half_deg"] = None if eu is None or ed is None else round(abs(eu - ed) / 2, 3)
+        moving = [abs(r[3]) for r in cu["rows"] if r[5] and r[6] >= FRIC_SKIP_S and r[3] is not None]
+        out["abs_current_moving_median"] = med(moving)
+        out["abs_current_moving_max"] = max(moving) if moving else None
+        out["rows"] = cu["rows"]
+        self.log(f"ankle friction {cu['name']}: |current| while turning median {out['abs_current_moving_median']} "
+                 f"(max {out['abs_current_moving_max']}), up {cu_} / down {cd} -> half swing {out['current_swing_half']}; "
+                 f"lag up {eu:+.2f} / down {ed:+.2f} deg -> half swing {out['err_swing_half_deg']:.2f} deg"
+                 if eu is not None and ed is not None else f"ankle friction {cu['name']}: too few samples")
+        return out
+
+    def _fric_finish(self, outcome: str) -> None:
+        F, self.fric = self.fric, None
+        if not F:
+            return
+        if F.get("cur"):
+            self.target[F["cur"]["sid"]] = F["cur"]["base"]
+            F["results"].append(self._fric_eval(F["cur"], 0.0))
+        out = BENCH / "ankle_friction" / (stamp() + (f"_{F['label']}" if F["label"] else ""))
+        out.mkdir(parents=True, exist_ok=True)
+        for r in F["results"]:
+            with open(out / f"{r['name']}.csv", "w", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(["t_s", "goal_deg", "meas_deg", "current_signed", "load_unverified", "dir", "since_reversal_s",
+                            "voltage_V", "temp_C"])
+                w.writerows(r["rows"])
+        res = [{k: v for k, v in r.items() if k != "rows"} for r in F["results"]]
+        (out / "summary.json").write_text(json.dumps({
+            "date": F["date"], "outcome": outcome, "label": F["label"],
+            "conditions": {"robot": "hung / held, feet in the air (user setup)", "amp_deg": F["amp"],
+                           "speed_dps": F["speed"], "cycles": F["cycles"], "skip_after_reversal_s": FRIC_SKIP_S},
+            "definitions": {"up": "joint angle increasing", "down": "joint angle decreasing",
+                            "current_signed": "present current register, bit 15 = sign (unverified units)",
+                            "current_swing_half": "|median(up) - median(down)| / 2: the direction-dependent part "
+                                                  "(friction), gravity on the foot cancels",
+                            "err": "reading - goal"},
+            "results": res}, indent=2))
+        self.fric_last = res
+        self.log(f"ankle friction test {outcome} -> {rel(out)}")
+        if len(res) == 2 and all(r.get("abs_current_moving_median") is not None for r in res):
+            a, b = res
+            self.log(f"ankle friction: {a['name']} {a['abs_current_moving_median']} vs {b['name']} "
+                     f"{b['abs_current_moving_median']} (|current| while turning, median)")
 
     def _step_save(self, outcome: str) -> None:
         T, self.steptest = self.steptest, None
@@ -3325,7 +4019,10 @@ class Controller:
             "max_tau_nm": P["max_tau_nm"], "back_per_cycle_mm": P["back_per_cycle_mm"],
             "stages": [{"name": st["name"], "slide": st["slide"], "min_margin_mm": st["min_margin_mm"],
                         "max_tau_nm": st["max_tau_nm"]} for st in P["stages"]]}
-        return {"state": SL["state"], "pos": SL["pos"], "auto": SL["auto"], "params": SL["params"],
+        fr = C["guard"].get("mpause") if C and "guard" in C else None
+        meas = {"settings": SL["measure"], "frozen": None if not fr else {k: v for k, v in fr.items() if k != "t"},
+                "snap_busy": bool(SL.get("msnap")), "last_snap": SL.get("msnap_last")}
+        return {"measure": meas, "state": SL["state"], "pos": SL["pos"], "auto": SL["auto"], "params": SL["params"],
                 "limits": SLOW_LIMITS, "plan": plan, "assist": SL["assist"], "precheck": SL["precheck"], "lean_ready": SL["lean_ready"], "cont": SL["cont"], "junctions": SLOW_CONT_JUNCTIONS, "preview_error": SL["preview_error"], "current": cur,
                 "done": SL["done"][-12:], "n_done": len(SL["done"]), "last": SL["last"],
                 "waiting_s": None if SL["next_t"] is None else max(0.0, SL["next_t"] - time.perf_counter())}
@@ -3362,7 +4059,9 @@ class Controller:
             test = None if not T else {k: T.get(k) for k in ("phase", "msg", "result", "path", "goal_deg")}
             zacc = None if not self.zero_acc else max(0.0, self.zero_acc["t_end"] - time.perf_counter())
             return {"servos": servos, "loop_hz": self.loop_hz, "max_speed_dps": self.max_speed_dps,
-                    "connected": self.connected, "bus_errors": self.bus_errors, "events": list(self.events),
+                    "connected": self.connected, "bus_errors": self.bus_errors,
+                    "link_outages": self.link_outages[-10:],
+                    "link": dict(getattr(getattr(self.bus, "br", None), "stats", {}) or {}), "events": list(self.events),
                     "temp_cutoff_c": TEMP_CUTOFF_C,
                     "eeprom": self.eeprom,
                     "zero": {"n": len(self.zero_samples), "need": ZERO_MIN_SAMPLES, "sampling_s_left": zacc,
@@ -3378,6 +4077,8 @@ class Controller:
                                 "capturing": self.acc_cal["cap"]["face"] if self.acc_cal["cap"] else None},
                     "ready": self._ready_snapshot(),
                     "steptest": self._step_snapshot(),
+                    "fric": {"running": bool(self.fric), "joint": (self.fric or {}).get("cur", {}) and self.fric["cur"]["name"],
+                             "last": self.fric_last},
                     "kp": self._kp_snapshot(),
                     "slow": self._slow_snapshot(),
                     "sag": {"mount": self.sag["mount"], "averaging": None if not self.sag["avg"] else self.sag["avg"]["kind"],
@@ -3453,7 +4154,7 @@ def make_handler(ctl: Controller):
                         prm["play_model"] = cmd["play_model"]
                     glide = prm.get("gait") == "glide"
                     pm = prm.get("play_model", SLOW_PLAY_DEFAULT)
-                    if pm == "mix" and glide:
+                    if pm in SLOW_MIXES and glide:
                         pm = prm["play_model"] = "sym1"   # the glide has no up stages to mix
                     play = SLOW_PLAY_MODELS[pm][0]
                     tm = {"pad_only": "pad_only", "all": "all", "both": "both", "pad": False, "axle": True}[prm["toe_model"]]
@@ -3476,10 +4177,14 @@ def make_handler(ctl: Controller):
                                 try:
                                     if glide:
                                         P = slow_build_glide_plan(prm["D"], prm["H"], n=SLOW_PLAN_N, toe_on_axle=tm)
-                                    elif pm == "mix":
+                                    elif pm in SLOW_MIXES:
+                                        ma, mb = SLOW_MIXES[pm]
+                                        mc = SLOW_MIX_R_SLIDE.get(pm)
                                         P = slow_build_mixed_plan(prm["D"], prm["theta"], prm["H"], n=SLOW_PLAN_N,
-                                                                  toe_on_axle=tm, play_a=SLOW_PLAY_MODELS[MIX_PLAY_A][0],
-                                                                  play_b=SLOW_PLAY_MODELS[MIX_PLAY_B][0])
+                                                                  toe_on_axle=tm, play_a=SLOW_PLAY_MODELS[ma][0],
+                                                                  play_b=SLOW_PLAY_MODELS[mb][0],
+                                                                  r_slide_play=SLOW_PLAY_MODELS[mc][0] if mc else None,
+                                                                  r_slide_blend_to=MIX_R_SLIDE_BLEND_TO)
                                     else:
                                         P = slow_build_plan(prm["D"], prm["theta"], prm["H"], n=SLOW_PLAN_N,
                                                             toe_on_axle=tm)
@@ -3487,8 +4192,10 @@ def make_handler(ctl: Controller):
                                     static_model.PLAY_DEG = old_play
                             P.setdefault("gait", "moonwalk")
                             P.update(play_deg=(list(play) if play is not None else
-                                               ["R-up half " + ",".join(f"{v:g}" for v in SLOW_PLAY_MODELS[MIX_PLAY_A][0]),
-                                                "L-up half " + ",".join(f"{v:g}" for v in SLOW_PLAY_MODELS[MIX_PLAY_B][0])]),
+                                               ["R-up half " + ",".join(f"{v:g}" for v in SLOW_PLAY_MODELS[SLOW_MIXES[pm][0]][0]),
+                                                "L-up half " + ",".join(f"{v:g}" for v in SLOW_PLAY_MODELS[SLOW_MIXES[pm][1]][0])]
+                                               + ([f"3 R slide " + ",".join(f"{v:g}" for v in SLOW_PLAY_MODELS[SLOW_MIX_R_SLIDE[pm]][0])
+                                                   + f" (pelvis blended by s {MIX_R_SLIDE_BLEND_TO:g})"] if pm in SLOW_MIX_R_SLIDE else [])),
                                      play_model=pm, n=SLOW_PLAN_N)
                     ctl.slow.update(plan=P, preview_error=None, params=prm)
                     ctl.log(f"slow gait plan ({'GLIDE wheel test, both feet flat' if P.get('gait') == 'glide' else SLOW_TOE_MODELS[prm['toe_model']]}): step {prm['D']:g} mm, "
@@ -3527,7 +4234,7 @@ def make_handler(ctl: Controller):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--port", default="/dev/ttyACM0")
+    ap.add_argument("--port", default="/dev/ttyACM0", help="USB port, or udp:<ip>[:5006] for the Wi-Fi bridge")
     ap.add_argument("--sim", action="store_true", help="simulated servos, no hardware")
     ap.add_argument("--http", type=int, default=8765)
     args = ap.parse_args()

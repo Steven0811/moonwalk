@@ -412,13 +412,20 @@ def build_glide_plan(D=40.0, H=174.0, n=20, toe_on_axle="both"):
             "back_per_cycle_mm": 6 * D, "max_pelvis_step_mm": round(jump, 2)}
 
 
-def build_mixed_plan(D=40.0, theta=10.0, H=174.0, n=20, toe_on_axle="both", play_a=(0.0, 3.0), play_b=(-1.0, 0.0, 1.0)):
+def build_mixed_plan(D=40.0, theta=10.0, H=174.0, n=20, toe_on_axle="both", play_a=(0.0, 3.0), play_b=(-1.0, 0.0, 1.0),
+                     r_slide_play=None, r_slide_blend_to=0.35):
     """Two play models in one cycle (user 2026-12-29): the R-up half (1 L down, 2 R up, 3 L slide) from a plan made
     robust to play_a, the L-up half (1 R down, 2 L up, 3 R slide) from one made robust to play_b. On the real robot
     play (0, +3) kept R up standing but every L up fell forward; (-1, 0, +1) fell back at the end of R up. The two
     plans' joint poses differ by ~3.3 deg at the half-cycle joins, so the 'down' stages (both feet flat, the widest
     support) move the pelvis from one plan's track to the other's (pelvis y blended, joints by IK). Ready poses:
-    L-toe from plan B (= the end of B's R slide), R-toe from plan A (= the end of A's L slide)."""
+    L-toe from plan B (= the end of B's R slide), R-toe from plan A (= the end of A's L slide).
+
+    r_slide_play (user 2027-01-01, "mix4"): "3 R slide" from a third plan C instead of B. With mix3 (B = fwd2) the
+    pelvis in 3 R slide sits ~8 mm behind the mid plan's, the L toe ankle loads ~5-10x the R toe ankle of 3 L slide and
+    every R slide tipped backward at s 0.40-0.45. C's feet are the same as B's; the pelvis moves from B's track to C's
+    over s 0 .. r_slide_blend_to (joints by IK, checked for limits and margin), then follows C. 1 L down then starts
+    from C and the L-toe ready pose is C's."""
     import static_model as sm
     old = sm.PLAY_DEG
     try:
@@ -428,19 +435,27 @@ def build_mixed_plan(D=40.0, theta=10.0, H=174.0, n=20, toe_on_axle="both", play
         PB = build_plan(D, theta, H, n, toe_on_axle)
         sm.PLAY_DEG = tuple(sorted(set(play_a) | set(play_b)))   # the blended stages are checked against both
 
-        def blend(name, src, dst):
+        PC = PB
+        if r_slide_play is not None:
+            sm.PLAY_DEG = tuple(r_slide_play)
+            PC = build_plan(D, theta, H, n, toe_on_axle)
+            sm.PLAY_DEG = tuple(sorted(set(play_a) | set(play_b) | set(r_slide_play)))
+        else:
+            sm.PLAY_DEG = tuple(sorted(set(play_a) | set(play_b)))
+
+        def blend(name, src, dst, upto=1.0, slide=False):
             a = next(s for s in src["stages"] if s["name"] == name)["samples"]
             b = next(s for s in dst["stages"] if s["name"] == name)["samples"]
             out, mt = [], 0.0
             for i, (oa, ob) in enumerate(zip(a, b)):
-                u = i / (len(a) - 1)
+                u = min(1.0, i / (len(a) - 1) / upto)
                 w = u * u * (3 - 2 * u)
                 y = (1 - w) * oa["pelvis_y_mm"] + w * ob["pelvis_y_mm"]
                 feet = {k: tuple(v) for k, v in ob["feet"].items()}
                 if i == 0:
                     out.append(oa)
                     continue
-                if i == len(a) - 1:
+                if i == len(a) - 1 or u >= 1.0:
                     out.append(ob)
                     continue
                 q = pose(feet, y, H)
@@ -456,12 +471,13 @@ def build_mixed_plan(D=40.0, theta=10.0, H=174.0, n=20, toe_on_axle="both", play
                             "pelvis_y_mm": round(y, 2)})
             src_st = next(s for s in src["stages"] if s["name"] == name)
             dst_st = next(s for s in dst["stages"] if s["name"] == name)
-            return {"name": name, "slide": False, "samples": out, "min_margin_mm": round(min(o["margin_mm"] for o in out), 2),
+            return {"name": name, "slide": slide, "samples": out, "min_margin_mm": round(min(o["margin_mm"] for o in out), 2),
                     "max_tau_nm": round(max(mt, src_st["max_tau_nm"], dst_st["max_tau_nm"]), 3)}
 
         byname = {**{s["name"]: s for s in PB["stages"]}, **{s["name"]: s for s in PA["stages"][1:3]}}
-        stages = [blend("1 L down", PB, PA), byname["2 R up"], byname["3 L slide"],
-                  blend("1 R down", PA, PB), byname["2 L up"], byname["3 R slide"]]
+        r_slide = byname["3 R slide"] if PC is PB else blend("3 R slide", PB, PC, upto=r_slide_blend_to, slide=True)
+        stages = [blend("1 L down", PC, PA), byname["2 R up"], byname["3 L slide"],
+                  blend("1 R down", PA, PB), byname["2 L up"], r_slide]
     finally:
         sm.PLAY_DEG = old
     for a, b in zip(stages, stages[1:] + stages[:1]):   # every stage starts where the previous one ended
@@ -474,6 +490,8 @@ def build_mixed_plan(D=40.0, theta=10.0, H=174.0, n=20, toe_on_axle="both", play
            for m, j in enumerate(("hip", "knee", "ankle"))}
     return {"toe_on_axle": toe_on_axle, "D": D, "theta": theta, "H": H,
             "min_margin_mm": round(min(st["min_margin_mm"] for st in stages), 2), "ranges": rng,
-            "max_tau_nm": round(max(st["max_tau_nm"] for st in stages), 3), "ready_L": PB["ready_L"], "ready_R": PA["ready_R"],
+            "max_tau_nm": round(max(st["max_tau_nm"] for st in stages), 3), "ready_L": PC["ready_L"], "ready_R": PA["ready_R"],
             "stages": stages, "back_per_cycle_mm": 2 * D,
-            "mix": {"r_up_half_play": list(play_a), "l_up_half_play": list(play_b)}}
+            "mix": {"r_up_half_play": list(play_a), "l_up_half_play": list(play_b),
+                    "r_slide_play": list(r_slide_play) if r_slide_play is not None else None,
+                    "r_slide_blend_to": r_slide_blend_to if r_slide_play is not None else None}}
