@@ -3,7 +3,7 @@ status: frozen
 parent: v18               # copied from v18 (frozen 2026-12-30 at fb7493d) without runs/
 created: 2026-12-30
 frozen: 2026-12-31       # early: user decided to train for the as-built robot (train/v20)
-git_commit: null
+git_commit: 943cac2
 scope: "cad/v8 r1 (the train/v18 toe-gait foot built as a cad version: Ø20 wheels, axles +20 / -22 mm, toe 46, pad 12 mm at 15 deg, sole 4 mm outboard); train and accept the 8 s toe gait on it at bearing drag 0.75 mN·m per axle (user 2026-12-30)"
 snapshot:
   cad_version: v8
