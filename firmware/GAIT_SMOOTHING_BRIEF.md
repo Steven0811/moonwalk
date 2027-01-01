@@ -27,8 +27,8 @@ robot's hardware changed on 2027-01-01 (epoch C) and the earlier logs had a powe
   - Frozen: cad/v1–v7 and train/v1–v17, and train/v18. Work in a new train version with its own snapshot (train/v20
     exists; the next number is yours to choose).
 - **Reading "period under 8 s".** The user calls the current gait "18°, 174 mm, 8 s"; there the 8 s is the time
-  *per stage* (a full cycle has 6 stages). Take "under 8 s" as stage time below 8 s, then keep shortening. The robot
-  side has asked the user to confirm this. For reference, the project's fast-gait target (root CLAUDE.md) is a 2.0 s
+  *per stage* (a full cycle has 6 stages). **Confirmed by the user (2027-01-02): the target is a stage time below
+  8 s**, then keep shortening. For reference, the project's fast-gait target (root CLAUDE.md) is a 2.0 s
   full cycle.
 
 ## 1. TL;DR
