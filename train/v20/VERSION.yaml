@@ -1,9 +1,9 @@
 # train/v20 — status and provenance (train/CLAUDE.md "Version status")
-status: open
+status: frozen
 parent: v18               # copied from v18 (frozen 2026-12-30 at fb7493d) without runs/; v19 (cad/v8 foot) frozen 2026-12-31, on hold
 created: 2026-12-31
-frozen: null
-git_commit: null
+frozen: 2027-01-02          # superseded by v21 (epoch C robot: battery, L ankle freed); step 2 did not pass
+git_commit: 4aeec1e
 scope: "the robot AS BUILT (cad/v7 r1, measured mass, split-axle wheels since 2026-12-30 13:00, sandpaper); the real slow moonwalk of the firmware stage plan (18 deg toe, H 174 mm, 8 s per stage, plan mix, toe support both); step 1 = sim calibration by replaying the logged commands, acceptance before any training; then a residual policy (firmware/RESIDUAL_POLICY_BRIEF.md, user decision 2026-12-31)"
 snapshot:
   cad_version: v7

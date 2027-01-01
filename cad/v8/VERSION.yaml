@@ -1,0 +1,11 @@
+# cad/v8 — status and provenance (cad/CLAUDE.md "Version management")
+status: frozen
+parent: v7                # copied from cad/v7 (frozen 2026-12-15, a9a5b6b) without out/
+created: 2026-12-30
+frozen: 2027-01-02       # user 2027-01-02; superseded by nothing (on hold), new cad work goes to cad/v9
+git_commit: null
+used_by: [train/v19]
+scope: "cad/v7 r1 with the train/v18 toe-gait foot H4a20r22f15 (user 2026-12-30): Ø20 wheels, front axle +20 / rear -22 mm, toe 46, pad 12 mm at 15 deg, sole 4 mm outboard; legs, pelvis, electronics and gait.yaml are cad/v7's"
+results:
+  phase1: "analysis/phase1b.py (2.0 s fast gait, budget 415.5 g): H 177, ZMP 10.5 / 20.1 mm, m* 16.6, lean +0.1 deg, tau p99 max 0.082 N·m, battery -60..+60 mm, standing 21.0 / 52.0 mm; buildability rules FAIL (switch-over print sensitivity 1.08 deg > 1.0, front-wheel clearance at the 15 deg toe pose 1.05 mm < 2.0, rear tyre 10 mm behind the heel): reported, the foot is the user's choice"
+  phase2: "build.py 2026-12-30: all checks pass (interference sweep 107 poses, hard stops, switch-over 10.00 deg, insertion); r1 430.8 g (cad/v7 415.4 g); standing CoM 122.3 mm"

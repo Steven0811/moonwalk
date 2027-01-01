@@ -1,0 +1,28 @@
+# train/v19 — status and provenance (train/CLAUDE.md "Version status")
+status: frozen
+parent: v18               # copied from v18 (frozen 2026-12-30 at fb7493d) without runs/
+created: 2026-12-30
+frozen: 2026-12-31       # early: user decided to train for the as-built robot (train/v20)
+git_commit: null
+scope: "cad/v8 r1 (the train/v18 toe-gait foot built as a cad version: Ø20 wheels, axles +20 / -22 mm, toe 46, pad 12 mm at 15 deg, sole 4 mm outboard); train and accept the 8 s toe gait on it at bearing drag 0.75 mN·m per axle (user 2026-12-30)"
+snapshot:
+  cad_version: v8
+  model_report_date: 2026-12-30   # cad/v8 out/ (430.8 g)
+  total_mass_g: {r1: 430.34}      # weighed electronics (firmware/measurements.yaml) + cad/v8 structure x cad/v7 calibration 1.00391
+  robot_yaml_commit: null         # cad/v8 not committed yet
+  mass_override: "tools/make_snapshot.py: as v18 (no battery, bench PSU, weighed controller / mount / buck / IMU), the structure scaled by cad/v7's weighed / model ratio (the cad/v8 feet are not built)"
+  usd:                            # train/assets/build/20261230-104105_r1_430.8g: check_model ALL PASS (before the override)
+    r1: snapshot/usd/20261230-104105_r1_cal_430.4g
+runtime:
+  isaac_lab: 3.0.0 (release/3.0.0)
+  isaac_sim: 6.1.0-rc.26
+  physics_backend: isaacsim_physx
+results:
+  conditions: "run_gait.py, Isaac Sim PhysX dt 1 ms, 100 Hz, 1 env, 60 s, no harness, no viewer, cad/v8 r1 snapshot 430.34 g, bearing drag 0.75 mN·m per axle, crr 0.02, shankloop k_enc 6, fixed latency per run; full pass = every acceptance.md row"
+  standing: "50/50 completed runs stood 60 s"
+  v19a_base_hk025: {ramp24: "7/10 full pass (latency 0-15)", ramp32: "7/10"}
+  v19b: {boost2.5: "7/10", hk030: "8/10"}
+  v19c_hk030_ramp24: {plan_b06: "3/5 (latency 0-7)", plan_s02: "5/5 (latency 0-7); 8-15 not run"}
+  failure_modes: "start-up pitch overshoot +3.1 deg (fixed by hip-psi-k 0.30); ~1 in 10 runs a margin dip below 10 mm when the support toe pad unloads in a slide (bottleneck 11.6 mm planned)"
+  not_done: "latency 8-15 on plan_s02, 64-env robustness, MP4, check_mass run"
+  rule7: "cycle_profile on v19a r24 l10: margin min 11.6 / 11.6 / 12.5 / 14.3 mm, 483 mm back, 0.93 mm/m lateral" 
