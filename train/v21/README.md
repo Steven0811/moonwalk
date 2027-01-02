@@ -81,6 +81,19 @@
 
   Not met: sway ≤ 2° in every stage (`3 L slide` worst), pre-check 100 %, acc-y high-pass std 0.018 g against ≤ 0.010 g.
 - **6 s per stage** (from the 8 s controller, generation 4 of 10, 12:46): best candidate 16 / 16 walked, 15 / 16 below the guard.
+- **8 s controller, hard validation (jitter x2, kicks up to 0.04 m/s, 3 cycles, 64 robots, seed 2000) and handoff.** Criterion set
+  before the IMU results were known: ≥ 90 % of the sessions walk 3 cycles with the lean change < 3°.
+
+  | Lean signal | walked | session passes |
+  |---|---|---|
+  | true pitch | 62 / 64 | 58 / 64 (90.6 %) |
+  | gyro + accelerometer, complementary 1 s | 63 / 64 | 59 / 64 (92 %) |
+  | accelerometer, 0.1 s low-pass (the robot's `lean_deg`) | 27 / 64 | 1 / 64 |
+
+  So the package requires `LeanFilter`. Later searches must use `--imu comp`.
+- **Gyro sign measured on 59 logged stages:** forward lean rate = −(gyr_corr · pitch_axis) (`tools/check_on_logs.py`).
+- **Package for the robot side: [`handoff/slow_ctrl_8s/`](handoff/slow_ctrl_8s/README.md)** (user 2027-01-02: package it once the
+  hard validation passes, then push). Sim only, not run on the robot.
 
 ---
 

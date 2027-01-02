@@ -4,13 +4,28 @@
     goal = c.step(t, enc, lean, gyro_rate, dt)     # every host loop (~50 Hz)
 
 t: gait time in s from the L-toe ready pose (freeze it while the guard pauses or the link is down). enc: the six measured
-joints (deg), order L hip, L knee, L ankle, R hip, R knee, R ankle. lean: UNFILTERED `lean_deg` (forward > 0); the 0.1 s
-low-pass is inside (if the host value is already low-passed, set c.tau = 0). rate: d(lean)/dt from the gyro (deg/s, forward
+joints (deg), order L hip, L knee, L ankle, R hip, R knee, R ankle. lean: LeanFilter output (forward > 0); a further 0.1 s
+low-pass is inside. rate: d(lean)/dt from the gyro (deg/s, forward
 > 0). dt: time since the last call (s). Returns the six goal angles (deg). Cycle: 1 L down, 2 R up, 3 L slide, 1 R down,
 2 L up, 3 R slide, T[k] seconds each, quintic progress inside each stage.
 This replaces the plan AND every ankle / hip assist of servo_ui.py (comp, hover, land, toe_press, ...); guard stays on.
 """
 import numpy as np
+
+
+class LeanFilter:
+    """Pelvis lean from gyro + accelerometer (complementary, 1 s). lean_acc: accelerometer lean (deg, forward > 0, NOT
+    low-passed); rate: forward lean rate (deg/s). MEASURED on the robot's logs: rate = -(gyr_corr . pitch_axis)."""
+
+    def __init__(self, tc=1.0):
+        self.tc, self.est = tc, None
+
+    def step(self, lean_acc, rate, dt):
+        if self.est is None:
+            self.est = lean_acc
+        self.est += rate * dt
+        self.est += (lean_acc - self.est) * min(1.0, dt / self.tc)
+        return self.est
 
 
 class SlowCtrl:

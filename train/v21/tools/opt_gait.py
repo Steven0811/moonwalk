@@ -24,6 +24,9 @@ p.add_argument("--seed", type=int, default=0)
 p.add_argument("--eval", action="store_true")
 p.add_argument("--jit", type=float, default=1.0, help="scale of the robot-family jitter")
 p.add_argument("--push", type=float, default=0.0, help="random fore-aft pelvis velocity kicks up to this (m/s), one per ~3 s")
+p.add_argument("--imu", choices=["true", "acc", "comp"], default="true",
+               help="lean the controller sees: true pitch; acc = accelerometer angle incl. linear acceleration, 0.1 s low-pass "
+                    "(the robot's lean_deg); comp = complementary filter of gyro and accelerometer (handoff/slow_ctrl.py LeanFilter)")
 p.add_argument("--fits", default="runs/fit/up_nom,runs/fit/all_nom")
 p.add_argument("--out", required=True)
 a = finish_args(p)
@@ -99,20 +102,36 @@ def rollout(B, params, rob, T_stage, cycles, rng, trace=False):
     TR = []
     y0 = None
     vprev = None
+    vimu, est = None, None
     for i in range(-settle, steps):
         d = env.robot.data
         lean = -pelvis_pitch(d.root_link_quat_w.torch) / D + lz
         rate = -d.root_ang_vel_b.torch[:, 0] / D
         enc = (env.servo.encoder_pos[:, B.order] + B.off) / D
+        if a.imu != "true":
+            vi = d.root_lin_vel_w.torch[:, 1] + 0.045 * rate * D          # IMU ~45 mm above the hip axes; forward lean rate > 0
+            ay = torch.zeros_like(vi) if vimu is None else (vi - vimu) / dt
+            vimu = vi.clone()
+            la = lean - torch.atan(ay / 9.81) / D + 0.1 * torch.randn(N, generator=gen, device=dev)
+            if est is None:
+                est = la.clone()
+            elif a.imu == "acc":
+                est = est + (la - est) * min(1.0, dt / 0.1)
+            else:
+                est = est + rate * dt
+                est = est + (la - est) * dt / 1.0
+            seen = est
+        else:
+            seen = lean
         if lag_lean is None:
-            lag_lean, lag_rate, lag_enc = lean, rate, enc
+            lag_lean, lag_rate, lag_enc = seen, rate, enc
         t = max(i, 0) * dt
         new, kk, s = ctl.command(t, lag_enc, lag_lean + 0.05 * torch.randn(N, generator=gen, device=dev), lag_rate, active=i > -settle + 25)
         # Wi-Fi gaps: 0.5 % of the loops start a hold of 2-5 loops (40-100 ms)
         st = (gap == 0) & (torch.rand(N, generator=gen, device=dev) < 0.005)
         gap = torch.where(st, torch.randint(2, 6, (N,), generator=gen, device=dev), (gap - 1).clamp(min=0))
         cmd = torch.where((gap > 0)[:, None], cmd, new)
-        lag_lean, lag_rate, lag_enc = lean, rate, enc
+        lag_lean, lag_rate, lag_enc = seen, rate, enc
         if i == 0:
             y0 = d.root_link_pos_w.torch[:, 1].clone()
         if i >= 0:
@@ -201,7 +220,7 @@ def main():
             acc = np.gradient(v, 0.02, axis=0) / 9.81 + np.sin(np.radians(o["trace"][:, :a.robots, 0]))
             ker = np.ones(25) / 25
             hp = acc - np.apply_along_axis(lambda x: np.convolve(x, ker, "same"), 0, acc)
-            log(f"  jitter x{a.jit} push {a.push} m/s; acc-y high-pass std median {np.median(hp[25:-25].std(0)):.4f} g, p90 "
+            log(f"  imu {a.imu} jitter x{a.jit} push {a.push} m/s; acc-y high-pass std median {np.median(hp[25:-25].std(0)):.4f} g, p90 "
                 f"{np.percentile(hp[25:-25].std(0), 90):.4f} g")
             J = cost(o, a.cycles)
             log(f"EVAL T {Ts} cycles {a.cycles} seed {a.seed} J {J[0]:.2f} | {line(o, 0, a.cycles)}")
