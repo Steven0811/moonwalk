@@ -24,7 +24,7 @@ from isaaclab.app import launch_simulation  # noqa: E402
 import numpy as np  # noqa: E402
 
 from lib.batch_replay import BatchReplay, make_cfg, score  # noqa: E402
-from lib.stage_data import load  # noqa: E402
+from lib.stage_data import load, load_v21  # noqa: E402
 
 #          name        mean   sd    lo    hi
 SPACE = [("lean_zero", -1.0, 1.0, -3.5, 1.5), ("off_L", 1.0, 1.0, -2.0, 4.0), ("off_R", 1.0, 1.0, -2.0, 4.0),
@@ -43,7 +43,7 @@ def to_set(x):
 
 
 def main():
-    stages = load(a.epoch, a.steps.split(","), t_max=a.t_max)
+    stages = load_v21(a.steps.split(","), a.t_max) if a.epoch == "v21" else load(a.epoch, a.steps.split(","), t_max=a.t_max)
     train = np.array([i % 3 != 2 for i in range(len(stages))])
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

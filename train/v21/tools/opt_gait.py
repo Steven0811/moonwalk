@@ -27,6 +27,7 @@ p.add_argument("--push", type=float, default=0.0, help="random fore-aft pelvis v
 p.add_argument("--strict", action="store_true", help="cost aimed at the §7.3 gaps: sway above 1.5 deg, pre-check, smoothness")
 p.add_argument("--learn", type=float, default=0.0, help="--eval only: cycle-to-cycle learning gain; the second column is then the "
                "same controller without learning, on the same robots")
+p.add_argument("--wback", default=None, help="--eval only: comma-separated w_back values, the same controller with each, on the same robots")
 p.add_argument("--lead", type=float, default=0.3, help="s, lean error is taken this much later than the ankle offset it corrects")
 p.add_argument("--imu", choices=["true", "acc", "comp"], default="true",
                help="lean the controller sees: true pitch; acc = accelerometer angle incl. linear acceleration, 0.1 s low-pass "
@@ -42,16 +43,16 @@ import torch  # noqa: E402
 
 from lib.batch_replay import D, BatchReplay, make_cfg  # noqa: E402
 from lib.controller import pelvis_pitch  # noqa: E402
-from lib.gait_ctrl import NAMES, STAGES, GaitCtrl  # noqa: E402
+from lib.gait_ctrl import EXTRA, NAMES, STAGES, GaitCtrl  # noqa: E402
 
 FIT = ["lean_zero", "off_L", "off_R", "play_L", "play_R", "h_L", "h_R", "kp_ankle", "kp_leg", "batt_y", "crr"]
 JIT = np.array([0.3, 0.3, 0.3, 0.3, 0.3, 0.15, 0.15, 1.0, 0.8, 5.0, 0.03])
 LO = np.array([-3.5, -3, -3, 0, 0, 0.1, 0.1, 3, 3, -40, 0.005])
 HI = np.array([1.5, 4, 4, 4, 4, 2, 2, 14, 12, 45, 0.25])
-SD0 = np.array([4.0] * 18 + [0.8] * 12 + [0.3, 0.05, 0.3, 0.8])
-PLO = np.array([-25.0] * 18 + [-4.0] * 12 + [0.0, 0.0, 0.0, -5.0])
-PHI = np.array([25.0] * 18 + [4.0] * 12 + [2.0, 0.3, 2.0, 2.0])
-MU0 = np.array([0.0] * 30 + [0.4, 0.05, 0.2, -1.5])
+SD0 = np.array([4.0] * 18 + [0.8] * 12 + [0.3, 0.05, 0.3, 0.8] + [0.4] * len(EXTRA))
+PLO = np.array([-25.0] * 18 + [-4.0] * 12 + [0.0, 0.0, 0.0, -5.0] + [v[1] for v in EXTRA.values()])
+PHI = np.array([25.0] * 18 + [4.0] * 12 + [2.0, 0.3, 2.0, 2.0] + [v[2] for v in EXTRA.values()])
+MU0 = np.array([0.0] * 30 + [0.4, 0.05, 0.2, -1.5] + [v[0] for v in EXTRA.values()])
 
 
 def robots(rng, n):
@@ -216,15 +217,24 @@ def main():
     mu, sd = MU0.copy(), SD0 * a.sd
     if a.init:
         d = json.loads(Path(a.init).read_text())["x"]
-        mu = np.array([d[n] for n in NAMES])
+        mu = np.array([d.get(n, EXTRA.get(n, (None,))[0]) for n in NAMES], float)
     zero = np.where(np.arange(len(NAMES)) < 30, 0.0, 0.0)
-    cands = 2 if a.eval else a.cands
+    wb = [float(x) for x in a.wback.split(",")] if a.eval and a.wback else None
+    cands = (len(wb) if wb else 2) if a.eval else a.cands
     cfg = make_cfg(cands * a.robots)
     log = lambda m: (print("[opt]", m, flush=True), open(out / "log.txt", "a").write(m + "\n"))
     with launch_simulation(cfg.sim, a):
         fake = [{"n": 1, "cmd": np.zeros((1, 6))} for _ in range(cfg.scene.num_envs)]
         B = BatchReplay(cfg, fake, 1)
         if a.eval:
+            if wb:
+                X = np.repeat(mu[None], len(wb), 0)
+                X[:, NAMES.index("w_back")] = wb
+                o = rollout(B, X, robots(rng, a.robots), Ts, a.cycles, rng, trace=True)
+                np.savez(out / "eval.npz", **o)
+                for c, (w, j) in enumerate(zip(wb, cost(o, a.cycles))):
+                    log(f"EVAL w_back {w:+.2f} imu {a.imu} jitter x{a.jit} push {a.push} fits {a.fits} cycles {a.cycles} J {j:.2f} | {line(o, c, a.cycles)}")
+                return
             o = rollout(B, np.stack([mu, mu if a.learn > 0 else zero]), robots(rng, a.robots), Ts, a.cycles, rng, trace=True)
             np.savez(out / "eval.npz", **o)
             v = o["trace"][:, :a.robots, 15]                            # the robot's stick-slip measure (brief §5.6), ~acc_y

@@ -25,7 +25,8 @@ NG = 101                                 # plan samples per stage
 NODES = [f"y{k}_{n}" for k in range(6) for n in range(3)]
 BIAS = [f"b{s}{k}" for s in "LR" for k in range(6)]
 FB = ["kp", "kd", "ki", "lean_ref"]
-NAMES = NODES + BIAS + FB
+EXTRA = {"w_back": (1.0, -1.0, 1.0)}         # optional parameters: default, low, high (older parameter files do not have them)
+NAMES = NODES + BIAS + FB + list(EXTRA)
 
 
 def base_table():
@@ -58,6 +59,14 @@ class GaitCtrl:
         self.y = p[:, :18]                                         # node values, node j at stage position (j + 1) / 3
         self.bias = p[:, 18:30].reshape(-1, 2, 6)                  # value at the END of stage k
         self.kp, self.kd, self.ki, self.ref = p[:, 30], p[:, 31], p[:, 32], p[:, 33]
+        # share of the lean feedback that the foot with the rear contact gets (real runs 2027-01-02: once the L toe pad bears behind
+        # the R wheel, toe down on L turns the body FORWARD, so w_back = 1 is positive feedback there). Contact = front wheel, or pad
+        # past 10 deg toe down; full effect when the contacts are > 20 mm apart, none below 8 mm.
+        self.wb = p[:, 34]
+        yc = self.foot[..., 0] + torch.where(self.foot[..., 2] < -10.0, 28.0, 8.0)
+        d = yc[..., 0] - yc[..., 1]                                # L contact ahead of R contact, mm
+        r = lambda x: ((x - 8.0) / 12.0).clamp(0, 1)
+        self.back = torch.stack([r(-d), r(d)], -1)                 # (6, NG, 2): how much L / R is the rear foot
         self.H, self.u_max, self.u_rate = H, u_max, u_rate
         self.T = list(map(float, T_stage))
         self.I = torch.zeros(self.N, device=device)
@@ -133,7 +142,7 @@ class GaitCtrl:
             u = (self.kp * e - self.kd * rate + self.I).clamp(-self.u_max, self.u_max)
             self.u = self.u + (u - self.u).clamp(-self.u_rate * dt, self.u_rate * dt)
         b = self.bias[:, :, (k - 1) % 6] * (1 - s) + self.bias[:, :, k] * s
-        a = phi[None] - (enc[:, [0, 3]] - enc[:, [1, 4]]) + b + self.u[:, None]
+        a = phi[None] - (enc[:, [0, 3]] - enc[:, [1, 4]]) + b + self.u[:, None] * (1 - (1 - self.wb[:, None]) * self.back[k, int(round(s * (NG - 1)))][None])
         if self.learn is not None and active:
             a = a + self._learn(t, self.ref - self.lp)[:, None]
         a = a.clamp(-33.0, 28.0)

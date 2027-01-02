@@ -119,6 +119,18 @@
 - **Sway is a property of the robot and repeats every cycle (14:50, same hard runs):** rank correlation of the sway between cycles is
   0.5–0.6 in `2 R up`, 0.7–0.9 in `3 L slide`, `2 L up` and `3 R slide`. So it can be learned from cycle to cycle. Added an optional
   learned ankle feed-forward (`--learn`, off by default); paired test at 6 s, 6 cycles, same robots with and without, is running.
+- **First real runs of the 8 s controller (robot side 56f0d9a, `firmware/V21_ROBOT_RESULTS.md`; no hands, guard on, 14:47–15:08):** 2 of 4 full cycles,
+  both falls in `2 L up` (s 0.74 / 0.95). Replaying the logged commands on the old fits: 0/16 sim robots fall in any `2 L up`, lean RMS 1.4–4.3° there and
+  5.4–6.0° in `3 R slide`: **the old fits were wrong there**. In the sim the L toe pad took no load at s 0.7.
+- **Cause found (15:20; `tools/tip_margin.py`, `tools/kin_lean.py`, `tools/fb_sign.py`; geometry from encoders + gyro-filter lean):** when the robot tips
+  forward its CoM is still 10–20 mm BEHIND the R front wheel, so it is not tipping over the front. It stands on two lines only 22 mm apart (L pad behind, R front
+  wheel ahead), where the ankles set the lean: d lean/d ankle = −1.05 for L and +0.59 for R at s > 0.67. The feedback gives the same u to both ankles,
+  sum −0.46: **positive feedback**, also in the first third of `3 R slide` (−0.43). It saturates at −3° and pushes the robot over.
+- **Fix under test:** parameter `w_back`, the share of the feedback given to the foot with the rear contact (1 = as delivered). `chain5.sh`: refit on the real v21 runs,
+  then w_back 1 … −1 on the refitted robots.
+- **Cycle-to-cycle learning (6 s, gain 0.4, 64 robots × 6 cycles, old fits):** sway falls in `2 L up` (median 1.78 → 1.31°) and `3 R slide` (1.45 → 1.13°), but the spread
+  grows in `2 R up` and one robot fell. Session passes 57/64 with and without. Not adopted.
+- `chain3.sh` / `chain4.sh` stopped (own jobs): they were tuning on the wrong fits.
 
 ---
 
