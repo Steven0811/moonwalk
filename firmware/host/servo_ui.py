@@ -222,7 +222,9 @@ SLOW_ASSIST_DEFAULT = {"comp": True, "hover_mm": 1.0, "guard": True, "guard_deg"
                        "slow_mid": True, "slide_slow": True, "flat_keep": True, "heel_down": True,
                        "up_flat": True, "up_back": True, "slide_fwd": True,
                        "slide_fwd_deg": 1.0, "lup_back": True, "lup_back_deg": 1.5,
-                       "ltoe_bias": True, "ltoe_bias_deg": 1.25, "rup_back": True, "rup_back_deg": 1.0}
+                       "ltoe_bias": True, "ltoe_bias_deg": 1.25, "rup_back": False, "rup_back_deg": 1.0}
+# rup_back off by default from 2027-01-02 02:xx (user): its one run (01:40) did not stop the R up tip (+2.5 deg with the
+# body 1.3 deg further back) and, stacked with up_back, the R up then fell back 3.9 deg in its last 0.3 s
 # rup_back (user 2027-01-02 01:3x): the mirror of lup_back for "2 R up" (same ramp LUP_BACK_IN, held to the end of the
 # stage, faded over the next "3 L slide" toe landing; the L slide pre-check widens its back limit by it). Why: from
 # 00:00 every R up tipped ~3 deg forward at s 0.62-0.66, where the R foot passes from its front axle onto its toe pad
@@ -318,8 +320,11 @@ SLOW_MID_FROM, SLOW_MID_TO = 0.4, 0.7   # (01:13, 01:18, 01:21, 01:29; fell twic
 # per-stage windows (user 2027-01-01, epoch C): every L up with the sym1 L-up half (3 of 3: 16:44, 17:12, 17:14) rocked
 # back at s 0.50-0.64 (lean -1.3..-1.6, R front wheels up, R foot +3.6 deg) while the plan moved R hip -2.6 / R ankle
 # +3.7 deg in ~1.1 s, then rebounded forward and fell at s 0.71-0.72
-SLOW_MID_STAGES = ("3 R slide", "2 L up")
-SLOW_MID_WINDOWS = {"3 R slide": (SLOW_MID_FROM, SLOW_MID_TO), "2 L up": (0.45, 0.80)}
+# 2027-01-02 (user): "2 R up" gets the same window as "2 L up". From 00:00 every R up tipped ~2.5-3.2 deg forward in
+# ~0.2 s at s 0.62-0.66, where the R foot passes from its front axle onto its toe pad (4 paused 4.8-9.0 s, 01:31 aborted
+# +8.9); the R up was the only up stage crossing that point at full plan speed.
+SLOW_MID_STAGES = ("3 R slide", "2 L up", "2 R up")
+SLOW_MID_WINDOWS = {"3 R slide": (SLOW_MID_FROM, SLOW_MID_TO), "2 L up": (0.45, 0.80), "2 R up": (0.45, 0.80)}
 SLOW_MID_FACTOR = 3.0              # there (its torque reverses). Progress runs SLOW_MID_FACTOR times slower in this window,
 SLOW_MID_RAMP = 0.05               # ramped in / out over SLOW_MID_RAMP of the stage at both edges
 SLIDE_SLOW_FACTOR = 2.5          # slide_slow (user 2026-12-31): every slide stage runs this many times slower. The 8 s L slides
