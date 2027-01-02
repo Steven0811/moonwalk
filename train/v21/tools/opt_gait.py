@@ -25,6 +25,9 @@ p.add_argument("--eval", action="store_true")
 p.add_argument("--jit", type=float, default=1.0, help="scale of the robot-family jitter")
 p.add_argument("--push", type=float, default=0.0, help="random fore-aft pelvis velocity kicks up to this (m/s), one per ~3 s")
 p.add_argument("--strict", action="store_true", help="cost aimed at the §7.3 gaps: sway above 1.5 deg, pre-check, smoothness")
+p.add_argument("--learn", type=float, default=0.0, help="--eval only: cycle-to-cycle learning gain; the second column is then the "
+               "same controller without learning, on the same robots")
+p.add_argument("--lead", type=float, default=0.3, help="s, lean error is taken this much later than the ankle offset it corrects")
 p.add_argument("--imu", choices=["true", "acc", "comp"], default="true",
                help="lean the controller sees: true pitch; acc = accelerometer angle incl. linear acceleration, 0.1 s low-pass "
                     "(the robot's lean_deg); comp = complementary filter of gyro and accelerometer (handoff/slow_ctrl.py LeanFilter)")
@@ -75,7 +78,8 @@ def rollout(B, params, rob, T_stage, cycles, rng, trace=False):
     env, dev = B.env, B.env.device
     C, R = len(params), len(rob)
     N = C * R
-    ctl = GaitCtrl(np.repeat(params, R, 0), T_stage, dev)
+    ctl = GaitCtrl(np.repeat(params, R, 0), T_stage, dev, lead=a.lead,
+                   learn=np.repeat([a.learn, 0.0], R) if a.learn > 0 and a.eval else None)
     z = torch.zeros(N, device=dev)
     h, k, phi = ctl.plan(0, 0.0)
     q0 = torch.stack([h[:, 0], k[:, 0], phi[0] - h[:, 0] + k[:, 0], h[:, 1], k[:, 1], phi[1] - h[:, 1] + k[:, 1]], 1).cpu().numpy()
@@ -221,7 +225,7 @@ def main():
         fake = [{"n": 1, "cmd": np.zeros((1, 6))} for _ in range(cfg.scene.num_envs)]
         B = BatchReplay(cfg, fake, 1)
         if a.eval:
-            o = rollout(B, np.stack([mu, zero]), robots(rng, a.robots), Ts, a.cycles, rng, trace=True)
+            o = rollout(B, np.stack([mu, mu if a.learn > 0 else zero]), robots(rng, a.robots), Ts, a.cycles, rng, trace=True)
             np.savez(out / "eval.npz", **o)
             v = o["trace"][:, :a.robots, 15]                            # the robot's stick-slip measure (brief §5.6), ~acc_y
             acc = np.gradient(v, 0.02, axis=0) / 9.81 + np.sin(np.radians(o["trace"][:, :a.robots, 0]))
@@ -231,7 +235,7 @@ def main():
                 f"{np.percentile(hp[25:-25].std(0), 90):.4f} g")
             J = cost(o, a.cycles)
             log(f"EVAL T {Ts} cycles {a.cycles} seed {a.seed} J {J[0]:.2f} | {line(o, 0, a.cycles)}")
-            log(f"  plan without offsets or feedback J {J[1]:.2f} | {line(o, 1, a.cycles)}")
+            log(f"  {'same controller, no learning' if a.learn > 0 else 'plan without offsets or feedback'} J {J[1]:.2f} | {line(o, 1, a.cycles)}")
             return
         best = (1e9, mu)
         for g in range(a.gens):

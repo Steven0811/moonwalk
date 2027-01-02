@@ -116,6 +116,9 @@
   | 4 s | 63/64 | 56/64 (87.5 %) | −80 mm | 0.024 g | 99 / 90 % |
 
   6 s is just above 90 % here but got 86 % under normal conditions: it sits at the limit, not a clear pass. 4 s misses in both.
+- **Sway is a property of the robot and repeats every cycle (14:50, same hard runs):** rank correlation of the sway between cycles is
+  0.5–0.6 in `2 R up`, 0.7–0.9 in `3 L slide`, `2 L up` and `3 R slide`. So it can be learned from cycle to cycle. Added an optional
+  learned ankle feed-forward (`--learn`, off by default); paired test at 6 s, 6 cycles, same robots with and without, is running.
 
 ---
 

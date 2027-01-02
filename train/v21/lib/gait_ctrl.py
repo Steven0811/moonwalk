@@ -48,7 +48,7 @@ def base_table():
 
 
 class GaitCtrl:
-    def __init__(self, params, T_stage, device, H=174.0, u_max=3.0, u_rate=12.0):
+    def __init__(self, params, T_stage, device, H=174.0, u_max=3.0, u_rate=12.0, learn=None, lead=0.3):
         """params (N, len(NAMES)); T_stage (6,) s."""
         self.dev, self.N = device, len(params)
         foot, pel = base_table()
@@ -64,6 +64,13 @@ class GaitCtrl:
         self.u = torch.zeros(self.N, device=device)
         self.lp = None
         self.L1, self.L2 = rp.THIGH, rp.SHANK
+        # cycle-to-cycle learning (off unless learn is given, one gain per row): a feed-forward ankle offset per 1/12 stage,
+        # corrected after every cycle by gain x the smoothed lean error seen `lead` s later
+        self.learn = None if learn is None else t(learn)
+        self.nb = 72
+        self.ff = torch.zeros(self.nb, self.N, device=device)
+        self.es, self.en = torch.zeros(self.nb, self.N, device=device), torch.zeros(self.nb, device=device)
+        self.lead, self.cyc = lead, 0
 
     def duration(self):
         return sum(self.T)
@@ -93,6 +100,28 @@ class GaitCtrl:
         h = torch.atan2(dy, -dz) + torch.atan2(self.L2 * torch.sin(kn), self.L1 + self.L2 * torch.cos(kn))
         return h / D2R, kn / D2R, f[:, 2]
 
+    def _learn(self, t, e):
+        """Feed-forward (N,) at gait time t; collects e and updates the table when a new cycle starts."""
+        Tc = self.duration()
+        edges = np.cumsum([0.0] + self.T)
+        ph = lambda x: (lambda k: 12 * k + 12 * (x - edges[k]) / self.T[k])(min(5, int(np.searchsorted(edges, x, "right")) - 1))
+        if int(t // Tc) > self.cyc:
+            self.cyc = int(t // Tc)
+            m = self.es / self.en.clamp(min=1)[:, None]
+            for _ in range(2):
+                m = 0.25 * m.roll(1, 0) + 0.5 * m + 0.25 * m.roll(-1, 0)
+            mid = [edges[j // 12] + (j % 12 + 0.5) / 12 * self.T[j // 12] for j in range(self.nb)]
+            src = [int(ph((x + self.lead) % Tc)) % self.nb for x in mid]
+            self.ff = (self.ff + self.learn[None] * m[src]).clamp(-2.5, 2.5)
+            self.es.zero_(), self.en.zero_()
+        x = ph(t % Tc)
+        if t > 0:
+            self.es[int(x) % self.nb] += e
+            self.en[int(x) % self.nb] += 1
+        x -= 0.5
+        i = math.floor(x)
+        return self.ff[i % self.nb] * (1 - x + i) + self.ff[(i + 1) % self.nb] * (x - i)
+
     def command(self, t, enc, lean, rate, dt=0.02, active=True):
         """enc (N, 6) deg (hip, knee, ankle L then R), lean deg, rate deg/s (forward > 0) -> targets (N, 6) deg."""
         k, s = self.where(t)
@@ -105,5 +134,7 @@ class GaitCtrl:
             self.u = self.u + (u - self.u).clamp(-self.u_rate * dt, self.u_rate * dt)
         b = self.bias[:, :, (k - 1) % 6] * (1 - s) + self.bias[:, :, k] * s
         a = phi[None] - (enc[:, [0, 3]] - enc[:, [1, 4]]) + b + self.u[:, None]
+        if self.learn is not None and active:
+            a = a + self._learn(t, self.ref - self.lp)[:, None]
         a = a.clamp(-33.0, 28.0)
         return torch.stack([h[:, 0], kn[:, 0], a[:, 0], h[:, 1], kn[:, 1], a[:, 1]], 1), k, s
