@@ -34,6 +34,7 @@ class SlowCtrl:
         self.tab, self.bias, self.T = d["table"], d["bias"], d["T"]
         self.kp, self.kd, self.ki, self.ref = (float(d[k]) for k in ("kp", "kd", "ki", "lean_ref"))
         self.u_max, self.u_rate = float(d["u_max"]), float(d["u_rate"])
+        self.share = d["share"] if "share" in d.files else np.ones((*self.tab.shape[:2], 2))      # feedback share of L / R foot
         self.tau = 0.1
         self.reset()
 
@@ -62,6 +63,7 @@ class SlowCtrl:
         u = float(np.clip(self.kp * e - self.kd * rate + self.I, -self.u_max, self.u_max))
         self.u += float(np.clip(u - self.u, -self.u_rate * dt, self.u_rate * dt))
         b = self.bias[:, (k - 1) % 6] * (1 - s) + self.bias[:, k] * s
-        al = pl - (enc[0] - enc[1]) + b[0] + self.u
-        ar = pr - (enc[3] - enc[4]) + b[1] + self.u
+        m = self.share[k, int(round(s * n))]         # the foot with the rear contact gets its own share of u (can be < 0)
+        al = pl - (enc[0] - enc[1]) + b[0] + self.u * m[0]
+        ar = pr - (enc[3] - enc[4]) + b[1] + self.u * m[1]
         return np.array([hl, kl, np.clip(al, -33, 28), hr, kr, np.clip(ar, -33, 28)])

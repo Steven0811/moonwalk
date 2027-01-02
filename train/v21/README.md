@@ -156,6 +156,11 @@
   | −1 | 52/64 | 5/64 | 12, none in `2 L up` | 1.4 / 4.5° | 1.1° |
 
   Negative helps `2 L up` and harms `3 L slide`, so the share is now separate for L rear (`w_back`) and R rear (`w_backR`).
+- **8 s controller version 2, gate PASSED (17:13; `runs/opt/d1_T8`, `tools/gate_8s.py`; 64 robots × 3 cycles, seed 4000, jitter ×2, kicks 0.04 m/s, `LeanFilter`, no harness, no guard; both on the
+  same robots):** (a) version 1 falls 23× in `2 L up`; (b) version 2 passes 58/64 sessions (90.6 %), version 1 39/64; (c) roll change `2 R up` 1.4° against 2.7°; (d) `3 L slide` lean rate
+  1.9 against 2.3 °/s, acceleration 18 against 23 mg. Share of the feedback for the rear foot: L 0.16, R 0.51; R toe lowered 0.64 / 0.84 mm; kp 1.47, lean_ref −2.24°.
+  Just above the limit in (b) and not run on the robot. Package `handoff/slow_ctrl_8s/` replaced by version 2 and pushed (user 15:23).
+- **Next:** reboot by the user (driver mismatch); then real logs of version 2; then 6 s and 4 s again with the new fits. off_R and battery y sat at their limits in the fit: widen them.
 
 ---
 
