@@ -64,6 +64,23 @@
   Main changes against mix4: pelvis 5–9 mm further back during `2 R up`, lean feedback on both ankles (kp 0.9, kd 0.06 s).
 - **Prepared:** `opt_gait.py --push / --jit` (harder validation), `handoff/slow_ctrl.py` (numpy controller),
   `tools/export_ctrl.py` (export + check against the torch controller).
+- **8 s per stage, validated in the sim (`runs/opt/c1_T8`, 12 generations; 64 fresh robots, 3 cycles, seed 1000; PhysX 1 kHz,
+  50 Hz loop with Wi-Fi gaps, no harness, no guard, no slow-downs; `tools/eval_report.py`):**
+  - 64 / 64 walked, 63 / 64 never reached the 3° guard limit. The mix4 plan without offsets or feedback: 14 / 64
+    (that is NOT the robot's present controller, whose assists are not in this comparison).
+  - distance 66 mm per cycle (median; 80 planned; p10–p90 36–98); torque rms ≤ 0.050 N·m
+
+  | stage | p2p median | p90 | max | p2p ≤ 2° | dev < 3° | slide pre-check passes |
+  |---|---|---|---|---|---|---|
+  | 1 L down | 1.2 | 1.4 | 1.8 | 100 % | 100 % | |
+  | 2 R up | 1.3 | 2.1 | 4.6 | 89 % | 100 % | |
+  | 3 L slide | 1.9 | 2.8 | 4.2 | 57 % | 99.5 % | 92 % |
+  | 1 R down | 0.8 | 1.2 | 2.2 | 99 % | 100 % | |
+  | 2 L up | 1.3 | 1.9 | 2.7 | 95 % | 100 % | |
+  | 3 R slide | 1.4 | 2.0 | 2.7 | 88 % | 100 % | 100 % |
+
+  Not met: sway ≤ 2° in every stage (`3 L slide` worst), pre-check 100 %, acc-y high-pass std 0.018 g against ≤ 0.010 g.
+- **6 s per stage** (from the 8 s controller, generation 4 of 10, 12:46): best candidate 16 / 16 walked, 15 / 16 below the guard.
 
 ---
 
