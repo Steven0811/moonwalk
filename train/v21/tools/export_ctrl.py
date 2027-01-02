@@ -13,12 +13,12 @@ import torch
 V = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(V), str(Path(sys.argv[2]).resolve())]
 os.environ.setdefault("MOONWALK_STRUCTURE", "r1")
-from lib.gait_ctrl import NAMES, GaitCtrl  # noqa: E402
+from lib.gait_ctrl import EXTRA, NAMES, GaitCtrl  # noqa: E402
 from slow_ctrl import SlowCtrl  # noqa: E402
 
 src = Path(sys.argv[1])
 d = json.loads(src.read_text())
-x = np.array([d["x"][n] for n in NAMES])
+x = np.array([d["x"].get(n, EXTRA.get(n, (None,))[0]) for n in NAMES], float)
 c = GaitCtrl(x[None], d["T"], "cpu")
 NG = c.pel.shape[1]
 tab = np.zeros((6, NG, 6))                     # hip, knee (deg) L R and foot pitch phi (deg) L R, offsets included
@@ -29,7 +29,7 @@ for k in range(6):
 name = src.parent.name
 f = Path(sys.argv[2]) / "params.npz"
 np.savez(f, source=str(src), table=tab, bias=x[18:30].reshape(2, 6), T=np.array(d["T"]), kp=x[30], kd=x[31], ki=x[32], lean_ref=x[33], u_max=c.u_max,
-         u_rate=c.u_rate)
+         u_rate=c.u_rate, share=(1 - (1 - c.wb[0]) * c.back).numpy())
 r = SlowCtrl(f)
 rng = np.random.default_rng(0)
 n = int(2 * sum(d["T"]) / 0.02)

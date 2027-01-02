@@ -131,6 +131,10 @@
 - **Cycle-to-cycle learning (6 s, gain 0.4, 64 robots × 6 cycles, old fits):** sway falls in `2 L up` (median 1.78 → 1.31°) and `3 R slide` (1.45 → 1.13°), but the spread
   grows in `2 R up` and one robot fell. Session passes 57/64 with and without. Not adopted.
 - `chain3.sh` / `chain4.sh` stopped (own jobs): they were tuning on the wrong fits.
+- **Gate for the next 8 s package, set before its results (15:25):** (a) the sim must first show the failure: the delivered controller on the refitted robots must
+  fall in `2 L up` in a clear share of the runs (real: 2 of 4); (b) then the new controller, hard conditions (jitter ×2, kicks 0.04 m/s, `LeanFilter`,
+  64 robots × 3 cycles, no guard): ≥ 90 % of the sessions walk 3 cycles with lean change < 3° in every stage. The user asked (15:23) for the package
+  and the push as soon as it passes; if it does not pass, nothing is delivered.
 
 ---
 
