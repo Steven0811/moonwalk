@@ -41,15 +41,15 @@ from isaaclab.app import launch_simulation  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from lib.batch_replay import D, BatchReplay, make_cfg  # noqa: E402
+from lib.batch_replay import D, BatchReplay, make_cfg, side_tilt  # noqa: E402
 from lib.controller import pelvis_pitch  # noqa: E402
 from lib.gait_ctrl import EXTRA, NAMES, STAGES, GaitCtrl  # noqa: E402
 
-FIT = ["lean_zero", "off_L", "off_R", "play_L", "play_R", "h_L", "h_R", "kp_ankle", "kp_leg", "batt_y", "crr"]
-JIT = np.array([0.3, 0.3, 0.3, 0.3, 0.3, 0.15, 0.15, 1.0, 0.8, 5.0, 0.03])
-LO = np.array([-3.5, -3, -3, 0, 0, 0.1, 0.1, 3, 3, -40, 0.005])
-HI = np.array([1.5, 4, 4, 4, 4, 2, 2, 14, 12, 45, 0.25])
-SD0 = np.array([4.0] * 18 + [0.8] * 12 + [0.3, 0.05, 0.3, 0.8] + [0.4] * len(EXTRA))
+FIT = ["lean_zero", "off_L", "off_R", "play_L", "play_R", "h_L", "h_R", "kp_ankle", "kp_leg", "batt_y", "crr", "off_kL", "off_kR", "roll_zero"]
+JIT = np.array([0.3, 0.3, 0.3, 0.3, 0.3, 0.15, 0.15, 1.0, 0.8, 5.0, 0.03, 0.5, 0.5, 0.2])
+LO = np.array([-3.5, -3, -3, 0, 0, 0.1, 0.1, 3, 3, -40, 0.005, -5, -5, -3])
+HI = np.array([1.5, 4, 4, 4, 4, 2, 2, 14, 12, 45, 0.25, 5, 5, 1])
+SD0 = np.array([4.0] * 18 + [0.8] * 12 + [0.3, 0.05, 0.3, 0.8] + [0.4] + [0.7] * 4)
 PLO = np.array([-25.0] * 18 + [-4.0] * 12 + [0.0, 0.0, 0.0, -5.0] + [v[1] for v in EXTRA.values()])
 PHI = np.array([25.0] * 18 + [4.0] * 12 + [2.0, 0.3, 2.0, 2.0] + [v[2] for v in EXTRA.values()])
 MU0 = np.array([0.0] * 30 + [0.4, 0.05, 0.2, -1.5] + [v[0] for v in EXTRA.values()])
@@ -61,13 +61,14 @@ def robots(rng, n):
     for f in a.fits.split(","):
         for g in sorted(Path(f).glob("gen*.npz"), key=lambda q: int(q.stem[3:]))[-3:]:
             d = np.load(g)
-            pool += list(d["X"][np.argsort(d["J"])[:8]])
-    X = np.clip(np.array(pool)[rng.integers(len(pool), size=n)] + a.jit * JIT * rng.standard_normal((n, 11)), LO, HI)
+            e = d["X"][np.argsort(d["J"])[:8]]
+            pool += list(np.pad(e, ((0, 0), (0, len(FIT) - e.shape[1]))))
+    X = np.clip(np.array(pool)[rng.integers(len(pool), size=n)] + a.jit * JIT * rng.standard_normal((n, len(FIT))), LO, HI)
     out = []
     for x in X:
         v = dict(zip(FIT, map(float, x)))
         out.append({"lat_ms": int(rng.integers(8, 16)), "kd": 0.12, "armature": 0.001, "crr": v["crr"], "batt_y": v["batt_y"],
-                    "lean_zero": v["lean_zero"], "off_L": v["off_L"], "off_R": v["off_R"],
+                    "lean_zero": v["lean_zero"], "off_L": v["off_L"], "off_R": v["off_R"], "off_kL": v["off_kL"], "off_kR": v["off_kR"],
                     "kp": {"hip_pitch": v["kp_leg"], "knee_pitch": v["kp_leg"], "ankle_pitch": v["kp_ankle"]},
                     "h_deg": {"hip_pitch": 0.5, "L_knee_pitch": 1.2, "R_knee_pitch": 0.7, "L_ankle_pitch": v["h_L"], "R_ankle_pitch": v["h_R"]},
                     "play_deg": {"L_ankle_pitch": v["play_L"], "R_ankle_pitch": v["play_R"]}})
@@ -96,6 +97,7 @@ def rollout(B, params, rob, T_stage, cycles, rng, trace=False):
     lag_lean, lag_rate, lag_enc = None, None, None
     shp = (S, N)
     mn, mx = torch.full(shp, 1e3, device=dev), torch.full(shp, -1e3, device=dev)
+    roll0, roll_mx = None, torch.zeros(shp, device=dev)
     st0, dev_max = torch.zeros(shp, device=dev), torch.zeros(shp, device=dev)
     fell_at = torch.full((N,), float(S), device=dev)
     jerk, cnt = torch.zeros(shp, device=dev), torch.zeros(S, device=dev)
@@ -147,6 +149,10 @@ def rollout(B, params, rob, T_stage, cycles, rng, trace=False):
             cnt[si] += 1
             alive = fell_at >= S
             mn[si], mx[si] = torch.minimum(mn[si], lean), torch.maximum(mx[si], lean)
+            ro = side_tilt(d.root_link_quat_w.torch)
+            rlp = ro.clone() if i == 0 else rlp + (ro - rlp) * dt / 0.15
+            roll0 = ro.clone() if roll0 is None else roll0
+            roll_mx[si] = torch.maximum(roll_mx[si], (rlp - roll0).abs())
             dv = (lean - st0[si]).abs()
             dev_max[si] = torch.maximum(dev_max[si], dv)
             fell_at = torch.where(alive & ((dv > 8.0) | (lean.abs() > 15.0)), torch.full_like(fell_at, si + s), fell_at)
@@ -170,7 +176,7 @@ def rollout(B, params, rob, T_stage, cycles, rng, trace=False):
             env.step(c)
     dist = (env.robot.data.root_link_pos_w.torch[:, 1] - y0) * 1e3
     f = lambda x: x.cpu().numpy().reshape(*x.shape[:-1], C, R)
-    out = {"p2p": f(mx - mn), "dev": f(dev_max), "start": f(st0), "fell_at": f(fell_at), "dist": f(dist),
+    out = {"p2p": f(mx - mn), "roll": f(roll_mx), "dev": f(dev_max), "start": f(st0), "fell_at": f(fell_at), "dist": f(dist),
            "acc": f(torch.sqrt(jerk / cnt[:, None].clamp(min=1)) / 9.81), "trms": f(torch.sqrt(tau2).max(1).values), "tmax": f(tmax)}
     if trace:
         out["trace"] = np.stack(TR)
@@ -190,7 +196,7 @@ def cost(o, cycles):
         sw = np.clip(o["p2p"] - 1.5, 0, 8)
         J = (4.0 * (lost > 0) + 8.0 * lost + 0.5 * m(o["p2p"]) + 2.0 * m(sw) + 2.0 * (sw * ok).max(0) / 2 + 2.0 * m(np.clip(o["dev"] - 2.5, 0, 6))
              + 2.0 * pre + 1.0 * np.clip(np.abs(o["dist"] + 80.0 * cycles) / (80.0 * cycles) - 0.1, 0, 2) * (lost == 0)
-             + 40.0 * m(o["acc"]))
+             + 1.0 * m(np.clip(o["roll"] - 0.7, 0, 6)) + 40.0 * m(o["acc"]))
         return J.mean(1) + 0.5 * np.sort(J, 1)[:, -max(1, J.shape[1] // 4):].mean(1)
     J = (4.0 * (lost > 0) + 8.0 * lost + m(np.clip(o["p2p"] - 1.0, 0, 8)) + 2.0 * m(np.clip(o["dev"] - 2.5, 0, 6)) + pre
          + 1.0 * np.clip(np.abs(o["dist"] + 80.0 * cycles) / (80.0 * cycles) - 0.1, 0, 2) * (lost == 0) + 10.0 * m(o["acc"]))
@@ -206,7 +212,8 @@ def line(o, b, cycles):
     guard = (o["dev"][:, b] < 3.0).all(0) & ok
     return (f"walked {ok.sum()}/{len(f)}, no guard {guard.sum()}/{len(f)} | falls " + ",".join(sorted(f"{x}:{fs.count(x)}" for x in set(fs)))
             + f" | dist {np.median(o['dist'][b]):.0f} mm acc {o['acc'][:, b].mean():.3f} g tau rms {o['trms'][b].mean():.3f} max "
-            f"{o['tmax'][b].max():.2f} | lean p2p/dev: " + ", ".join(st))
+            f"{o['tmax'][b].max():.2f} | lean p2p/dev: " + ", ".join(st)
+            + " | roll " + "/".join(f"{np.median(o['roll'][k][b]):.1f}" for k in range(min(S, 6))) + " acc " + "/".join(f"{1e3 * np.median(o['acc'][k][b]):.0f}" for k in range(min(S, 6))) + " mg")
 
 
 def main():

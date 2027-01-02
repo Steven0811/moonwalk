@@ -39,6 +39,12 @@ def make_cfg(num_envs, latency_max=20):
     return cfg
 
 
+def side_tilt(q):
+    """Roll (deg) from root quaternions (x, y, z, w) like the robot's side_deg: negative = right side down."""
+    x, y, z, w = q.unbind(-1)
+    return torch.asin((2 * (x * z - y * w)).clamp(-1, 1)) / D
+
+
 class BatchReplay:
     def __init__(self, cfg, stages, n_sets):
         self.env = env = MoonwalkEnv(cfg)
@@ -78,6 +84,7 @@ class BatchReplay:
         for k, g in enumerate(grid):
             s = self.stages[k // self.n_sets]
             off[k, 2], off[k, 5] = g.get("off_L", 0.0), g.get("off_R", 0.0)
+            off[k, 1], off[k, 4] = g.get("off_kL", 0.0), g.get("off_kR", 0.0)     # knee zero error ~ leg length error (0.4 mm/deg)
             lean[k] = s["lean0"] - g.get("lean_zero", 0.0)
             th[k] = s["meas0"] - off[k]
             q[k] = th[k]
@@ -118,11 +125,13 @@ class BatchReplay:
         self.start(sets)
         env, sub = self.env, int(round(DT / 0.01))
         idx = torch.arange(len(self.stages), device=env.device).repeat_interleave(self.n_sets)
-        L, E, F, t0 = [], [], [], time.time()
+        L, E, F, RO, t0 = [], [], [], [], time.time()
+        rz = torch.tensor([float(sets[k % self.n_sets].get("roll_zero", 0.0)) for k in range(self.N)], device=env.device)
 
         def sample():
             d = env.robot.data
             L.append((-pelvis_pitch(d.root_link_quat_w.torch) / D + self.lean_zero).clone())     # as the real IMU reads it
+            RO.append((side_tilt(d.root_link_quat_w.torch) + rz).clone())
             E.append(((env.servo.encoder_pos[:, self.order] + self.off) / D).clone())
             if forces:
                 fn, wn = env.feet.data.net_normal_forces_w.torch, env.wheels.data.net_normal_forces_w.torch
@@ -137,7 +146,7 @@ class BatchReplay:
                 env.step(c)
         sh = (self.T, len(self.stages), self.n_sets)
         out = {"lean": torch.stack(L).cpu().numpy().reshape(sh), "enc": torch.stack(E).cpu().numpy().reshape(*sh, 6),
-               "wall": time.time() - t0}
+               "side": torch.stack(RO).cpu().numpy().reshape(sh), "wall": time.time() - t0}
         if forces:
             out["force"] = torch.stack(F).cpu().numpy().reshape(*sh, 6)   # N: L pad, R pad, L front, L rear, R front, R rear
         return out
@@ -159,13 +168,20 @@ def score(stages, out):
         real_fell = s["outcome"] != "done"
         sn, at = snap(ln)
         rs, ra = snap(s["lean"])
-        rows.append({"dlean": np.sqrt((dl ** 2).mean(0)), "fp": np.sqrt((df ** 2).mean((0, 2))),
+        rr = lambda x: np.sqrt((np.gradient(x, 0.02, axis=0) ** 2).mean(0))                  # lean rate rms: rocking in the slides
+        rough, rough_real = np.clip(rr(ln), 0, 30), float(np.sqrt((s["rate"] ** 2).mean())) if "rate" in s else 0.0
+        sd = np.full(S, 0.0)
+        if "side" in s and "side" in out:
+            lp = lambda x: np.stack([np.convolve(np.pad(c, 7, mode="edge"), np.ones(15) / 15, "valid") for c in np.atleast_2d(x.T)], 1)
+            sd = np.sqrt((np.clip(lp(out["side"][:n, i]) - lp(s["side"]), -8, 8) ** 2).mean(0))
+        rows.append({"side": sd, "rough": rough, "real_rough": np.full(S, rough_real), "dlean": np.sqrt((dl ** 2).mean(0)), "fp": np.sqrt((df ** 2).mean((0, 2))),
                      "lean0": np.abs(ln[0] - s["lean"][0]), "end": np.abs(clip((ln[-1] - s["lean"][-1]))), "fell": fell,
                      "real_fell": np.full(S, real_fell), "snap": sn, "snap_s": s["s"][np.clip(at, 0, n - 1)],
                      "real_snap": np.full(S, rs), "real_snap_s": np.full(S, s["s"][ra])})
     R = {k: np.stack([r[k] for r in rows]) for k in rows[0]}
     up = np.array(["up" in s["step"] for s in stages])
     R["cost"] = (R["dlean"] + 0.5 * R["fp"] + 0.25 * R["lean0"] + 0.25 * R["end"]
-                 + 3.0 * (R["fell"] & ~R["real_fell"]) + 1.0 * (~R["fell"] & R["real_fell"])
+                 + 3.0 * (R["fell"] & ~R["real_fell"]) + 2.0 * (~R["fell"] & R["real_fell"])
+                 + 0.5 * R["side"] + 0.1 * np.where(R["real_rough"] > 0, np.abs(R["rough"] - R["real_rough"]).clip(0, 10), 0.0)
                  + 0.3 * np.where(up[:, None], np.abs(R["snap"] - R["real_snap"]).clip(0, 6), 0.0))
     return R

@@ -30,13 +30,14 @@ from lib.stage_data import load, load_v21  # noqa: E402
 SPACE = [("lean_zero", -1.0, 1.0, -3.5, 1.5), ("off_L", 1.0, 1.0, -2.0, 4.0), ("off_R", 1.0, 1.0, -2.0, 4.0),
          ("play_L", 1.5, 1.0, 0.0, 4.0), ("play_R", 1.5, 1.0, 0.0, 4.0), ("h_L", 0.8, 0.4, 0.1, 2.0),
          ("h_R", 0.8, 0.4, 0.1, 2.0), ("kp_ankle", 7.0, 3.0, 1.5, 14.0), ("kp_leg", 6.0, 2.0, 2.0, 12.0),
-         ("batt_y", 0.0, 15.0, -40.0, 40.0), ("crr", 0.05, 0.05, 0.005, 0.25)]
+         ("batt_y", 0.0, 15.0, -40.0, 40.0), ("crr", 0.05, 0.05, 0.005, 0.25),
+         ("off_kL", 0.0, 1.5, -5.0, 5.0), ("off_kR", 0.0, 1.5, -5.0, 5.0), ("roll_zero", -1.0, 0.5, -3.0, 1.0)]
 
 
 def to_set(x):
     v = dict(zip((s[0] for s in SPACE), map(float, x)))
     return {"lat_ms": 10, "kd": 0.12, "armature": 0.001, "crr": v["crr"], "batt_y": v["batt_y"], "lean_zero": v["lean_zero"],
-            "off_L": v["off_L"], "off_R": v["off_R"],
+            "off_L": v["off_L"], "off_R": v["off_R"], "off_kL": v["off_kL"], "off_kR": v["off_kR"], "roll_zero": v["roll_zero"],
             "kp": {"hip_pitch": v["kp_leg"], "knee_pitch": v["kp_leg"], "ankle_pitch": v["kp_ankle"]},
             "h_deg": {"hip_pitch": 0.5, "L_knee_pitch": 1.2, "R_knee_pitch": 0.7, "L_ankle_pitch": v["h_L"], "R_ankle_pitch": v["h_R"]},
             "play_deg": {"L_ankle_pitch": v["play_L"], "R_ankle_pitch": v["play_R"]}}
@@ -52,7 +53,7 @@ def main():
     sd0 = sd.copy()
     if a.init:
         d = json.loads(Path(a.init).read_text())["x"]
-        mu, sd = np.array([d[s[0]] for s in SPACE]), sd * 0.5
+        mu, sd = np.array([d.get(s[0], s[1]) for s in SPACE]), sd * np.array([0.5 if s[0] in d else 1.0 for s in SPACE])
     best = (1e9, None)
     cfg = make_cfg(len(stages) * a.sets)
     with launch_simulation(cfg.sim, a):
@@ -73,7 +74,7 @@ def main():
             b = k[0]
             val = ~train
             msg = (f"gen {g} {o['wall']:.0f}s J {J[b]:.2f} (held out {R['cost'][val][:, b].mean():.2f}, median {np.median(J):.2f}) | dlean "
-                   f"{R['dlean'][:, b].mean():.2f} fp {R['fp'][:, b].mean():.2f} end {R['end'][:, b].mean():.2f} | false falls "
+                   f"{R['dlean'][:, b].mean():.2f} fp {R['fp'][:, b].mean():.2f} end {R['end'][:, b].mean():.2f} side {R['side'][:, b].mean():.2f} rate rms sim/real {R['rough'][:, b].mean():.1f}/{R['real_rough'][:, b].mean():.1f} | false falls "
                    f"{int((R['fell'] & ~R['real_fell'])[:, b].sum())}/{int((~R['real_fell'])[:, b].sum())} falls caught "
                    f"{int((R['fell'] & R['real_fell'])[:, b].sum())}/{int(R['real_fell'][:, b].sum())} | snap sim/real "
                    f"{R['snap'][:, b].mean():.1f}/{R['real_snap'][:, b].mean():.1f} @s {np.median(R['snap_s'][:, b]):.2f}/"

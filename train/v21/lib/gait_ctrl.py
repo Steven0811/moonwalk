@@ -25,7 +25,8 @@ NG = 101                                 # plan samples per stage
 NODES = [f"y{k}_{n}" for k in range(6) for n in range(3)]
 BIAS = [f"b{s}{k}" for s in "LR" for k in range(6)]
 FB = ["kp", "kd", "ki", "lean_ref"]
-EXTRA = {"w_back": (1.0, -1.0, 1.0)}         # optional parameters: default, low, high (older parameter files do not have them)
+ZN = {"zR_up": (1, 1), "zR_sl": (1, 2), "zL_up": (0, 4), "zL_sl": (0, 5)}   # toe foot lowered (mm) at the end of that stage: (foot, stage)
+EXTRA = {"w_back": (1.0, -1.0, 1.0), **{k: (0.0, -1.0, 4.0) for k in ZN}}         # optional parameters: default, low, high (older parameter files do not have them)
 NAMES = NODES + BIAS + FB + list(EXTRA)
 
 
@@ -63,6 +64,9 @@ class GaitCtrl:
         # the R wheel, toe down on L turns the body FORWARD, so w_back = 1 is positive feedback there). Contact = front wheel, or pad
         # past 10 deg toe down; full effect when the contacts are > 8 mm apart, none below 2 mm.
         self.wb = p[:, 34]
+        self.zoff = torch.zeros(self.N, 2, 6, device=device)
+        for j, (c, k) in enumerate(ZN.values()):
+            self.zoff[:, c, k] = p[:, 35 + j]
         yc = self.foot[..., 0] + torch.where(self.foot[..., 2] < -10.0, 28.0, 8.0)
         d = yc[..., 0] - yc[..., 1]                                # L contact ahead of R contact, mm
         r = lambda x: ((x - 2.0) / 6.0).clamp(0, 1)
@@ -103,7 +107,8 @@ class GaitCtrl:
         v = n - j
         v = v * v * (3 - 2 * v)
         py = self.pel[k, i] * (1 - w) + self.pel[k, i + 1] * w + self.y[:, (j - 1) % 18] * (1 - v) + self.y[:, j] * v
-        dy, dz = f[:, 0][None] - py[:, None], f[:, 1][None] - self.H
+        zo = self.zoff[:, :, (k - 1) % 6] * (1 - s) + self.zoff[:, :, k] * s
+        dy, dz = f[:, 0][None] - py[:, None], f[:, 1][None] - self.H - zo
         c = ((dy * dy + dz * dz - self.L1 ** 2 - self.L2 ** 2) / (2 * self.L1 * self.L2)).clamp(-1, 1)
         kn = torch.acos(c)
         h = torch.atan2(dy, -dz) + torch.atan2(self.L2 * torch.sin(kn), self.L1 + self.L2 * torch.cos(kn))

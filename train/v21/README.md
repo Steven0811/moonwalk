@@ -135,6 +135,13 @@
   fall in `2 L up` in a clear share of the runs (real: 2 of 4); (b) then the new controller, hard conditions (jitter ×2, kicks 0.04 m/s, `LeanFilter`,
   64 robots × 3 cycles, no guard): ≥ 90 % of the sessions walk 3 cycles with lean change < 3° in every stage. The user asked (15:23) for the package
   and the push as soon as it passes; if it does not pass, nothing is delivered.
+- **R-up roll and L-slide jerk (user 15:25: fix both with the 8 s package).** From the encoders, the R toe foot ends `2 R up` about 1.0 mm above the floor level of the L
+  foot (5/5 runs), so the body rolls right to put it down: side −1.3° (flat) → −3.5…−3.7°. `3 L slide` stands on the same R toe, with the same ~1 mm, and the side tilt swings between about 0
+  and −5.6° there; that the short leg also causes the jerk is a hypothesis until the sim shows it.
+  Added: knee zero errors and roll zero in the fit, roll and lean-rate rms in its cost (`runs/fit/v21_roll`; v21_nom stopped after gen 3); controller parameters
+  `zR_up, zR_sl, zL_up, zL_sl` = toe foot lowered by so many mm at the end of that stage; roll in the optimiser cost.
+- **Gate additions, set before the results (15:30):** (c) roll change in `2 R up`, median ≤ 1.5° in the sim, where the delivered controller must show ≥ 1.5° on the same robots;
+  (d) lean-rate / acc roughness in `3 L slide` lower than the delivered controller's on the same robots.
 
 ---
 
