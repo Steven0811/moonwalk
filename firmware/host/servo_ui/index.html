@@ -222,6 +222,36 @@
   </div>
   <div id="slTable"></div>
 </section>
+<section id="v21" class="card">
+  <div class="top"><span class="name">train/v21 controller — 18° / 174 mm / 8 s per stage (sim-validated only)</span><span class="pill" id="v21Pill">—</span></div>
+  <p class="note">Replaces the slow-gait plan and <b>every</b> slow-gait assist (comp, hover, toe press, slow-downs …) while it
+    runs. Kept: IMU guard (slow-gait guard setting: pause = t frozen, abort 8°), tilt abort 20°, ankle stall guard, soft
+    limits, jump check, temperature cut-off. Start at the L-toe ready pose (slow gait “Standing → ready”): blend to the
+    controller's t = 0 pose, hold with feedback, then the stages back to back. <b>Stop</b> freezes t and keeps balancing;
+    <b>End</b> releases (servos hold). Order: hung + feedback off, 6 stages → hung sign check (hold 600 s, tilt the
+    pelvis forward: both ankle goals must fall) → floor: hold 10 s, 2 stages → 6 → 18. Needs numpy (moonwalk-host env).</p>
+  <div class="row">
+    <label><input type="checkbox" id="v21Fb" checked> feedback (off = kp = kd = ki = 0, hung test)</label>
+    <label>hold at t = 0 <input type="number" id="v21Hold" value="3" min="0" max="600" step="1"> s</label>
+    <label>stages <input type="number" id="v21Stages" value="6" min="1" max="18" step="1"></label>
+    <label>label <input type="text" id="v21Label" size="10" placeholder="e.g. hung"></label>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="v21SlowUp"> slow t in up stages (s 0.55–1.0, 3× slower: toe-pad snaps)</label>
+    <label><input type="checkbox" id="v21SlowSlide"> slow t in slides (2.5× slower)</label>
+  </div>
+  <div class="row">
+    <button id="v21Start">Start</button>
+    <button id="v21Stop" title="freeze t, keep balancing">Stop (freeze t)</button>
+    <button id="v21End" title="release: servos hold their last goal">End</button>
+  </div>
+  <div class="grid">
+    <div><span>state</span><b id="v21State">—</b></div>
+    <div><span>lean / rate / u</span><b id="v21Lean">—</b></div>
+    <div><span>goals sent (L h/k/a · R h/k/a)</span><b id="v21Goal">—</b></div>
+    <div><span>last run</span><b id="v21Last">—</b></div>
+  </div>
+</section>
 <section id="glide" class="card">
   <div class="top"><span class="name">Glide — wheel test, both feet flat (no toe)</span><span class="pill" id="glPill">—</span></div>
   <p class="note">Both feet stay flat on all four wheels. Each stage the front foot rolls back 2 × step, past the other foot,
@@ -663,6 +693,30 @@ function renderSlow(d) {
       (ls ? ` · last: ${ls.path} (lean ${g(ls.lean_deg)}°, feet L ${g(ls.foot_deg.L)}° / R ${g(ls.foot_deg.R)}°)` : "");
   }
 }
+function renderV21(d) {
+  const $ = (id) => document.getElementById(id), V = d.v21;
+  if (!V) return;
+  const C = V.current, sg = (v) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2);
+  $("v21Pill").textContent = !V.available && V.error ? "unavailable" : C ? C.phase + (C.paused ? " · GUARD PAUSED" : "") : "idle";
+  $("v21Pill").className = "pill" + (C ? " on" : (!V.available && V.error ? " bad" : ""));
+  $("v21Start").disabled = !!C; $("v21Stop").disabled = !C || C.phase === "end_hold"; $("v21End").disabled = !C;
+  $("v21State").textContent = !C ? (V.error || "idle") :
+    `${C.stage} · t ${C.gait_t} / ${C.t_end} s` + (C.hold_left != null ? ` · hold ${C.hold_left.toFixed(1)} s left` : "") +
+    (C.paused ? " · ⏸ guard paused" : "") + (C.rate_k != null && C.rate_k < 0.99 ? ` · 🐢 ${C.rate_k}× speed` : "") + (C.link_down ? " · link down (t frozen)" : "") +
+    ` · lean change ${sg(C.lean_change)}° · guard events ${C.guard_events} · stalls ${C.stall_events}` + (C.feedback ? "" : " · FEEDBACK OFF");
+  $("v21Lean").textContent = !C ? "—" : `lean ${sg(C.lean)}° (ref ${sg(C.lean_ref)}, acc ${sg(C.lean_acc)}) · rate ${sg(C.rate)}°/s · u ${sg(C.u)}° (I ${sg(C.I)})`;
+  $("v21Goal").textContent = !C || !C.sent ? "—" : C.sent.slice(0, 3).join(" / ") + " · " + C.sent.slice(3).join(" / ");
+  const L = V.last;
+  $("v21Last").textContent = !L ? "—" : `${L.outcome}, t ${L.gait_t_reached_s} s, ${L.stages_completed} stage(s), ${L.wall_s.toFixed(0)} s wall, ` +
+    `guard events ${L.guard_events}, u ${L.u_range_deg ? L.u_range_deg.map((v) => v.toFixed(2)).join("…") : "—"}° → ${L.path}`;
+}
+const v21Params = () => ({ feedback: document.getElementById("v21Fb").checked, hold_s: +document.getElementById("v21Hold").value,
+  stages: +document.getElementById("v21Stages").value, label: document.getElementById("v21Label").value,
+  slow_up: document.getElementById("v21SlowUp").checked, slow_slide: document.getElementById("v21SlowSlide").checked });
+document.getElementById("v21Start").onclick = () => post({ action: "v21_start", ...v21Params() });
+document.getElementById("v21Stop").onclick = () => post({ action: "v21_stop" });
+document.getElementById("v21End").onclick = () => post({ action: "v21_end" });
+
 function renderGlide(d) {
   const $ = (id) => document.getElementById(id), S = d.slow;
   if (!S) return;
@@ -921,6 +975,7 @@ async function poll() {
     renderGait(last);
     renderReady(last);
     renderSlow(last);
+    renderV21(last);
     renderGlide(last);
     renderSag(last);
     renderBench(last);

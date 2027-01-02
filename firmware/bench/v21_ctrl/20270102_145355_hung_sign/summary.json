@@ -1,0 +1,101 @@
+{
+  "date": "2027-01-02T14:53:22",
+  "controller": {
+    "source": "train/v21/handoff/slow_ctrl_8s (loaded read-only)",
+    "slow_ctrl_py_sha256_16": "5f2ee459ab84afc6",
+    "params_npz_sha256_16": "5413dfcc4a30e477",
+    "kp": 0.9318774537209392,
+    "kd": 0.051540999003870804,
+    "ki": 0.018036333558881807,
+    "lean_ref_deg": -0.9198068016894613,
+    "u_max": 3.0,
+    "u_rate": 12.0,
+    "T_s": [
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "t0_pose_deg": {
+      "L_hip_pitch": 29.791,
+      "L_knee_pitch": 39.41,
+      "L_ankle_pitch": -8.66,
+      "R_hip_pitch": 5.192,
+      "R_knee_pitch": 28.086,
+      "R_ankle_pitch": 24.245
+    }
+  },
+  "settings": {
+    "feedback": true,
+    "hold_s": 600.0,
+    "stages": 1,
+    "blend_s": 3.0,
+    "label": "hung_sign"
+  },
+  "blend_s": 3.0,
+  "conditions": {
+    "supply": "2S LiPo -> buck 4.8 V (epoch C)",
+    "link": "Wi-Fi UDP",
+    "loop": "~50 Hz",
+    "assists": "all slow-gait assists OFF (this mode does not run them)",
+    "kept": "IMU guard (slow-gait guard settings), tilt abort, ankle stall guard, soft limits, jump check, temperature cut-off, missed-read abort",
+    "lean_fed": "LeanFilter(lean_side(calibrated acc), rate = -(gyr_corr . pitch_axis))",
+    "guard_lean": "lean_deg (acc low-pass, as the slow gait)",
+    "guard_settings": {
+      "guard": true,
+      "guard_deg": 3.0
+    }
+  },
+  "result": {
+    "outcome": "ended by user during hold",
+    "phase_at_end": "hold",
+    "gait_t_reached_s": 0.0,
+    "stages_requested": 1,
+    "stages_completed": 0,
+    "stopped_at_s": null,
+    "wall_s": 29.8714,
+    "stages": [],
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 0.26,
+        "max_temp_C": 27
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 0.211,
+        "max_temp_C": 27
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 1.423,
+        "max_temp_C": 27
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 0.257,
+        "max_temp_C": 28
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 0.391,
+        "max_temp_C": 27
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 1.191,
+        "max_temp_C": 27
+      }
+    },
+    "guard": {
+      "events": [],
+      "paused_s": 0.0,
+      "max_abs_lean_change_deg": {
+        "hold": 4.227
+      }
+    },
+    "stall_events": [],
+    "link_pauses": [],
+    "u_range_deg": [
+      -3.0,
+      0.9236
+    ],
+    "max_imu_tilt_change_deg": 9.94
+  }
+}
