@@ -60,8 +60,11 @@ class BatchReplay:
 
     def start(self, sets):
         """Environments stage-major: env = i_stage * n_sets + i_set."""
+        self.start_each([sets[k % self.n_sets] for k in range(self.N)])
+
+    def start_each(self, grid):
+        """grid: one parameter dict per environment; env k starts from self.stages[k // self.n_sets]."""
         env, r, dev, N = self.env, self.env.robot, self.env.device, self.N
-        grid = [sets[k % self.n_sets] for k in range(N)]
         env.reset()
         apply_grid(env, grid)
         env.crr_env = torch.tensor([float(g.get("crr", 0.02)) for g in grid], device=dev)

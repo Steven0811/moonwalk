@@ -1,0 +1,224 @@
+"""v21: optimise the slow-gait controller (lib/gait_ctrl.py) by CEM on a family of fitted robots (Isaac Sim PhysX, 1 kHz,
+50 Hz host loop with measurement delay and random Wi-Fi gaps, robot on the floor, no harness, no guard).
+
+    ./run.sh tools/opt_gait.py --T 8 --cands 64 --robots 16 --gens 10 --out runs/opt/<name> [--init best.json] [--eval]
+Each candidate walks --cycles full cycles from the ready pose on the same robots. --eval: only the --init controller (and the
+zero-offset plan), on --robots fresh robots. Measures are the robot's own signals (brief §7.3).
+"""
+import json
+import time
+from pathlib import Path
+
+from _boot import finish_args, parser
+
+p = parser(__doc__.splitlines()[0])
+p.add_argument("--T", type=float, default=8.0, help="seconds per stage")
+p.add_argument("--T-stages", default=None, help="six comma-separated stage times instead of --T")
+p.add_argument("--cands", type=int, default=64)
+p.add_argument("--robots", type=int, default=16)
+p.add_argument("--gens", type=int, default=10)
+p.add_argument("--cycles", type=int, default=1)
+p.add_argument("--init", default=None)
+p.add_argument("--sd", type=float, default=1.0, help="scale of the initial spread")
+p.add_argument("--seed", type=int, default=0)
+p.add_argument("--eval", action="store_true")
+p.add_argument("--fits", default="runs/fit/up_nom,runs/fit/all_nom")
+p.add_argument("--out", required=True)
+a = finish_args(p)
+
+from isaaclab.app import launch_simulation  # noqa: E402
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+
+from lib.batch_replay import D, BatchReplay, make_cfg  # noqa: E402
+from lib.controller import pelvis_pitch  # noqa: E402
+from lib.gait_ctrl import NAMES, STAGES, GaitCtrl  # noqa: E402
+
+FIT = ["lean_zero", "off_L", "off_R", "play_L", "play_R", "h_L", "h_R", "kp_ankle", "kp_leg", "batt_y", "crr"]
+JIT = np.array([0.3, 0.3, 0.3, 0.3, 0.3, 0.15, 0.15, 1.0, 0.8, 5.0, 0.03])
+LO = np.array([-3.5, -3, -3, 0, 0, 0.1, 0.1, 3, 3, -40, 0.005])
+HI = np.array([1.5, 4, 4, 4, 4, 2, 2, 14, 12, 45, 0.25])
+SD0 = np.array([4.0] * 18 + [0.8] * 12 + [0.3, 0.05, 0.3, 0.8])
+PLO = np.array([-25.0] * 18 + [-4.0] * 12 + [0.0, 0.0, 0.0, -5.0])
+PHI = np.array([25.0] * 18 + [4.0] * 12 + [2.0, 0.3, 2.0, 2.0])
+MU0 = np.array([0.0] * 30 + [0.4, 0.05, 0.2, -1.5])
+
+
+def robots(rng, n):
+    """Fitted sets: a random elite (best 8 of the last 3 generations of each fit) + jitter."""
+    pool = []
+    for f in a.fits.split(","):
+        for g in sorted(Path(f).glob("gen*.npz"), key=lambda q: int(q.stem[3:]))[-3:]:
+            d = np.load(g)
+            pool += list(d["X"][np.argsort(d["J"])[:8]])
+    X = np.clip(np.array(pool)[rng.integers(len(pool), size=n)] + JIT * rng.standard_normal((n, 11)), LO, HI)
+    out = []
+    for x in X:
+        v = dict(zip(FIT, map(float, x)))
+        out.append({"lat_ms": int(rng.integers(8, 16)), "kd": 0.12, "armature": 0.001, "crr": v["crr"], "batt_y": v["batt_y"],
+                    "lean_zero": v["lean_zero"], "off_L": v["off_L"], "off_R": v["off_R"],
+                    "kp": {"hip_pitch": v["kp_leg"], "knee_pitch": v["kp_leg"], "ankle_pitch": v["kp_ankle"]},
+                    "h_deg": {"hip_pitch": 0.5, "L_knee_pitch": 1.2, "R_knee_pitch": 0.7, "L_ankle_pitch": v["h_L"], "R_ankle_pitch": v["h_R"]},
+                    "play_deg": {"L_ankle_pitch": v["play_L"], "R_ankle_pitch": v["play_R"]}})
+    return out
+
+
+def rollout(B, params, rob, T_stage, cycles, rng, trace=False):
+    """params (C, P), rob list of R -> measures (C, R, n_stages). Environments: candidate-major."""
+    env, dev = B.env, B.env.device
+    C, R = len(params), len(rob)
+    N = C * R
+    ctl = GaitCtrl(np.repeat(params, R, 0), T_stage, dev)
+    z = torch.zeros(N, device=dev)
+    h, k, phi = ctl.plan(0, 0.0)
+    q0 = torch.stack([h[:, 0], k[:, 0], phi[0] - h[:, 0] + k[:, 0], h[:, 1], k[:, 1], phi[1] - h[:, 1] + k[:, 1]], 1).cpu().numpy()
+    # one pseudo-stage per environment set: reuse BatchReplay.start with per-env start poses
+    B.stages = [{"lean0": 0.0, "meas0": q0[i], "fp": np.array([[-18.0, 0.0]])} for i in range(N)]
+    B.n_sets = 1
+    g = [dict(rob[i % R]) for i in range(N)]
+    B.start_each(g)
+    lz = B.lean_zero
+    dt, sub = 0.02, 2
+    S = 6 * cycles
+    Tt = ctl.duration() * cycles
+    lag_lean, lag_rate, lag_enc = None, None, None
+    shp = (S, N)
+    mn, mx = torch.full(shp, 1e3, device=dev), torch.full(shp, -1e3, device=dev)
+    st0, dev_max = torch.zeros(shp, device=dev), torch.zeros(shp, device=dev)
+    fell_at = torch.full((N,), float(S), device=dev)
+    jerk, cnt = torch.zeros(shp, device=dev), torch.zeros(S, device=dev)
+    tau2, tmax = torch.zeros(N, 6, device=dev), torch.zeros(N, device=dev)
+    gap = torch.zeros(N, dtype=torch.long, device=dev)
+    gen = torch.Generator(device=dev).manual_seed(int(rng.integers(1 << 31)))
+    cmd = torch.tensor(q0, dtype=torch.float32, device=dev)
+    settle = 150
+    steps = int(round(Tt / dt))
+    TR = []
+    y0 = None
+    vprev = None
+    for i in range(-settle, steps):
+        d = env.robot.data
+        lean = -pelvis_pitch(d.root_link_quat_w.torch) / D + lz
+        rate = -d.root_ang_vel_b.torch[:, 0] / D
+        enc = (env.servo.encoder_pos[:, B.order] + B.off) / D
+        if lag_lean is None:
+            lag_lean, lag_rate, lag_enc = lean, rate, enc
+        t = max(i, 0) * dt
+        new, kk, s = ctl.command(t, lag_enc, lag_lean + 0.05 * torch.randn(N, generator=gen, device=dev), lag_rate, active=i > -settle + 25)
+        # Wi-Fi gaps: 0.5 % of the loops start a hold of 2-5 loops (40-100 ms)
+        st = (gap == 0) & (torch.rand(N, generator=gen, device=dev) < 0.005)
+        gap = torch.where(st, torch.randint(2, 6, (N,), generator=gen, device=dev), (gap - 1).clamp(min=0))
+        cmd = torch.where((gap > 0)[:, None], cmd, new)
+        lag_lean, lag_rate, lag_enc = lean, rate, enc
+        if i == 0:
+            y0 = d.root_link_pos_w.torch[:, 1].clone()
+        if i >= 0:
+            si = min(int(t // ctl.duration()) * 6 + kk, S - 1)
+            if cnt[si] == 0:
+                st0[si] = lean
+            cnt[si] += 1
+            alive = fell_at >= S
+            mn[si], mx[si] = torch.minimum(mn[si], lean), torch.maximum(mx[si], lean)
+            dv = (lean - st0[si]).abs()
+            dev_max[si] = torch.maximum(dev_max[si], dv)
+            fell_at = torch.where(alive & ((dv > 8.0) | (lean.abs() > 15.0)), torch.full_like(fell_at, si + s), fell_at)
+            v = d.root_lin_vel_b.torch[:, 1]
+            if vprev is not None:
+                jerk[si] += ((v - vprev) / dt) ** 2
+            vprev = v.clone()
+            tq = env.servo.applied_effort[:, B.order].abs()
+            tau2 += tq ** 2 / steps
+            tmax = torch.maximum(tmax, tq.max(1).values)
+            if trace:
+                TR.append(torch.cat([lean[:, None], enc, cmd, d.root_link_pos_w.torch[:, 1:2], ctl.u[:, None]], 1).cpu().numpy())
+        c = cmd * D - B.off
+        for _ in range(sub):
+            env.step(c)
+    dist = (env.robot.data.root_link_pos_w.torch[:, 1] - y0) * 1e3
+    f = lambda x: x.cpu().numpy().reshape(*x.shape[:-1], C, R)
+    out = {"p2p": f(mx - mn), "dev": f(dev_max), "start": f(st0), "fell_at": f(fell_at), "dist": f(dist),
+           "acc": f(torch.sqrt(jerk / cnt[:, None].clamp(min=1)) / 9.81), "trms": f(torch.sqrt(tau2).max(1).values), "tmax": f(tmax)}
+    if trace:
+        out["trace"] = np.stack(TR)
+    return out
+
+
+def cost(o, cycles):
+    S = o["p2p"].shape[0]
+    lost = (S - o["fell_at"]) / S                                    # 0 = finished
+    ok = np.arange(S)[:, None, None] < np.floor(o["fell_at"])[None]   # stages finished before the fall
+    m = lambda x: (x * ok).sum(0) / np.maximum(ok.sum(0), 1)
+    pre = np.zeros_like(lost)                                        # slide pre-check: |lean - lean at the up stage's start|
+    for k in range(S):
+        if k % 3 == 2:
+            pre += np.clip(np.abs(o["start"][k] - o["start"][k - 1]) - 1.0, 0, 5) * ok[k] / (S // 3)
+    J = (4.0 * (lost > 0) + 8.0 * lost + m(np.clip(o["p2p"] - 1.0, 0, 8)) + 2.0 * m(np.clip(o["dev"] - 2.5, 0, 6)) + pre
+         + 1.0 * np.clip(np.abs(o["dist"] + 80.0 * cycles) / (80.0 * cycles) - 0.1, 0, 2) * (lost == 0) + 10.0 * m(o["acc"]))
+    return J.mean(1) + 0.5 * np.sort(J, 1)[:, -max(1, J.shape[1] // 4):].mean(1)
+
+
+def line(o, b, cycles):
+    S = o["p2p"].shape[0]
+    f = o["fell_at"][b]
+    ok = np.floor(f) >= S
+    st = [f"{STAGES[k % 6].split(' ', 1)[1]} {np.median(o['p2p'][k][b]):.1f}/{np.median(o['dev'][k][b]):.1f}" for k in range(min(S, 6))]
+    fs = [STAGES[int(x) % 6].split(" ", 1)[1] for x in f if x < S]
+    guard = (o["dev"][:, b] < 3.0).all(0) & ok
+    return (f"walked {ok.sum()}/{len(f)}, no guard {guard.sum()}/{len(f)} | falls " + ",".join(sorted(f"{x}:{fs.count(x)}" for x in set(fs)))
+            + f" | dist {np.median(o['dist'][b]):.0f} mm acc {o['acc'][:, b].mean():.3f} g tau rms {o['trms'][b].mean():.3f} max "
+            f"{o['tmax'][b].max():.2f} | lean p2p/dev: " + ", ".join(st))
+
+
+def main():
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(a.seed)
+    Ts = [float(x) for x in a.T_stages.split(",")] if a.T_stages else [a.T] * 6
+    mu, sd = MU0.copy(), SD0 * a.sd
+    if a.init:
+        d = json.loads(Path(a.init).read_text())["x"]
+        mu = np.array([d[n] for n in NAMES])
+    zero = np.where(np.arange(len(NAMES)) < 30, 0.0, 0.0)
+    cands = 2 if a.eval else a.cands
+    cfg = make_cfg(cands * a.robots)
+    log = lambda m: (print("[opt]", m, flush=True), open(out / "log.txt", "a").write(m + "\n"))
+    with launch_simulation(cfg.sim, a):
+        fake = [{"n": 1, "cmd": np.zeros((1, 6))} for _ in range(cfg.scene.num_envs)]
+        B = BatchReplay(cfg, fake, 1)
+        if a.eval:
+            o = rollout(B, np.stack([mu, zero]), robots(rng, a.robots), Ts, a.cycles, rng, trace=True)
+            np.savez(out / "eval.npz", **o)
+            J = cost(o, a.cycles)
+            log(f"EVAL T {Ts} cycles {a.cycles} seed {a.seed} J {J[0]:.2f} | {line(o, 0, a.cycles)}")
+            log(f"  plan without offsets or feedback J {J[1]:.2f} | {line(o, 1, a.cycles)}")
+            return
+        best = (1e9, mu)
+        for g in range(a.gens):
+            t0 = time.time()
+            X = np.clip(mu + sd * rng.standard_normal((a.cands, len(mu))), PLO, PHI)
+            X[0] = np.clip(mu, PLO, PHI)
+            if g == 0:
+                X[1] = zero
+            else:
+                X[1] = best[1]
+            o = rollout(B, X, robots(rng, a.robots), Ts, a.cycles, rng)          # fresh robots every generation
+            J = cost(o, a.cycles)
+            k = np.argsort(J)
+            n_el = max(8, a.cands // 6)
+            w = np.log(n_el + 0.5) - np.log(np.arange(1, n_el + 1))
+            w /= w.sum()
+            el = X[k[:n_el]]
+            m2 = w @ el
+            s2 = np.sqrt(w @ (el - mu) ** 2)
+            mu, sd = 0.2 * mu + 0.8 * m2, np.maximum(0.5 * sd + 0.5 * s2, 0.05 * SD0)
+            best = (float(J[k[0]]), X[k[0]].copy())
+            log(f"gen {g} {time.time() - t0:.0f}s J best {J[k[0]]:.2f} mean-cand {J[0]:.2f} {'zero' if g == 0 else 'prev best'} {J[1]:.2f} "
+                f"med {np.median(J):.2f} | {line(o, k[0], a.cycles)}")
+            (out / "best.json").write_text(json.dumps({"T": Ts, "J": best[0], "gen": g, "x": dict(zip(NAMES, map(float, mu))),
+                                                       "x_best_sample": dict(zip(NAMES, map(float, best[1])))}, indent=1))
+            np.savez(out / f"gen{g}.npz", X=X, J=J, mu=mu, sd=sd)
+
+
+if __name__ == "__main__":
+    main()

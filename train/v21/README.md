@@ -45,6 +45,16 @@
   - `2 L up`: the 7 runs ending in state A match; the 2 that snapped into state B (23:00, 01:27) end in state A in the sim;
   - ankle play L 1.4°, R 0.1° (L pad 3 mm forward: 2.3° / 0.0°, same quality: cost 2.84 vs 2.83, so the logs do not
     fix the pad position). Battery position and IMU zero are not separable either.
+- **Fit 2, up stages + slides** (38 stages, 36 sets x 6 generations, from fit 1; finished 03:05): no false fall in 34 completed
+  stages; 0 of 4 real aborts reproduced. Lean-change RMS 1.55° (mean); `3 L slide` 1.3–3.0°, `3 R slide` 2.1–2.8° for the
+  completed runs. **Gap:** in `3 R slide` the sim body does not move as the real one does, and the sim is more stable than the
+  robot. So a controller must hold on a family of robots with margin; the sim alone does not prove the R slide.
+- **No work was done between 03:05 and 11:01**: the session was not resumed after fit 2 finished (the computer was on, cause not
+  found) and the hourly reports were not sent. From here on the runs are chained in one script (`chain1.sh`).
+- **Controller search started 11:07** (`lib/gait_ctrl.py`, `tools/opt_gait.py`): mix4 feet, pelvis track + ankle bias +
+  lean feedback (34 parameters), 64 candidates x 16 robots drawn from both fits plus jitter, Wi-Fi gaps, no guard, no
+  `slide_slow` / `slow_mid`. Generation 0, 8 s per stage, 1 cycle: the best random candidate walked 15 / 16 robots, 1 / 16
+  without reaching the 3° guard limit.
 
 ---
 
