@@ -89,6 +89,7 @@ from slow_gait import build_mixed_plan as slow_build_mixed_plan
 from rule_gait import JOINT_ORDER, RuleGait
 import bench_tools
 import static_model
+from v21_ctrl import V21Runner   # train/v21 slow controller mode (needs numpy: moonwalk-host conda env)
 
 HERE = pathlib.Path(__file__).resolve().parent
 FIRMWARE = HERE.parent
@@ -912,6 +913,12 @@ class Controller:
         self.step_last: dict | None = None
         self.step_runs: list = []
         self.kp: dict = {"caps": [], "seq": None, "cap": None, "last": None}
+        # train/v21 slow controller (replaces the slow-gait plan and assists while it runs; see v21_ctrl.py)
+        self.v21 = V21Runner(self, lean_side, BENCH, rel, stamp, {k: globals()[k] for k in (
+            "READY_MISS_LIMIT", "READY_TILT_ABORT_DEG", "DEG_PER_COUNT", "GAIT_MAX_JUMP_DEG", "GUARD_ABORT_DEG",
+            "GUARD_RATE_WINDOW_S", "GUARD_STEADY_DPS", "GUARD_STEADY_S", "GUARD_RETRIGGER_DEG", "GUARD_MAX_PAUSE_S",
+            "STALL_MOVE_DEG", "STALL_WINDOW_S", "STALL_GOAL_MOVE_DEG", "STALL_HOLD_ERR_DEG", "STALL_HOLD_IN_DPS",
+            "STALL_HOLD_OUT_DPS", "STALL_CURRENT", "COMP_DEADBAND_DEG")})
 
     def log(self, msg: str) -> None:
         self.events.appendleft({"t": time.strftime("%H:%M:%S"), "msg": msg})
@@ -965,6 +972,7 @@ class Controller:
                 self._step_save("aborted: STOP")
             if self.kp["seq"] or self.kp["cap"]:
                 self._kp_abort("STOP pressed")
+            self.v21.abort("STOP pressed")
             self.log("STOP: torque off on all servos")
         elif act == "torque":
             if not c.get("on"):
@@ -982,6 +990,9 @@ class Controller:
                 return
             if self.test and self.test["phase"] in ("moving", "holding"):
                 self.log("stand test running: manual moves ignored (STOP to abort)")
+                return
+            if self.v21.active():
+                self.log("v21 controller running: manual moves ignored (End it or STOP)")
                 return
             if self.gait_active():
                 self.log("gait running: manual moves ignored (Stop gait or STOP)")
@@ -1083,7 +1094,12 @@ class Controller:
             self._ready_start(c, back=True)
         elif act.startswith("measure_"):
             self._measure_action(c)
+        elif act.startswith("v21_"):
+            self.v21.action(c)
         elif act.startswith("slow_"):
+            if self.v21.active() and c.get("action") not in ("slow_assist", "slow_plan"):
+                self.log("slow gait refused: the v21 controller is running (Stop / End it first)")
+                return
             self._slow_action(c)
         elif act == "step_start":
             self._step_start(c)
@@ -1578,6 +1594,9 @@ class Controller:
             return
         if self.gait_active():
             self.log(f"{label} refused: gait running")
+            return
+        if self.v21.active():
+            self.log(f"{label} refused: v21 controller running")
             return
         notcal = [j["name"] for j in self.joints if not self.calibrated(j)]
         missing = [i for i in self.ids if not self.state.get(i, {}).get("ok")]
@@ -2187,7 +2206,7 @@ class Controller:
         if not H:
             return
         if (self.coord or self.gait_active() or (self.test and self.test.get("phase") == "moving")
-                or t0 - H["t0"] > HOLD_LOG_MAX_S):
+                or self.v21.active() or t0 - H["t0"] > HOLD_LOG_MAX_S):
             self._hold_save()
             return
         if t0 < H["next_t"]:
@@ -2489,7 +2508,7 @@ class Controller:
         if not P:
             self.log(f"ready pose {name} refused: " + ("not in the ready pose" if back else c.get("plan_error", "no plan")))
             return
-        busy = (self.coord or self.gait_active() or (self.test and self.test["phase"] == "moving"))
+        busy = (self.coord or self.gait_active() or (self.test and self.test["phase"] == "moving") or self.v21.active())
         if busy:
             self.log(f"ready pose {name} refused: another move is running")
             return
@@ -3072,6 +3091,9 @@ class Controller:
         if self.gait_active():
             self.log("stand test refused: gait running")
             return
+        if self.v21.active():
+            self.log("stand test refused: v21 controller running")
+            return
         notcal = [j["name"] for j in self.joints if not self.calibrated(j)]
         missing = [i for i in self.ids if not self.state.get(i, {}).get("ok")]
         if notcal or missing:
@@ -3429,6 +3451,7 @@ class Controller:
                 self._imu_step(t0)
                 self._sag_step(t0)
                 self._coord_step(t0)
+                self.v21.step(t0)
                 self._slow_step(t0)
                 self._hold_tick(t0)
                 self._msnap_tick(t0)
@@ -3522,6 +3545,8 @@ class Controller:
             return "gait running"
         if self.sag["rec"]:
             return "pose check recording"
+        if self.v21.active():
+            return "v21 controller running"
         return None
 
     def _step_check(self, sid: int, amp: int, d: int) -> str | None:
@@ -4086,6 +4111,7 @@ class Controller:
                              "last": self.fric_last},
                     "kp": self._kp_snapshot(),
                     "slow": self._slow_snapshot(),
+                    "v21": self.v21.snapshot(),
                     "sag": {"mount": self.sag["mount"], "averaging": None if not self.sag["avg"] else self.sag["avg"]["kind"],
                             "live": self._sag_live(), "durations": SAG_DURATIONS, "last": self.sag["last"],
                             "rec": None if not self.sag["rec"] else

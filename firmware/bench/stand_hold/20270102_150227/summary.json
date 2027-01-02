@@ -1,0 +1,67 @@
+{
+  "date": "2027-01-02T15:02:27",
+  "phase": "done",
+  "msg": "holding 30 / 30 s",
+  "conditions": {
+    "robot": "hung, feet off the floor",
+    "supply": "bench PSU via buck module",
+    "ramp_dps": 30.0,
+    "speed_factor": 1.0,
+    "hold_s": 30.0,
+    "loop_hz": 48.4,
+    "servo_pid": "factory (mode 4, P/D 32/40)"
+  },
+  "pass_criteria": {
+    "max_abs_err_deg_lt": 2.0,
+    "max_temp_C_lt": 50
+  },
+  "result": {
+    "passed": true,
+    "joints": {
+      "R_hip_pitch": {
+        "goal_deg": 17.15,
+        "mean_err_deg": -0.19,
+        "p99_abs_err_deg": 0.19,
+        "max_abs_err_deg": 0.19,
+        "max_temp_C": 27
+      },
+      "R_knee_pitch": {
+        "goal_deg": 32.12,
+        "mean_err_deg": -0.126,
+        "p99_abs_err_deg": 0.126,
+        "max_abs_err_deg": 0.126,
+        "max_temp_C": 25
+      },
+      "R_ankle_pitch": {
+        "goal_deg": 14.97,
+        "mean_err_deg": -0.112,
+        "p99_abs_err_deg": 0.112,
+        "max_abs_err_deg": 0.112,
+        "max_temp_C": 25
+      },
+      "L_hip_pitch": {
+        "goal_deg": 17.15,
+        "mean_err_deg": -0.277,
+        "p99_abs_err_deg": 0.277,
+        "max_abs_err_deg": 0.277,
+        "max_temp_C": 25
+      },
+      "L_knee_pitch": {
+        "goal_deg": 32.12,
+        "mean_err_deg": 0.225,
+        "p99_abs_err_deg": 0.225,
+        "max_abs_err_deg": 0.225,
+        "max_temp_C": 25
+      },
+      "L_ankle_pitch": {
+        "goal_deg": 14.97,
+        "mean_err_deg": 0.24,
+        "p99_abs_err_deg": 0.24,
+        "max_abs_err_deg": 0.24,
+        "max_temp_C": 25
+      }
+    },
+    "n_rows": 1381,
+    "hold_s": 30.0101
+  }
+}
