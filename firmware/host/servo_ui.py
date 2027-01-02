@@ -4193,6 +4193,12 @@ def make_handler(ctl: Controller):
                     P = ctl.slow["plan"]
                     if not P or (P.get("gait", "moonwalk"), P["D"], P["theta"], P["H"], P["toe_on_axle"],
                                  P.get("play_model")) != geom:
+                        if (ctl.slow["pos"] is not None or ctl.coord) and not P:
+                            # 2027-01-02 18:06: Plan pressed on a fresh UI while the stand test's move ran -> P None
+                            # crashed the log line below (and would have stored plan=None)
+                            ctl.log("slow gait plan refused: a move is running and there is no plan yet; press Plan "
+                                    "again when it has finished")
+                            return self._send(200, b"{}", "application/json")
                         if ctl.slow["pos"] is not None or ctl.coord:
                             ctl.log("slow gait: the step geometry cannot change mid-gait (go back to standing first); "
                                     "only stage / pause times were updated")

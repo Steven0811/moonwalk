@@ -1,0 +1,203 @@
+{
+  "date": "2027-01-02T18:12:57",
+  "controller": {
+    "source": "train/v21/handoff/slow_ctrl_8s (loaded read-only)",
+    "slow_ctrl_py_sha256_16": "667459fccb0fafc5",
+    "params_npz_sha256_16": "920515690c35e4f2",
+    "per_foot_share": true,
+    "kp": 1.4744281458840385,
+    "kd": 0.048029248293117,
+    "ki": 0.003238694850122616,
+    "lean_ref_deg": -2.2411516382220924,
+    "u_max": 3.0,
+    "u_rate": 12.0,
+    "T_s": [
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "t0_pose_deg": {
+      "L_hip_pitch": 30.385,
+      "L_knee_pitch": 36.857,
+      "L_ankle_pitch": -11.868,
+      "R_hip_pitch": 7.812,
+      "R_knee_pitch": 29.843,
+      "R_ankle_pitch": 23.785
+    }
+  },
+  "settings": {
+    "feedback": true,
+    "hold_s": 3.0,
+    "stages": 6,
+    "blend_s": 3.0,
+    "label": "floor_cycl_11",
+    "slow_up": false,
+    "slow_slide": false
+  },
+  "blend_s": 3.0,
+  "slow_t": {
+    "up_window_s": [
+      0.55,
+      1.0
+    ],
+    "up_factor": 3.0,
+    "slide_factor": 2.5,
+    "ramp": 0.05,
+    "note": "gait time t runs 1/factor in the window; controller unchanged"
+  },
+  "conditions": {
+    "supply": "2S LiPo -> buck 4.8 V (epoch C)",
+    "link": "Wi-Fi UDP",
+    "loop": "~50 Hz",
+    "assists": "all slow-gait assists OFF (this mode does not run them)",
+    "kept": "IMU guard (slow-gait guard settings), tilt abort, ankle stall guard, soft limits, jump check, temperature cut-off, missed-read abort",
+    "lean_fed": "LeanFilter(lean_side(calibrated acc), rate = -(gyr_corr . pitch_axis))",
+    "guard_lean": "lean_deg (acc low-pass, as the slow gait)",
+    "guard_settings": {
+      "guard": true,
+      "guard_deg": 3.0
+    }
+  },
+  "result": {
+    "outcome": "aborted: IMU guard: lean change +9.0 deg (> 8) in 2 L up",
+    "phase_at_end": "run",
+    "gait_t_reached_s": 36.881,
+    "stages_requested": 6,
+    "stages_completed": 4,
+    "stopped_at_s": null,
+    "wall_s": 45.7694,
+    "stages": [
+      {
+        "stage": "1 L down",
+        "gait_t0": 0.02,
+        "gait_t1": 7.9939,
+        "wall_s": 7.97,
+        "lean_filt_p2p_deg": 0.949,
+        "lean_deg_p2p": 1.618,
+        "lean_change_deg": -0.796,
+        "u_range_deg": [
+          0.441,
+          1.823
+        ],
+        "guard_paused_s": 0
+      },
+      {
+        "stage": "2 R up",
+        "gait_t0": 8.014,
+        "gait_t1": 15.9855,
+        "wall_s": 7.97,
+        "lean_filt_p2p_deg": 2.086,
+        "lean_deg_p2p": 4.137,
+        "lean_change_deg": 0.677,
+        "u_range_deg": [
+          0.08,
+          2.339
+        ],
+        "guard_paused_s": 0
+      },
+      {
+        "stage": "3 L slide",
+        "gait_t0": 16.0058,
+        "gait_t1": 23.9851,
+        "wall_s": 10.37,
+        "lean_filt_p2p_deg": 2.829,
+        "lean_deg_p2p": 5.416,
+        "lean_change_deg": 0.745,
+        "u_range_deg": [
+          -1.507,
+          2.265
+        ],
+        "guard_paused_s": 2.39
+      },
+      {
+        "stage": "1 R down",
+        "gait_t0": 24.0052,
+        "gait_t1": 31.9881,
+        "wall_s": 7.98,
+        "lean_filt_p2p_deg": 1.479,
+        "lean_deg_p2p": 2.51,
+        "lean_change_deg": -0.005,
+        "u_range_deg": [
+          -1.621,
+          0.195
+        ],
+        "guard_paused_s": 0
+      },
+      {
+        "stage": "2 L up",
+        "gait_t0": 32.0082,
+        "gait_t1": 36.8813,
+        "wall_s": 5.38,
+        "lean_filt_p2p_deg": 12.608,
+        "lean_deg_p2p": 10.39,
+        "lean_change_deg": 7.978,
+        "u_range_deg": [
+          -3.0,
+          1.231
+        ],
+        "guard_paused_s": 0.5
+      }
+    ],
+    "joints": {
+      "L_hip_pitch": {
+        "max_abs_err_deg": 1.423,
+        "max_temp_C": 27
+      },
+      "L_knee_pitch": {
+        "max_abs_err_deg": 1.782,
+        "max_temp_C": 27
+      },
+      "L_ankle_pitch": {
+        "max_abs_err_deg": 1.844,
+        "max_temp_C": 28
+      },
+      "R_hip_pitch": {
+        "max_abs_err_deg": 1.471,
+        "max_temp_C": 29
+      },
+      "R_knee_pitch": {
+        "max_abs_err_deg": 1.408,
+        "max_temp_C": 28
+      },
+      "R_ankle_pitch": {
+        "max_abs_err_deg": 2.029,
+        "max_temp_C": 28
+      }
+    },
+    "guard": {
+      "events": [
+        {
+          "stage": "3 L slide",
+          "gait_t": 20.54,
+          "t_s": 26.56,
+          "lean_change_deg": 3.09
+        },
+        {
+          "stage": "2 L up",
+          "gait_t": 36.88,
+          "t_s": 45.29,
+          "lean_change_deg": 3.2
+        }
+      ],
+      "paused_s": 2.87,
+      "max_abs_lean_change_deg": {
+        "hold": 0.487,
+        "1 L down": 1.134,
+        "2 R up": 2.841,
+        "3 L slide": 3.09,
+        "1 R down": 2.164,
+        "2 L up": 9.041
+      }
+    },
+    "stall_events": [],
+    "link_pauses": [],
+    "u_range_deg": [
+      -3.0,
+      2.3394
+    ],
+    "max_imu_tilt_change_deg": 13.321
+  }
+}

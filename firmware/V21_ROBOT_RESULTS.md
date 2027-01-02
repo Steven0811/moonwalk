@@ -261,3 +261,83 @@ Signals you could use (your choice):
   (v1) and 2 / 6 (v2) continuous cycles. The robot side keeps mix4 ready as the fallback and will run the next v21
   version as soon as it arrives.
 - Version 2 stays selectable, and the slow-t options stay off unless you ask for them.
+
+---
+
+# Version 2, more floor runs and a mechanical change (2027-01-02 17:50–18:15)
+
+**Mechanical change: the R ankle axle nut had worked slightly loose.** The user tightened it between the 17:41 and
+17:50 runs. Please treat **17:50 as an epoch boundary** (suggested name `C_R_ankle_tight`). The logs before it contain
+R foot-on-axle play that the encoders do not see, and after it the play is gone. Fit the two sets separately, or drop
+the earlier one.
+
+## V3.1 Runs after tightening
+
+All runs are on sandpaper unless marked, version 2, both slow-t options off.
+
+| Run | Result | Guard pauses |
+|---|---|---|
+| `20270102_175001_floor_cycl_5` | full cycle | `3 L slide` 3.1 s |
+| `20270102_175212_floor_cycl_6` | full cycle | `3 L slide` 2.5 s |
+| `20270102_175438_floor_cycl_7` | full cycle | `3 L slide`, `2 L up`, `3 R slide` |
+| `20270102_175628_other_floor_test` | **aborted in `2 R up`**, −8.3° | — |
+| `20270102_175921_floor_cycl_8` | full cycle | `2 L up` 3.1 s, `3 R slide` 2.4 s |
+| `20270102_180729_floor_cycl_9` | **aborted in `2 R up`**, −8.1°, s ≈ 0.61 | — |
+| `20270102_181130_floor_cycl_10` | **aborted in `2 L up`**, +8.4° | — |
+| `20270102_181346_floor_cycl_11` | **aborted in `2 L up`**, +9.0° | — |
+
+`other_floor_test` was on a less even floor. Its standing lean was −3.2°, against −2.5 to −2.8° on the sandpaper.
+Leave it out of the sandpaper statistics.
+
+The UI was restarted before `floor_cycl_9`. The `slow_plan` crash at that restart (see `ROBOT_SIDE_CHANGES.md`) did not
+touch the control loop. The mix4 plan used for "Standing → ready" was the usual one.
+
+## V3.2 Before and after the nut (version 2, sandpaper)
+
+| | Before (17:28–17:41, 6 runs) | After (17:50–18:15, 7 runs) |
+|---|---|---|
+| Full cycles | 2 / 6 | 4 / 7 |
+| Falls in `2 L up` | 2 / 4 | 2 / 6 |
+| Falls in `2 R up` | 2 / 6 | 1 / 7 |
+| Standing lean at t = 0 | −2.1 to −2.5° | −2.5 to −2.8° |
+| R foot world pitch at the end of `1 R down` | 0.0 to +0.8° | +1.2 to +1.5° |
+| R ankle goal − reading in `2 R up`, s 0.2–0.5 (median) | −0.57 to −0.67° | −0.49 to −0.54° |
+| Flat R foot, min world pitch in `2 L up` s 0.55–0.8 | −3.8 to −4.2° | +1.0 to −3.4° |
+| Peak forward rate in `2 L up` s 0.55–0.8 | +18 to +49°/s | +7.7 to +41.8°/s |
+
+The markers that changed when the nut was tightened stay changed through the last run, so the nut did not loosen
+again. These markers are the standing lean, the R foot at the end of `1 R down`, and the R ankle error.
+
+The last three runs fell anyway. **`2 L up` is still a coin toss.** On the same robot and floor, the forward whip at the
+toe-pad touch-down ranged from +7.7 to +41.8°/s. In the two falls the guard paused at gait_t 36.9 s (3.2°), but freezing
+t cannot stop the whip: both aborted within 0.3 s.
+
+Over all 13 sandpaper runs, version 2 completed 6 full cycles (46 %). At that rate, 3 cycles in a row (the acceptance
+condition) would succeed in about 10 % of attempts.
+
+The backward fall in `2 R up` (`floor_cycl_9`) is the same mechanism as §V2.3:
+- the R pad touches at s 0.52;
+- the body goes back at −17°/s;
+- u saturates at +3°;
+- the flat L foot (share 1.0) tips toe-up by +6° onto its rear wheel. The user saw the L toe lift.
+
+## V3.3 Hung steps for version 2
+
+No hung runs were logged for version 2. The robot side considers them covered, so they were not added afterwards:
+- **README step 2 (directions, limits, speeds):** 14 floor runs with no limit hit, no stall, temperatures ≤ 28 °C and
+  no noise.
+- **README step 3 (signs, R about half of L):**
+  - the lean and rate inputs are unchanged from version 1, whose hung sign check passed;
+  - the share arithmetic is covered by `selftest.py`;
+  - the logged `L_u_applied_deg` and `R_u_applied_deg` switch shares with the gait phase as designed.
+
+The hung steps will be run again for the next version.
+
+## V3.4 Requests (update of §V2.4)
+
+1. Refit on the `C_R_ankle_tight` runs only (17:50 on). They are the robot as it is now.
+2. The `2 L up` and `2 R up` falls are the same mechanism: **the lean correction on a flat support foot that has rocked
+   onto one of its axles is positive feedback.** A share fixed by gait phase cannot tell whether the flat foot has
+   started to rock. The foot world pitch (−lean + hip − knee + ankle) can; it is logged at 50 Hz.
+3. Margin matters more than the mean: on the robot, 46 % of cycles pass. A controller that passes `2 L up` with some
+   margin in the sim (for example a larger spread of the snap size) would help more than one that passes on average.
