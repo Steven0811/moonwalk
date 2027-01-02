@@ -142,6 +142,20 @@
   `zR_up, zR_sl, zL_up, zL_sl` = toe foot lowered by so many mm at the end of that stage; roll in the optimiser cost.
 - **Gate additions, set before the results (15:30):** (c) roll change in `2 R up`, median ≤ 1.5° in the sim, where the delivered controller must show ≥ 1.5° on the same robots;
   (d) lean-rate / acc roughness in `3 L slide` lower than the delivered controller's on the same robots.
+- **Refit `v21_roll` (15:42; 15 real stages, 64 sets × 10 generations):** J 2.33 (held out 4.14), lean change RMS 1.16°, foot pitch 1.34°, side 0.72°, lean-rate rms 3.2 / real 2.9 °/s,
+  `2 L up` / `2 R up` snap 2.1° @ s 0.67 / real 2.0° @ 0.69, false falls 0/13, real falls caught 1/2. R knee error −1.8° (≈ 0.7 mm short), off_R at its limit (−2.0°), battery y 37 mm
+  near its limit (40): these two are not to be read as real values.
+- **Gate (a) passed and the cause confirmed (15:51; delivered gains, refitted robots, 64 robots × 3 cycles, kicks 0.02 m/s, `LeanFilter`, no guard):**
+
+  | share of the feedback for the rear foot | walked | no guard | falls | p2p `2 L up` / `3 L slide` | roll change `2 R up` |
+  |---|---|---|---|---|---|
+  | 1 (as delivered) | 42/64 | 42/64 | **21 in `2 L up`**, 1 in `3 R slide` | 1.9 / 1.5° | 2.1° |
+  | 0.5 | 59/64 | 58/64 | 5 in `2 L up` | 1.6 / 1.7° | 2.2° |
+  | 0 | 61/64 | 58/64 | 1 in `2 L up`, 2 in `3 R slide` | 1.5 / 2.1° | 2.1° |
+  | −0.5 | 62/64 | 27/64 | 2 in the slides | 1.4 / 3.4° | 1.6° |
+  | −1 | 52/64 | 5/64 | 12, none in `2 L up` | 1.4 / 4.5° | 1.1° |
+
+  Negative helps `2 L up` and harms `3 L slide`, so the share is now separate for L rear (`w_back`) and R rear (`w_backR`).
 
 ---
 

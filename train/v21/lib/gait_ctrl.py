@@ -26,7 +26,7 @@ NODES = [f"y{k}_{n}" for k in range(6) for n in range(3)]
 BIAS = [f"b{s}{k}" for s in "LR" for k in range(6)]
 FB = ["kp", "kd", "ki", "lean_ref"]
 ZN = {"zR_up": (1, 1), "zR_sl": (1, 2), "zL_up": (0, 4), "zL_sl": (0, 5)}   # toe foot lowered (mm) at the end of that stage: (foot, stage)
-EXTRA = {"w_back": (1.0, -1.0, 1.0), **{k: (0.0, -1.0, 4.0) for k in ZN}}         # optional parameters: default, low, high (older parameter files do not have them)
+EXTRA = {"w_back": (1.0, -1.0, 1.0), **{k: (0.0, -1.0, 4.0) for k in ZN}, "w_backR": (1.0, -1.0, 1.0)}   # w_back: L is the rear foot, w_backR: R is         # optional parameters: default, low, high (older parameter files do not have them)
 NAMES = NODES + BIAS + FB + list(EXTRA)
 
 
@@ -63,7 +63,7 @@ class GaitCtrl:
         # share of the lean feedback that the foot with the rear contact gets (real runs 2027-01-02: once the L toe pad bears behind
         # the R wheel, toe down on L turns the body FORWARD, so w_back = 1 is positive feedback there). Contact = front wheel, or pad
         # past 10 deg toe down; full effect when the contacts are > 8 mm apart, none below 2 mm.
-        self.wb = p[:, 34]
+        self.wb = p[:, [34, 39]]
         self.zoff = torch.zeros(self.N, 2, 6, device=device)
         for j, (c, k) in enumerate(ZN.values()):
             self.zoff[:, c, k] = p[:, 35 + j]
@@ -147,7 +147,7 @@ class GaitCtrl:
             u = (self.kp * e - self.kd * rate + self.I).clamp(-self.u_max, self.u_max)
             self.u = self.u + (u - self.u).clamp(-self.u_rate * dt, self.u_rate * dt)
         b = self.bias[:, :, (k - 1) % 6] * (1 - s) + self.bias[:, :, k] * s
-        a = phi[None] - (enc[:, [0, 3]] - enc[:, [1, 4]]) + b + self.u[:, None] * (1 - (1 - self.wb[:, None]) * self.back[k, int(round(s * (NG - 1)))][None])
+        a = phi[None] - (enc[:, [0, 3]] - enc[:, [1, 4]]) + b + self.u[:, None] * (1 - (1 - self.wb) * self.back[k, int(round(s * (NG - 1)))][None])
         if self.learn is not None and active:
             a = a + self._learn(t, self.ref - self.lp)[:, None]
         a = a.clamp(-33.0, 28.0)

@@ -49,7 +49,7 @@ FIT = ["lean_zero", "off_L", "off_R", "play_L", "play_R", "h_L", "h_R", "kp_ankl
 JIT = np.array([0.3, 0.3, 0.3, 0.3, 0.3, 0.15, 0.15, 1.0, 0.8, 5.0, 0.03, 0.5, 0.5, 0.2])
 LO = np.array([-3.5, -3, -3, 0, 0, 0.1, 0.1, 3, 3, -40, 0.005, -5, -5, -3])
 HI = np.array([1.5, 4, 4, 4, 4, 2, 2, 14, 12, 45, 0.25, 5, 5, 1])
-SD0 = np.array([4.0] * 18 + [0.8] * 12 + [0.3, 0.05, 0.3, 0.8] + [0.4] + [0.7] * 4)
+SD0 = np.array([4.0] * 18 + [0.8] * 12 + [0.3, 0.05, 0.3, 0.8] + [0.4] + [0.7] * 4 + [0.4])
 PLO = np.array([-25.0] * 18 + [-4.0] * 12 + [0.0, 0.0, 0.0, -5.0] + [v[1] for v in EXTRA.values()])
 PHI = np.array([25.0] * 18 + [4.0] * 12 + [2.0, 0.3, 2.0, 2.0] + [v[2] for v in EXTRA.values()])
 MU0 = np.array([0.0] * 30 + [0.4, 0.05, 0.2, -1.5] + [v[0] for v in EXTRA.values()])
@@ -236,7 +236,7 @@ def main():
         if a.eval:
             if wb:
                 X = np.repeat(mu[None], len(wb), 0)
-                X[:, NAMES.index("w_back")] = wb
+                X[:, NAMES.index("w_back")] = X[:, NAMES.index("w_backR")] = wb
                 o = rollout(B, X, robots(rng, a.robots), Ts, a.cycles, rng, trace=True)
                 np.savez(out / "eval.npz", **o)
                 for c, (w, j) in enumerate(zip(wb, cost(o, a.cycles))):
