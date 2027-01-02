@@ -5,6 +5,9 @@ Read it after [`SIM_REPLAY_REPORT.md`](SIM_REPLAY_REPORT.md) (your last report),
 and [`HANDBACK.md`](HANDBACK.md). This brief replaces the data sections of RESIDUAL_POLICY_BRIEF for new work: the
 robot's hardware changed on 2027-01-01 (epoch C) and the earlier logs had a power cable pulling on the robot.
 
+**The robot side keeps tuning the controller in parallel (user, 2027-01-02).** Every change of code or defaults from
+01:21 on is logged in [`ROBOT_SIDE_CHANGES.md`](ROBOT_SIDE_CHANGES.md); pull it before comparing new logs.
+
 ---
 
 ## 0. The user's request (2027-01-02, translated)
