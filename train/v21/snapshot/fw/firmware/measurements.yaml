@@ -1,0 +1,97 @@
+# Measurements of the real robot (cad/v7 r1 as built). Read by the host tools in place of the cad/v7 design values
+# once a value is filled in; cad/v7 is frozen and is not changed. null = not measured yet.
+#
+# Configuration as measured (user 2026-12-23/24): NO battery; powered from a bench PSU through a buck module.
+# On the tray: buck module + IMU. Controller board on its standoffs as designed.
+# 2026-12-25: the SparkFun BMI270 (on perfboard with an LDO, 8.04 g) was damaged and replaced by a GY-521 module
+# (chip answers WHO_AM_I 0x70 = MPU-6500 / clone), 2.38 g with its leads, powered from the 5 V I2C header.
+
+mass:
+  total_g: 420.53            # user 2026-12-24, whole robot on one scale, WITH the old BMI270 (8.04 g); with the GY-521
+                             # instead: 420.53 - 8.04 + 2.38 = 414.87 g (computed, not weighed)
+  total_conditions: "whole robot, no battery, buck module + IMU on the tray; PSU cable: to be confirmed (unplugged?)"
+  # model for comparison (cad/v7 r1 URDF): 415.4 g with the 37 g battery -> 378.4 g without it, before the buck
+  # module and the IMU. Electronics weighed (user 2026-12-24): 76.81 g -> the rest of the robot 343.72 g vs the model's
+  # 342.4 g (378.4 - 36 controller + mount): +1.3 g (+0.4 %); the structure, servos and wiring match the model
+  buck_module_g: 22.52       # user 2026-12-24, with its 4 terminals
+  imu_g: 2.38                # user 2026-12-25, GY-521 (MPU-6500) with its leads (was 8.04: BMI270 on perfboard + LDO)
+  controller_g: 35.17        # user 2026-12-24, MANGO X4 board alone (model 30.0)
+  controller_mount_g: 11.08  # 4 standoffs x 2.33 + 8 screws x 0.22 (one from above, one from below per standoff) (model 6.0)
+  links_g:                   # per link, if taken apart (model values in brackets)
+    base_link_rest: null     # pelvis plate, tray, hip modules, 2 hip servos, wiring, without the electronics above
+    L_thigh: null            # [43.75]
+    R_thigh: null            # [43.75]
+    L_shank: null            # [44.25]
+    R_shank: null            # [44.25]
+    L_foot: null             # [33.35 incl. both wheel sets]
+    R_foot: null             # [33.35]
+
+position_mm:                 # centres relative to the tray centre: x right +, y forward +
+  # user 2026-12-24: buck module = 36 x 66 rectangle, IMU = 25.6 x 48.2, long sides front-back and touching along the
+  # tray's front-back centre line (x = 0); buck module on the right, IMU on the left, both centred fore-aft
+  buck_module: [18.0, 0.0]
+  imu: [-12.8, 0.0]          # BMI270 position; the GY-521 mount is not decided yet (update when fixed)
+  # heights not measured: centres taken 7 mm (buck module) and 5 mm (IMU) above the tray top (z 35.2 in base_link)
+  buck_module_z_above_tray: 7.0
+  imu_z_above_tray: 5.0
+
+com:                         # scale method: one axle pair on the scale, the other on a spacer; cables lifted slack by hand;
+  # reading = middle of the jumping range (user 2026-12-25). Model = cad/v7 r1 URDF + measured electronics, 414.9 g.
+  standing:                  # stand pose (hip 15.4, knee 25.1, ankle 9.7)
+    front_g: 115.9           # pelvis lean (IMU, fwd +) -3.1 deg
+    back_g: 305.7            # pelvis lean -3.7 deg
+    sum_g: 421.6             # vs 414.9 total: +1.6 % (cables / scale noise)
+    front_share: 0.275
+    com_y_ahead_of_rear_axle_mm: 8.0   # axle span 29.0
+    model_front_share: {as_commanded: 0.491, body_leaning_back_3.4deg: 0.292}
+    conclusion: "the model CoM is right (0.292 vs 0.275 = 0.5 mm) once the measured 3.4 deg backward lean is
+      included: standing, the body sits ~3.4 deg back of what the joint readings say (ankle play after the encoder +
+      servo stop-short + level reference), which moves the CoM ~5.8 mm back: 8 mm margin to the rear axle, not 14"
+  zero_pose:
+    front_g: 200.6           # lean -0.7
+    back_g: 110.3            # lean +2.0
+    sum_g: 310.9             # 104 g short of 414.9; repeated by the user with the same result
+    explanation: "scale platform ~0.7 mm higher than the spacer: the robot tilts back with the front on the scale
+      (lean -0.7) and forward with the rear on it (+2.0); each tilt of ~1.35 deg moves the CoM ~3 mm (CoM 128 mm up,
+      axle span 29 mm) and lowers that reading by ~43 g. Cancelled with front_share = (front - back + W) / (2 W)"
+    front_share_corrected: 0.609
+    com_y_mm: +2.7           # pelvis frame (fwd +); model +1.5 with the mean lean +0.65 deg -> 1.2 mm
+  standing_corrected: {front_share: 0.271, com_y_mm: +2.2, model_with_lean_mm: +2.7}
+  result: "model CoM is right within ~1.2 mm in both poses: no mass correction needed. Sensitivity: 1 deg of body
+    lean = 2.2 mm of CoM = ~8 % of the load between the axles"
+
+play_deg:                    # pose-check push tests (servo_ui), robot on the table, feet flat, torque on, factory PID;
+  # pelvis pushed gently forward / back by hand to where it stiffens, 20 s each; IMU = GY-521 (MPU-6500), six-face
+  # accel calibration applied; logs firmware/bench/pose_check/20261225_16*_push, 20261225_1706*_push (7 runs)
+  # user 2026-12-25: the play is in the foot / ankle-axis joint (seen by hand)
+  zero_pose_pelvis_band: 3.5-4.3   # p2..p98 of the IMU pelvis lean, 4 runs
+  standing_pelvis_band: 3.1-3.9    # 3 runs
+  seen_by_encoders: 0.1-0.25       # share of the pelvis motion in the servo readings (foot pitch / lean slope -0.76 ...
+                                   # -0.98): the play is after the servo output shafts (ankle linkage / ankle axis)
+  zero_band_centre_repeatability: 0.3   # deg, runs 2-4 (-1.93, -2.57, -2.29); run 1 (0.0) an outlier (cables?)
+  standing_minus_zero_centre: -0.8      # deg (forward +): standing -3.04 (3 runs, +-0.2) vs zero -2.26; the servo
+                                        # readings predict -0.35 -> the loaded standing pose is ~0.4 deg further back
+                                        # (the earlier "-3 deg" was the level reference sitting off the band centre)
+  level_reference: "moved to the zero-pose band centre (-0.97 then -2.26 deg, 2026-12-25)"
+  # AFTER the foot-lever heat-set inserts were fixed (user 2026-12-25 evening: right glued earlier, left now tightened),
+  # runs 20:03-20:13 (3 zero, 2 stand), same reference (total -3.23 deg):
+  after_insert_fix:
+    zero_pose_pelvis_band: 2.0-2.4      # was 3.5-4.3
+    standing_pelvis_band: 1.9-2.3       # was 3.1-3.9
+    seen_by_encoders: 0.0-0.15          # foot pitch / lean slope -0.86 ... -1.0: what is left is still after the servos
+    zero_band_centres: [+2.87, +0.79, -0.59]   # deg, 10 min apart: spread 3.5 deg, drifting back as before the fix
+    standing_band_centres: [-2.00, -3.58]
+    note: "band centres are not repeatable to better than ~+-1.5 deg (zero pose = straight legs, knee at its 2 deg
+      limit); level reference left unchanged (mean of the zero centres +1.0 +- 1.7 deg is not different from 0)"
+  simulation_assumes: "0.5 deg per joint (+0.2 deg ankle linkage); measured ankle play ~3.5-4 deg per ankle (both
+    legs in parallel with the feet flat, so the pelvis band ~ the play of one ankle)"
+
+wheels:                      # cad/v7 r1 feet: PETG one-piece wheels glued on a 3 mm dowel, HF0306 clutch + MR63ZZ per axle
+  paper_test_zero_pose: "2026-12-25: only the LEFT FRONT wheel pins the paper; the other three pull out with light force
+    (model: CoM y +0.7 between axles +14 / -15, x +0.9 -> ~100 g per axle expected)"
+  push_back_by_hand: "zero pose, pushed backward: all four sets alternate between rolling and skidding"
+  incline_test: "2026-12-25, robot in zero pose, back facing downhill, board raised slowly: it TIPS OVER BACKWARD before
+    it rolls or slides (backward tip ~7.0 deg from the model: CoM 127.8 mm up, 15.7 mm ahead of the rear axle)"
+  rolling_resistance_coeff: ">0.12 (all four sets; design value 0.02, gait budget slide_design_value 0.15)"
+  suspected_cause: "HF0306 seat pressed ~0.5 mm interference (bearing_press -0.55 shared with the bearings) squeezing the
+    drawn cup; possibly no lubrication / wheel faces rubbing the blocks (0.3 mm shim gap) - not yet isolated"
