@@ -94,6 +94,9 @@
 - **Gyro sign measured on 59 logged stages:** forward lean rate = −(gyr_corr · pitch_axis) (`tools/check_on_logs.py`).
 - **Package for the robot side: [`handoff/slow_ctrl_8s/`](handoff/slow_ctrl_8s/README.md)** (user 2027-01-02: package it once the
   hard validation passes, then push). Sim only, not run on the robot.
+- **Queued (13:50):** `chain2.sh` = 6 s and 4 s controllers, hard validation with `--imu comp`; `chain3.sh` = the 8 s controller again
+  with a cost aimed at the unmet targets (`--strict`: sway, pre-check, smoothness) and `LeanFilter` in the loop, then a fit
+  with the L toe pad 3 mm forward for the `3 R slide` gap.
 
 ---
 

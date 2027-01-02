@@ -24,6 +24,7 @@ p.add_argument("--seed", type=int, default=0)
 p.add_argument("--eval", action="store_true")
 p.add_argument("--jit", type=float, default=1.0, help="scale of the robot-family jitter")
 p.add_argument("--push", type=float, default=0.0, help="random fore-aft pelvis velocity kicks up to this (m/s), one per ~3 s")
+p.add_argument("--strict", action="store_true", help="cost aimed at the §7.3 gaps: sway above 1.5 deg, pre-check, smoothness")
 p.add_argument("--imu", choices=["true", "acc", "comp"], default="true",
                help="lean the controller sees: true pitch; acc = accelerometer angle incl. linear acceleration, 0.1 s low-pass "
                     "(the robot's lean_deg); comp = complementary filter of gyro and accelerometer (handoff/slow_ctrl.py LeanFilter)")
@@ -180,6 +181,12 @@ def cost(o, cycles):
     for k in range(S):
         if k % 3 == 2:
             pre += np.clip(np.abs(o["start"][k] - o["start"][k - 1]) - 1.0, 0, 5) * ok[k] / (S // 3)
+    if a.strict:
+        sw = np.clip(o["p2p"] - 1.5, 0, 8)
+        J = (4.0 * (lost > 0) + 8.0 * lost + 0.5 * m(o["p2p"]) + 2.0 * m(sw) + 2.0 * (sw * ok).max(0) / 2 + 2.0 * m(np.clip(o["dev"] - 2.5, 0, 6))
+             + 2.0 * pre + 1.0 * np.clip(np.abs(o["dist"] + 80.0 * cycles) / (80.0 * cycles) - 0.1, 0, 2) * (lost == 0)
+             + 40.0 * m(o["acc"]))
+        return J.mean(1) + 0.5 * np.sort(J, 1)[:, -max(1, J.shape[1] // 4):].mean(1)
     J = (4.0 * (lost > 0) + 8.0 * lost + m(np.clip(o["p2p"] - 1.0, 0, 8)) + 2.0 * m(np.clip(o["dev"] - 2.5, 0, 6)) + pre
          + 1.0 * np.clip(np.abs(o["dist"] + 80.0 * cycles) / (80.0 * cycles) - 0.1, 0, 2) * (lost == 0) + 10.0 * m(o["acc"]))
     return J.mean(1) + 0.5 * np.sort(J, 1)[:, -max(1, J.shape[1] // 4):].mean(1)

@@ -4,5 +4,5 @@ cd "$(dirname "$0")"
 while pgrep -f "sh ./chain1.sh" > /dev/null; do sleep 20; done
 for T in 6 4; do
   n=c1_T$T; [ -f runs/opt/$n/best.json ] || continue
-  ./run.sh tools/opt_gait.py --T $T --eval --robots 64 --cycles 3 --seed 2000 --jit 2 --push 0.04 --init runs/opt/$n/best.json --out runs/opt/$n/hard > runs/opt/$n.hard.log 2>&1
+  ./run.sh tools/opt_gait.py --T $T --eval --robots 64 --cycles 3 --seed 2000 --jit 2 --push 0.04 --imu comp --init runs/opt/$n/best.json --out runs/opt/$n/hard_comp > runs/opt/$n.hard_comp.log 2>&1
 done
