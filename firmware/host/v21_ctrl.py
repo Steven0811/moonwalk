@@ -46,7 +46,8 @@ SLOW_SLIDE_FACTOR = 2.5
 SLOW_RAMP = 0.05
 V21_LIMITS = {"hold_s": (0.0, 600.0), "stages": (1, 18), "blend_s": (2.0, 20.0)}
 V21_MOUNT_DATE = "2027-01-01T15:31"   # lean_ref -0.92 deg belongs to this IMU mount calibration (handoff README)
-V21_START_TOL_DEG = 4.0          # commanded pose must be this close to the t = 0 pose (mix4 ready_L is within ~1 deg)
+V21_START_TOL_DEG = 6.0          # commanded pose must be this close to the t = 0 pose (v1: mix4 ready_L within ~1 deg;
+#                                  v2 2027-01-02 17:15: its t = 0 pose is 2.6 / 3.2 deg from v1 at the L knee / ankle)
 V21_BLEND_MAX_DPS = 10.0         # blend slower if a joint would need more than this (min-jerk peak)
 STAGES = ("1 L down", "2 R up", "3 L slide", "1 R down", "2 L up", "3 R slide")
 ORDER = ("L_hip_pitch", "L_knee_pitch", "L_ankle_pitch", "R_hip_pitch", "R_knee_pitch", "R_ankle_pitch")
@@ -360,10 +361,14 @@ class V21Runner:
         R["sent"] = [round(c.to_deg(c.joint_by_name(n), c.cmd[c.joint_by_name(n)["id"]]), 2) for n in ORDER]
         G = R["guard"]
         lg = c._lean_now()
+        sh = self._share(ctrl, R["gait_t"])
+        R["share"] = [round(float(sh[0]), 2), round(float(sh[1]), 2)]
         row.update({
             "lean_filt_deg": round(lean, 4), "lean_acc_deg": round(ls[0], 4), "side_deg": round(ls[1], 4),
             "lean_deg": None if lg is None else round(lg, 4), "rate_dps": round(rate, 4),
-            "u_deg": round(ctrl.u, 4), "I_deg": round(ctrl.I, 4), "lean_lp_deg": None if ctrl.lp is None else round(ctrl.lp, 4),
+            "u_deg": round(ctrl.u, 4), "L_fb_share": round(float(sh[0]), 3), "R_fb_share": round(float(sh[1]), 3),
+            "L_u_applied_deg": round(ctrl.u * float(sh[0]), 4), "R_u_applied_deg": round(ctrl.u * float(sh[1]), 4),
+            "I_deg": round(ctrl.I, 4), "lean_lp_deg": None if ctrl.lp is None else round(ctrl.lp, 4),
             "guard_paused": int(G["paused"]), "lean_change_deg": None if G.get("dl") is None else round(G["dl"], 3),
             "imu_tilt_change_deg": None if tilt is None else round(tilt, 3),
             "L_stall_hold_deg": round(R["stall"]["L"]["hold"], 3), "R_stall_hold_deg": round(R["stall"]["R"]["hold"], 3),
@@ -375,6 +380,15 @@ class V21Runner:
         for sd, (ih, ik, ia) in (("L", (0, 1, 2)), ("R", (3, 4, 5))):
             row[f"{sd}_foot_world_pitch_deg"] = round(-lean + enc[ih] - enc[ik] + enc[ia], 3)
         R["rows"].append(row)
+
+    @staticmethod
+    def _share(ctrl, t: float):
+        """Per-foot share of u (L, R) at gait time t: version 2's `share` table, (1, 1) for version 1."""
+        sh = getattr(ctrl, "share", None)
+        if sh is None:
+            return (1.0, 1.0)
+        k, s = ctrl.where(t)
+        return sh[k, int(round(s * (ctrl.tab.shape[1] - 1)))]
 
     @staticmethod
     def _rate_k(S: dict, name: str, s: float) -> float:
@@ -556,6 +570,7 @@ class V21Runner:
                     "source": "train/v21/handoff/slow_ctrl_8s (loaded read-only)",
                     "slow_ctrl_py_sha256_16": self._sha(V21_DIR / "slow_ctrl.py"),
                     "params_npz_sha256_16": self._sha(V21_DIR / "params.npz"),
+                    "per_foot_share": getattr(ctrl, "share", None) is not None,
                     "kp": ctrl.kp, "kd": ctrl.kd, "ki": ctrl.ki, "lean_ref_deg": ctrl.ref, "u_max": ctrl.u_max,
                     "u_rate": ctrl.u_rate, "T_s": R["T"], "t0_pose_deg": dict(zip(ORDER, [round(v, 3) for v in R["pose0"]]))},
                 "settings": R["S"], "blend_s": round(R["blend_T"], 2),
@@ -584,7 +599,7 @@ class V21Runner:
             f = lambda v, n=2: None if v is None else round(v, n)  # noqa: E731
             cur = {"phase": R["phase"], "stage": R["stage"], "s": f(R["s"], 3), "gait_t": f(R["gait_t"], 1),
                    "t_end": R["t_end"], "lean": f(R["lean"]), "lean_acc": f(R["lean_acc"]), "rate": f(R["rate"]),
-                   "u": f(ctrl.u), "I": f(ctrl.I), "lean_ref": f(ctrl.ref), "paused": G["paused"],
+                   "u": f(ctrl.u), "I": f(ctrl.I), "share": R.get("share"), "lean_ref": f(ctrl.ref), "paused": G["paused"],
                    "lean_change": f(G.get("dl")), "guard_events": len(G["events"]), "stall_events": len(R["stall_events"]),
                    "goal": None if R["goal"] is None else [round(v, 2) for v in R["goal"]], "sent": R["sent"],
                    "hold_left": (max(0.0, R["S"]["hold_s"] - (time.perf_counter() - R["t_phase"]))

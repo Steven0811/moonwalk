@@ -223,13 +223,13 @@
   <div id="slTable"></div>
 </section>
 <section id="v21" class="card">
-  <div class="top"><span class="name">train/v21 controller — 18° / 174 mm / 8 s per stage (sim-validated only)</span><span class="pill" id="v21Pill">—</span></div>
+  <div class="top"><span class="name">train/v21 controller (version 2, 17:15) — 18° / 174 mm / 8 s per stage (sim-validated only)</span><span class="pill" id="v21Pill">—</span></div>
   <p class="note">Replaces the slow-gait plan and <b>every</b> slow-gait assist (comp, hover, toe press, slow-downs …) while it
     runs. Kept: IMU guard (slow-gait guard setting: pause = t frozen, abort 8°), tilt abort 20°, ankle stall guard, soft
     limits, jump check, temperature cut-off. Start at the L-toe ready pose (slow gait “Standing → ready”): blend to the
     controller's t = 0 pose, hold with feedback, then the stages back to back. <b>Stop</b> freezes t and keeps balancing;
     <b>End</b> releases (servos hold). Order: hung + feedback off, 6 stages → hung sign check (hold 600 s, tilt the
-    pelvis forward: both ankle goals must fall) → floor: hold 10 s, 2 stages → 6 → 18. Needs numpy (moonwalk-host env).</p>
+    pelvis forward: both ankle goals must fall, R by about half as much as L) → floor: hold 10 s, 2 stages → 6 → 18. Needs numpy (moonwalk-host env).</p>
   <div class="row">
     <label><input type="checkbox" id="v21Fb" checked> feedback (off = kp = kd = ki = 0, hung test)</label>
     <label>hold at t = 0 <input type="number" id="v21Hold" value="3" min="0" max="600" step="1"> s</label>
@@ -704,7 +704,7 @@ function renderV21(d) {
     `${C.stage} · t ${C.gait_t} / ${C.t_end} s` + (C.hold_left != null ? ` · hold ${C.hold_left.toFixed(1)} s left` : "") +
     (C.paused ? " · ⏸ guard paused" : "") + (C.rate_k != null && C.rate_k < 0.99 ? ` · 🐢 ${C.rate_k}× speed` : "") + (C.link_down ? " · link down (t frozen)" : "") +
     ` · lean change ${sg(C.lean_change)}° · guard events ${C.guard_events} · stalls ${C.stall_events}` + (C.feedback ? "" : " · FEEDBACK OFF");
-  $("v21Lean").textContent = !C ? "—" : `lean ${sg(C.lean)}° (ref ${sg(C.lean_ref)}, acc ${sg(C.lean_acc)}) · rate ${sg(C.rate)}°/s · u ${sg(C.u)}° (I ${sg(C.I)})`;
+  $("v21Lean").textContent = !C ? "—" : `lean ${sg(C.lean)}° (ref ${sg(C.lean_ref)}, acc ${sg(C.lean_acc)}) · rate ${sg(C.rate)}°/s · u ${sg(C.u)}° (I ${sg(C.I)})` + (C.share ? ` · share L ${C.share[0]} / R ${C.share[1]}` : "");
   $("v21Goal").textContent = !C || !C.sent ? "—" : C.sent.slice(0, 3).join(" / ") + " · " + C.sent.slice(3).join(" / ");
   const L = V.last;
   $("v21Last").textContent = !L ? "—" : `${L.outcome}, t ${L.gait_t_reached_s} s, ${L.stages_completed} stage(s), ${L.wall_s.toFixed(0)} s wall, ` +

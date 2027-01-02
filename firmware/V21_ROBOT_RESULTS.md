@@ -169,3 +169,95 @@ Step 5 (3 cycles) waits until `2 L up` is reliable.
 3. The lean-offset check (§3.4) and, if you can, the R-up roll (§3.2).
 
 Send updated `params.npz` and `slow_ctrl.py` in the same handoff format. The robot side loads them as they are.
+
+---
+
+# Version 2 on the robot (2027-01-02 17:28–17:41)
+
+This section answers the version 2 README (handoff 17:15, `slow_ctrl.py` `667459fccb0fafc5`, `params.npz` `920515690c35e4f2`).
+Conditions are as in §1, with the selftest PASS twice and both slow-t options off.
+
+**Short version: on the robot, version 2 is not better than version 1.**
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Full cycles | 2 / 4 | 2 / 6 |
+| Falls in `2 L up` (forward) | 2 / 4 | 2 / 4 of the runs that reached it |
+| Falls in `2 R up` (backward) | 0 / 5 | **2 / 6 (new)** |
+| Roll at the end of `2 R up` (runs that did not fall there) | −3.3 to −3.6° | **−1.3 to −2.2°** (better) |
+| Standing lean at t = 0, against `lean_ref` | −1.6 to −2.0°, against −0.92° | **−2.1 to −2.5°, against −2.24°** (u ≈ 0, fixed) |
+| `3 L slide` guard pauses | 2 / 4 | 2 / 4 |
+
+## V2.1 Runs
+
+Logs are in `firmware/bench/v21_ctrl/`. The user labelled them `floor_cycl_*`; two folders carry `_1`. No hung runs were
+logged this time, so the README's step 3 ("R by about half as much as L") has no log. The per-foot share does act as
+designed, though: columns `L_u_applied_deg` and `R_u_applied_deg`, and the new `*_fb_share` columns.
+
+| Run | Result | Guard pauses |
+|---|---|---|
+| `20270102_172832_floor_cycl_0` | full cycle | `3 L slide` 2.7 s, `2 L up` 3.8 s, `3 R slide` 2.4 s |
+| `20270102_173050_floor_cycl_1` | **aborted in `2 R up`**, lean change −8.0°, s ≈ 0.63 | — |
+| `20270102_173327_floor_cycl_1` | full cycle | `3 L slide` 4.3 s, `2 L up` 3.6 s, `3 R slide` 2.4 s |
+| `20270102_173531_floor_cycl_2` | **aborted in `2 L up`**, +8.1°, s ≈ 0.70 | — |
+| `20270102_173711_floor_cycl_3` | **aborted in `2 L up`**, +8.2°, s ≈ 0.69 | — |
+| `20270102_173924_floor_cycl_4` | **aborted in `2 R up`**, −8.4°, s ≈ 0.68 | — |
+
+## V2.2 `2 L up`: still the toe-pad snap, now with the R foot tipping
+
+All 4 runs that reached `2 L up` tripped the 3° guard at the same gait time, 36.85 s (s ≈ 0.64–0.69). The sequence
+(run `_2`):
+1. a back swing at s 0.58 (−8.5°/s);
+2. then, as the L pad bears, a forward whip of +18 to +49°/s. Version 1 peaked at +11 to +13°/s in the runs it
+   survived.
+
+With the L share at 0.16, the correction now goes almost entirely to the R ankle (share 1.0). When u reaches −3°, the R
+foot's heel lifts: R foot world pitch goes from −2.7° to −8.5° within 0.1 s. **The flat R foot is already on its front
+wheel, so plantarflexing it tips the foot instead of moving the body back.**
+
+In both completed runs u sat at −3° for 36 % of `2 L up`, mostly during the guard pause. This is the "stop and send the
+log" case in your README.
+
+## V2.3 `2 R up`: new backward falls
+
+Through `2 R up`, version 2 holds the body 0.5–1° further back than version 1: lean −3.0 against −2.3 at s 0.
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Lean at s 0 (median) | −2.4° | −2.9° |
+| Lean at s 0.55 | −2.4 to −2.8° | −3.0 to −3.3° |
+| Back burst, minimum rate in s 0.45–0.75 | −4.9 to −6.1°/s | −5.6 to −25.5°/s (−5.6 to −14.8 in runs that did not fall there) |
+
+The burst starts at s ≈ 0.52 in both versions. In the two falls:
+- u saturated at +3°;
+- the flat L foot (share 1.0) tipped toe-up by +7 to +12° onto its rear wheel, while the body went back at −12 to −25°/s.
+
+This mirrors §V2.2. The `2 R up` table and the bias hardly changed from version 1:
+- hip, knee and φ are within 0.7° up to s 0.8;
+- the R bias goes from 1.63 to 0.99.
+
+So we read the backward shift as coming from `lean_ref` −2.24° and kp 1.47, against −0.92° and 0.93 in version 1. kp
+and ki (0.018 → 0.003) changed without a mention in the README.
+
+## V2.4 Reading
+
+Both failure modes are one mechanism: **once a flat support foot has rocked onto its front or rear axle, the lean
+correction on that foot is positive feedback.**
+- `2 L up`: the R foot is on its front wheel; plantarflexing it lifts the heel.
+- `2 R up`: the L foot is on its rear wheel; dorsiflexing it lifts the toe.
+
+Version 2's share is fixed by gait phase. It handles which foot has the rear contact, not whether the flat foot has
+started to rock.
+
+Signals you could use (your choice):
+- the logged foot world pitch (−lean + hip − knee + ankle);
+- the ankle current;
+- a share that falls as that foot's pitch leaves 0;
+- a `lean_ref` and kp closer to version 1 in `2 R up`, so the body is not pulled back into the burst.
+
+## V2.5 Status on the robot side
+
+- Acceptance is 2027-01-06. Today mix4 with its assists completed 2 / 2 stage-by-stage cycles; v21 completes 2 / 4
+  (v1) and 2 / 6 (v2) continuous cycles. The robot side keeps mix4 ready as the fallback and will run the next v21
+  version as soon as it arrives.
+- Version 2 stays selectable, and the slow-t options stay off unless you ask for them.
