@@ -17,6 +17,9 @@
 3. Did anything besides the wheels change on the servos between 12/25 and 12/30 (horn, swap, voltage)?
 4. 7 epoch-B raw files are still missing (slow_gait 20261231_152347 / 152427 / 152630, stand_hold 20261231_151304 /
    152419, 20270101_111035 / 121015). Not needed for epoch C.
+5. Ubuntu's unattended-upgrade replaced the NVIDIA user libraries at 06:51 on 2027-01-02 (595.112.07 -> .13); the loaded kernel
+   module is still .07. `nvidia-smi` fails, CUDA and Isaac Sim still start (tested 11:16). A reboot fixes it, but it ends the
+   running jobs: when may the computer be rebooted?
 
 ## Progress log
 
@@ -55,6 +58,12 @@
   lean feedback (34 parameters), 64 candidates x 16 robots drawn from both fits plus jitter, Wi-Fi gaps, no guard, no
   `slide_slow` / `slow_mid`. Generation 0, 8 s per stage, 1 cycle: the best random candidate walked 15 / 16 robots, 1 / 16
   without reaching the 3° guard limit.
+- **Search at 8 s per stage, generation 6 of 12 (11:46; 1 cycle, 16 random robots, no guard, no slow-downs):** best candidate
+  16 / 16 walked, 16 / 16 stayed below the 3° guard limit, −74 mm per cycle; lean peak-to-peak (median) 1.0 / 2.0 / 2.2 / 1.0 /
+  1.3 / 1.7° for the six stages (target ≤ 2°). Not validated yet on fresh robots, several cycles or with pushes.
+  Main changes against mix4: pelvis 5–9 mm further back during `2 R up`, lean feedback on both ankles (kp 0.9, kd 0.06 s).
+- **Prepared:** `opt_gait.py --push / --jit` (harder validation), `handoff/slow_ctrl.py` (numpy controller),
+  `tools/export_ctrl.py` (export + check against the torch controller).
 
 ---
 

@@ -22,6 +22,8 @@ p.add_argument("--init", default=None)
 p.add_argument("--sd", type=float, default=1.0, help="scale of the initial spread")
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--eval", action="store_true")
+p.add_argument("--jit", type=float, default=1.0, help="scale of the robot-family jitter")
+p.add_argument("--push", type=float, default=0.0, help="random fore-aft pelvis velocity kicks up to this (m/s), one per ~3 s")
 p.add_argument("--fits", default="runs/fit/up_nom,runs/fit/all_nom")
 p.add_argument("--out", required=True)
 a = finish_args(p)
@@ -52,7 +54,7 @@ def robots(rng, n):
         for g in sorted(Path(f).glob("gen*.npz"), key=lambda q: int(q.stem[3:]))[-3:]:
             d = np.load(g)
             pool += list(d["X"][np.argsort(d["J"])[:8]])
-    X = np.clip(np.array(pool)[rng.integers(len(pool), size=n)] + JIT * rng.standard_normal((n, 11)), LO, HI)
+    X = np.clip(np.array(pool)[rng.integers(len(pool), size=n)] + a.jit * JIT * rng.standard_normal((n, 11)), LO, HI)
     out = []
     for x in X:
         v = dict(zip(FIT, map(float, x)))
@@ -131,7 +133,13 @@ def rollout(B, params, rob, T_stage, cycles, rng, trace=False):
             tau2 += tq ** 2 / steps
             tmax = torch.maximum(tmax, tq.max(1).values)
             if trace:
-                TR.append(torch.cat([lean[:, None], enc, cmd, d.root_link_pos_w.torch[:, 1:2], ctl.u[:, None]], 1).cpu().numpy())
+                TR.append(torch.cat([lean[:, None], enc, cmd, d.root_link_pos_w.torch[:, 1:2], ctl.u[:, None], v[:, None]], 1).cpu().numpy())
+        if a.push > 0 and i >= 0:
+            hit = torch.rand(N, generator=gen, device=dev) < dt / 3.0
+            if hit.any():
+                vel = d.root_link_vel_w.torch.clone()
+                vel[:, 1] += hit * a.push * (2 * torch.rand(N, generator=gen, device=dev) - 1)
+                env.robot.write_root_velocity_to_sim_index(root_velocity=vel, env_ids=torch.arange(N, device=dev))
         c = cmd * D - B.off
         for _ in range(sub):
             env.step(c)
@@ -189,6 +197,12 @@ def main():
         if a.eval:
             o = rollout(B, np.stack([mu, zero]), robots(rng, a.robots), Ts, a.cycles, rng, trace=True)
             np.savez(out / "eval.npz", **o)
+            v = o["trace"][:, :a.robots, 15]                            # the robot's stick-slip measure (brief §5.6), ~acc_y
+            acc = np.gradient(v, 0.02, axis=0) / 9.81 + np.sin(np.radians(o["trace"][:, :a.robots, 0]))
+            ker = np.ones(25) / 25
+            hp = acc - np.apply_along_axis(lambda x: np.convolve(x, ker, "same"), 0, acc)
+            log(f"  jitter x{a.jit} push {a.push} m/s; acc-y high-pass std median {np.median(hp[25:-25].std(0)):.4f} g, p90 "
+                f"{np.percentile(hp[25:-25].std(0), 90):.4f} g")
             J = cost(o, a.cycles)
             log(f"EVAL T {Ts} cycles {a.cycles} seed {a.seed} J {J[0]:.2f} | {line(o, 0, a.cycles)}")
             log(f"  plan without offsets or feedback J {J[1]:.2f} | {line(o, 1, a.cycles)}")
@@ -205,7 +219,7 @@ def main():
             o = rollout(B, X, robots(rng, a.robots), Ts, a.cycles, rng)          # fresh robots every generation
             J = cost(o, a.cycles)
             k = np.argsort(J)
-            n_el = max(8, a.cands // 6)
+            n_el = min(a.cands, max(8, a.cands // 6))
             w = np.log(n_el + 0.5) - np.log(np.arange(1, n_el + 1))
             w /= w.sum()
             el = X[k[:n_el]]
