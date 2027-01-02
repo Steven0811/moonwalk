@@ -61,11 +61,11 @@ class GaitCtrl:
         self.kp, self.kd, self.ki, self.ref = p[:, 30], p[:, 31], p[:, 32], p[:, 33]
         # share of the lean feedback that the foot with the rear contact gets (real runs 2027-01-02: once the L toe pad bears behind
         # the R wheel, toe down on L turns the body FORWARD, so w_back = 1 is positive feedback there). Contact = front wheel, or pad
-        # past 10 deg toe down; full effect when the contacts are > 20 mm apart, none below 8 mm.
+        # past 10 deg toe down; full effect when the contacts are > 8 mm apart, none below 2 mm.
         self.wb = p[:, 34]
         yc = self.foot[..., 0] + torch.where(self.foot[..., 2] < -10.0, 28.0, 8.0)
         d = yc[..., 0] - yc[..., 1]                                # L contact ahead of R contact, mm
-        r = lambda x: ((x - 8.0) / 12.0).clamp(0, 1)
+        r = lambda x: ((x - 2.0) / 6.0).clamp(0, 1)
         self.back = torch.stack([r(-d), r(d)], -1)                 # (6, NG, 2): how much L / R is the rear foot
         self.H, self.u_max, self.u_rate = H, u_max, u_rate
         self.T = list(map(float, T_stage))
