@@ -99,6 +99,15 @@
   with the L toe pad 3 mm forward for the `3 R slide` gap.
 - **Package pushed (48a862b); real run coming (13:48):** the user will have the robot side run the 8 s controller once and send the
   logs back. When they arrive: replay the logged commands in the sim, compare lean and foot pitch per stage (first `3 R slide`), refit, re-tune.
+- **6 s and 4 s, normal conditions (14:24; 64 robots × 3 cycles, seed 1000, true pitch, no kicks, no harness, no guard):** all walk, but
+  both miss the 90 % session criterion (lean change < 3° in every stage).
+
+  | T per stage | walked | session passes | distance / cycle | acc-y high-pass | worst stages (share with p2p ≤ 2°) |
+  |---|---|---|---|---|---|
+  | 6 s | 64/64 | 55/64 (86 %) | −74 mm | 0.019 g | `3 L slide` 53 % |
+  | 4 s | 64/64 | 50/64 (78 %) | −75 mm | 0.025 g | `2 L up` 30 %, `2 R up` 45 %, `3 L slide` 51 % |
+
+  Queued: `chain4.sh`, both again with `--strict --imu comp`, then the hard validation.
 
 ---
 
