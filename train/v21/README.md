@@ -108,6 +108,14 @@
   | 4 s | 64/64 | 50/64 (78 %) | −75 mm | 0.025 g | `2 L up` 30 %, `2 R up` 45 %, `3 L slide` 51 % |
 
   Queued: `chain4.sh`, both again with `--strict --imu comp`, then the hard validation.
+- **6 s and 4 s, hard conditions (14:46; 64 robots × 3 cycles, seed 2000, jitter ×2, kicks 0.04 m/s, `LeanFilter`, no harness, no guard):**
+
+  | T per stage | walked | session passes | distance / cycle | acc-y high-pass | pre-check L / R |
+  |---|---|---|---|---|---|
+  | 6 s | 64/64 | 58/64 (90.6 %) | −78 mm | 0.018 g | 92 / 95 % |
+  | 4 s | 63/64 | 56/64 (87.5 %) | −80 mm | 0.024 g | 99 / 90 % |
+
+  6 s is just above 90 % here but got 86 % under normal conditions: it sits at the limit, not a clear pass. 4 s misses in both.
 
 ---
 
