@@ -97,6 +97,8 @@
 - **Queued (13:50):** `chain2.sh` = 6 s and 4 s controllers, hard validation with `--imu comp`; `chain3.sh` = the 8 s controller again
   with a cost aimed at the unmet targets (`--strict`: sway, pre-check, smoothness) and `LeanFilter` in the loop, then a fit
   with the L toe pad 3 mm forward for the `3 R slide` gap.
+- **Package pushed (48a862b); real run coming (13:48):** the user will have the robot side run the 8 s controller once and send the
+  logs back. When they arrive: replay the logged commands in the sim, compare lean and foot pitch per stage (first `3 R slide`), refit, re-tune.
 
 ---
 
